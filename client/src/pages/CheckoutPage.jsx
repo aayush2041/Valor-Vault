@@ -17,6 +17,7 @@ export default function CheckoutPage() {
     cartTotal,
     clearCart,
     currentUser,
+    loginUser,
     requireAuth,
     navigate,
     showToast
@@ -61,6 +62,8 @@ export default function CheckoutPage() {
   const handleCheckoutSubmit = async (e) => {
     e.preventDefault();
 
+    if (isSubmitting) return;
+
     if (!currentUser) {
       requireAuth({ page: 'checkout' });
       return;
@@ -83,11 +86,14 @@ export default function CheckoutPage() {
         customer_email: customerEmail.trim().toLowerCase(),
         customer_phone: customerPhone.trim(),
         items: itemsPayload,
-        user_id: currentUser.id,
+        user_id: currentUser?.id,
         notes: deliveryNotes.trim()
       });
 
       if (res.success && res.order) {
+        if (res.user && (!currentUser?.id || currentUser.id !== res.user.id)) {
+          loginUser?.(res.user);
+        }
         clearCart();
         showToast?.(`Order ${res.order.order_number} created!`, 'success');
         navigate('payment', {
@@ -96,10 +102,10 @@ export default function CheckoutPage() {
           total: res.order.total_amount
         });
       } else {
-        showToast?.(res.error || 'Failed to initialize order', 'error');
+        showToast?.(res.error || "We couldn't create your order right now. Please refresh your cart and try again.", 'error');
       }
     } catch {
-      showToast?.('Network error initializing order', 'error');
+      showToast?.("We couldn't create your order right now. Please refresh your cart and try again.", 'error');
     } finally {
       setIsSubmitting(false);
     }

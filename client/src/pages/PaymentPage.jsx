@@ -98,6 +98,7 @@ export default function PaymentPage() {
     e.preventDefault();
 
     if (!order) return;
+    if (isSubmitting) return;
 
     if (!utrNumber || utrNumber.trim().length < 8) {
       showToast?.('Please enter a valid 12-digit UTR or Reference Number', 'error');

@@ -1311,6 +1311,45 @@ app.post('/api/orders', (req, res) => {
     const orderId = generateId('ord');
     const orderNumber = `VV-2026-${Math.floor(1000 + Math.random() * 9000)}`;
 
+    // Verify or auto-provision the user to guarantee foreign key integrity
+    let validUserId = null;
+    const cleanEmail = customer_email.trim().toLowerCase();
+    const cleanName = customer_name.trim();
+    const cleanPhone = customer_phone.trim();
+
+    // Step A: Check if provided user_id exists in users table
+    if (user_id && typeof user_id === 'string' && user_id.trim()) {
+      const u = db.prepare('SELECT id FROM users WHERE id = ?').get(user_id.trim());
+      if (u) {
+        validUserId = u.id;
+      }
+    }
+
+    // Step B: If not matched by user_id, check if customer exists by email
+    if (!validUserId && cleanEmail) {
+      const u = db.prepare('SELECT id FROM users WHERE email = ?').get(cleanEmail);
+      if (u) {
+        validUserId = u.id;
+      } else {
+        // Step C: Auto-provision customer account so foreign key constraint is guaranteed to pass
+        try {
+          const newUserId = (user_id && typeof user_id === 'string' && user_id.startsWith('usr_'))
+            ? user_id.trim()
+            : generateId('usr');
+          const avatar = `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(cleanName)}`;
+          const initialPassword = Math.random().toString(36).slice(2, 10) + 'A1!';
+          db.prepare(`
+            INSERT INTO users (id, name, email, phone, role, password, avatar)
+            VALUES (?, ?, ?, ?, 'customer', ?, ?)
+          `).run(newUserId, cleanName, cleanEmail, cleanPhone, initialPassword, avatar);
+          validUserId = newUserId;
+        } catch (uErr) {
+          const fallback = db.prepare('SELECT id FROM users WHERE email = ?').get(cleanEmail);
+          validUserId = fallback ? fallback.id : null;
+        }
+      }
+    }
+
     const createTransaction = db.transaction(() => {
       // Insert Order
       db.prepare(`
@@ -1322,10 +1361,10 @@ app.post('/api/orders', (req, res) => {
       `).run(
         orderId,
         orderNumber,
-        user_id || null,
-        customer_name.trim(),
-        customer_email.trim().toLowerCase(),
-        customer_phone.trim(),
+        validUserId,
+        cleanName,
+        cleanEmail,
+        cleanPhone,
         subtotal,
         platformFee,
         discount,
@@ -1349,7 +1388,7 @@ app.post('/api/orders', (req, res) => {
         'ORDER',
         orderId,
         'ORDER_CREATED',
-        customer_name,
+        cleanName,
         'customer',
         `Order ${orderNumber} created for amount ₹${totalAmount.toLocaleString('en-IN')}. Awaiting manual payment.`
       );
@@ -1368,10 +1407,21 @@ app.post('/api/orders', (req, res) => {
         discount_amount: discount,
         platform_fee: platformFee,
         status: 'PENDING_PAYMENT'
-      }
+      },
+      user: validUserId ? {
+        id: validUserId,
+        name: cleanName,
+        email: cleanEmail,
+        phone: cleanPhone,
+        role: 'customer'
+      } : null
     });
   } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
+    console.error('Order creation error:', err);
+    res.status(500).json({
+      success: false,
+      error: "We couldn't create your order right now. Please refresh your cart and try again."
+    });
   }
 });
 

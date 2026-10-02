@@ -107,7 +107,7 @@ export function initDatabase() {
       admin_notes TEXT,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-      FOREIGN KEY (user_id) REFERENCES users (id)
+      FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL
     );
   `);
 
@@ -319,6 +319,45 @@ export function initDatabase() {
     }
   } catch (e) {
     console.error('Error migrating order_items foreign key:', e);
+  }
+
+  // Safe migration for orders: ensure foreign key to users has ON DELETE SET NULL
+  try {
+    const fks = db.prepare("PRAGMA foreign_key_list(orders)").all();
+    const userFk = fks.find(f => f.table === 'users');
+    if (userFk && userFk.on_delete !== 'SET NULL') {
+      db.pragma('foreign_keys = OFF');
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS orders_new (
+          id TEXT PRIMARY KEY,
+          order_number TEXT UNIQUE NOT NULL,
+          user_id TEXT,
+          customer_name TEXT NOT NULL,
+          customer_email TEXT NOT NULL,
+          customer_phone TEXT NOT NULL,
+          subtotal_amount REAL NOT NULL,
+          platform_fee REAL DEFAULT 0,
+          discount_amount REAL DEFAULT 0,
+          total_amount REAL NOT NULL,
+          coupon_code TEXT,
+          status TEXT NOT NULL,
+          payment_status TEXT DEFAULT 'PENDING',
+          payment_method TEXT DEFAULT 'UPI',
+          rejection_reason TEXT,
+          customer_notes TEXT,
+          admin_notes TEXT,
+          created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+          updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+          FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL
+        );
+        INSERT INTO orders_new SELECT * FROM orders;
+        DROP TABLE orders;
+        ALTER TABLE orders_new RENAME TO orders;
+      `);
+      db.pragma('foreign_keys = ON');
+    }
+  } catch (e) {
+    console.error('Error migrating orders foreign key:', e);
   }
 
   // Populate default SKUs if empty
