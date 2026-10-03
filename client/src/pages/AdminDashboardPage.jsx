@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useStore } from '../context/StoreContext';
 import { api } from '../api';
 import {
@@ -49,7 +49,9 @@ import {
   Play,
   Image as ImageIcon,
   Film,
-  Star
+  Star,
+  Upload,
+  Loader2
 } from 'lucide-react';
 import { getYouTubeEmbedUrl, isDirectVideoUrl, parseProductImages } from '../utils/mediaUtils';
 
@@ -128,6 +130,9 @@ export default function AdminDashboardPage() {
   const [newImageUrlInput, setNewImageUrlInput] = useState('');
   const [imageInputMode, setImageInputMode] = useState('visual'); // 'visual' | 'batch'
   const [batchImagesText, setBatchImagesText] = useState('https://images.unsplash.com/photo-1542751371-adc38448a05e?w=800');
+  const [uploadingImages, setUploadingImages] = useState(false);
+  const [isDraggingImages, setIsDraggingImages] = useState(false);
+  const fileInputRef = useRef(null);
 
   // Product Delete Modal
   const [deletingProduct, setDeletingProduct] = useState(null);
@@ -483,6 +488,34 @@ export default function AdminDashboardPage() {
     setBatchImagesText(imagesArr.join('\n'));
     setImageInputMode('visual');
     setProductModalOpen(true);
+  };
+
+  const handleFileUpload = async (files) => {
+    if (!files || files.length === 0) return;
+    try {
+      setUploadingImages(true);
+      const res = await api.uploadImages(files);
+      if (res && res.success && Array.isArray(res.urls) && res.urls.length > 0) {
+        setProductForm(prev => {
+          const current = Array.isArray(prev.images) ? prev.images : [];
+          const newUrls = res.urls.filter(u => !current.includes(u));
+          const updated = [...current, ...newUrls];
+          setBatchImagesText(updated.join('\n'));
+          return { ...prev, images: updated };
+        });
+        addToast(`Uploaded ${res.urls.length} image(s) successfully!`, 'success');
+      } else {
+        addToast(res?.error || 'Failed to upload images', 'error');
+      }
+    } catch (err) {
+      console.error('Image upload failed:', err);
+      addToast('An error occurred while uploading images', 'error');
+    } finally {
+      setUploadingImages(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
   };
 
   const handleAddImage = (urlToAdd) => {
@@ -2594,6 +2627,72 @@ export default function AdminDashboardPage() {
 
                   {imageInputMode === 'visual' ? (
                     <div className="space-y-3">
+                      {/* Hidden File Input for Device Upload */}
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        multiple
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          if (e.target.files && e.target.files.length > 0) {
+                            handleFileUpload(e.target.files);
+                          }
+                        }}
+                      />
+
+                      {/* Drag & Drop Upload Zone */}
+                      <div
+                        onDragOver={(e) => {
+                          e.preventDefault();
+                          setIsDraggingImages(true);
+                        }}
+                        onDragLeave={() => setIsDraggingImages(false)}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          setIsDraggingImages(false);
+                          if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                            handleFileUpload(e.dataTransfer.files);
+                          }
+                        }}
+                        onClick={() => !uploadingImages && fileInputRef.current?.click()}
+                        className={`group relative rounded-xl border-2 border-dashed p-4 text-center cursor-pointer transition-all ${
+                          isDraggingImages
+                            ? 'border-[#5B45F5] bg-[#5B45F5]/10 scale-[0.99]'
+                            : 'border-[#CBD5E1] hover:border-[#5B45F5] bg-white hover:bg-[#F8F9FC]'
+                        } ${uploadingImages ? 'opacity-70 pointer-events-none' : ''}`}
+                      >
+                        <div className="flex flex-col items-center justify-center gap-1.5">
+                          <div className={`w-10 h-10 rounded-full flex items-center justify-center transition ${
+                            uploadingImages
+                              ? 'bg-[#5B45F5]/20 text-[#5B45F5]'
+                              : 'bg-[#5B45F5]/10 text-[#5B45F5] group-hover:bg-[#5B45F5] group-hover:text-white'
+                          }`}>
+                            {uploadingImages ? (
+                              <Loader2 className="w-5 h-5 animate-spin" />
+                            ) : (
+                              <Upload className="w-5 h-5" />
+                            )}
+                          </div>
+                          <div className="text-xs">
+                            <span className="font-bold text-[#5B45F5]">
+                              {uploadingImages ? 'Uploading images...' : 'Click to upload from device'}
+                            </span>
+                            <span className="text-[#667085]"> or drag and drop here</span>
+                          </div>
+                          <p className="text-[11px] text-[#98A2B3]">
+                            PNG, JPG, WEBP, GIF (Single or multiple files, up to 15MB each)
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Divider */}
+                      <div className="flex items-center gap-2">
+                        <div className="flex-1 h-px bg-[#E7E9F2]"></div>
+                        <span className="text-[10px] uppercase font-bold text-[#98A2B3]">OR PASTE IMAGE URL</span>
+                        <div className="flex-1 h-px bg-[#E7E9F2]"></div>
+                      </div>
+
                       {/* Add Image URL bar */}
                       <div className="flex gap-2">
                         <input
@@ -2616,7 +2715,7 @@ export default function AdminDashboardPage() {
                           className="px-3.5 py-2 rounded-xl bg-[#5B45F5] hover:bg-[#4B38D3] disabled:opacity-40 text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shrink-0 shadow-xs"
                         >
                           <Plus className="w-3.5 h-3.5" />
-                          <span>Add Image</span>
+                          <span>Add URL</span>
                         </button>
                       </div>
 
@@ -2686,15 +2785,36 @@ export default function AdminDashboardPage() {
                           })}
                         </div>
                       ) : (
-                        <div className="py-6 text-center border border-dashed border-[#E7E9F2] rounded-xl bg-white/50">
+                        <div
+                          onClick={() => !uploadingImages && fileInputRef.current?.click()}
+                          className="py-6 text-center border border-dashed border-[#E7E9F2] rounded-xl bg-white/50 cursor-pointer hover:border-[#5B45F5]/50 transition"
+                        >
                           <ImageIcon className="w-6 h-6 text-[#98A2B3] mx-auto mb-1" />
                           <p className="text-xs font-bold text-[#667085]">No product images added</p>
-                          <p className="text-[11px] text-[#98A2B3]">Paste an image URL above to add to this listing</p>
+                          <p className="text-[11px] text-[#98A2B3]">Upload from device or paste an image URL above</p>
                         </div>
                       )}
                     </div>
                   ) : (
-                    <div>
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <p className="text-[11px] text-[#667085]">
+                          Paste multiple URLs separated by newlines or commas. The first URL is the primary cover image.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => fileInputRef.current?.click()}
+                          disabled={uploadingImages}
+                          className="px-2.5 py-1 rounded-lg bg-[#5B45F5]/10 hover:bg-[#5B45F5]/20 text-[#5B45F5] text-xs font-bold flex items-center gap-1 transition cursor-pointer shrink-0"
+                        >
+                          {uploadingImages ? (
+                            <Loader2 className="w-3 h-3 animate-spin" />
+                          ) : (
+                            <Upload className="w-3 h-3" />
+                          )}
+                          <span>Upload Files</span>
+                        </button>
+                      </div>
                       <textarea
                         rows={3}
                         value={batchImagesText}
@@ -2702,9 +2822,6 @@ export default function AdminDashboardPage() {
                         className="w-full bg-white border border-[#E7E9F2] text-[#111426] rounded-xl p-2.5 font-mono text-xs focus:border-[#5B45F5] outline-none"
                         placeholder="https://images.unsplash.com/photo-1...&#10;https://images.unsplash.com/photo-2..."
                       />
-                      <p className="text-[11px] text-[#667085] mt-1">
-                        Paste multiple URLs separated by newlines or commas. The first URL is the primary cover image.
-                      </p>
                     </div>
                   )}
 

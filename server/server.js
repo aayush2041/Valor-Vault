@@ -102,14 +102,34 @@ const storage = multer.diskStorage({
   },
   filename: (req, file, cb) => {
     const ext = path.extname(file.originalname) || '.png';
+    const prefix = file.fieldname === 'screenshot' ? 'proof-' : 'media-';
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
-    cb(null, 'proof-' + uniqueSuffix + ext);
+    cb(null, prefix + uniqueSuffix + ext);
   }
 });
 
 const upload = multer({
   storage,
-  limits: { fileSize: 10 * 1024 * 1024 } // 10MB limit
+  limits: { fileSize: 15 * 1024 * 1024 } // 15MB limit
+});
+
+// Generic Media / Image Upload Endpoint (Supports single & multiple images)
+app.post('/api/upload', upload.any(), (req, res) => {
+  try {
+    if (!req.files || req.files.length === 0) {
+      return res.status(400).json({ success: false, error: 'No image files provided for upload' });
+    }
+
+    const urls = req.files.map(f => `/uploads/${f.filename}`);
+    res.json({
+      success: true,
+      url: urls[0],
+      urls
+    });
+  } catch (err) {
+    console.error('File upload error:', err);
+    res.status(500).json({ success: false, error: 'Failed to process image upload: ' + err.message });
+  }
 });
 
 // Helper for generating unique IDs

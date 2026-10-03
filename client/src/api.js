@@ -114,6 +114,27 @@ export const api = {
       method: 'POST'
     });
   },
+  uploadImages: async (files) => {
+    let body;
+    if (files instanceof FormData) {
+      body = files;
+    } else {
+      body = new FormData();
+      if (files instanceof FileList || Array.isArray(files)) {
+        for (let i = 0; i < files.length; i++) {
+          body.append('images', files[i]);
+        }
+      } else if (files instanceof File) {
+        body.append('images', files);
+      }
+    }
+    const res = await fetch(`${API_BASE}/upload`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body
+    });
+    return res.json();
+  },
   getInventorySummary: async () => {
     return authFetch('/inventory/summary');
   },
