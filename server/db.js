@@ -6,12 +6,7 @@ import fs from 'fs';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Use Render's persistent disk in production, local path in development
-const PERSISTENT_DIR = '/var/data';
-const dbPath = process.env.NODE_ENV === 'production' && fs.existsSync(PERSISTENT_DIR)
-  ? path.join(PERSISTENT_DIR, 'valorvault.db')
-  : path.join(__dirname, 'valorvault.db');
-
+const dbPath = path.join(__dirname, 'valorvault.db');
 console.log(`[DB] Using database at: ${dbPath}`);
 const db = new Database(dbPath);
 

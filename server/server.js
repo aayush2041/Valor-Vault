@@ -88,11 +88,8 @@ app.use(cors());
 app.use(express.json({ limit: '25mb' }));
 app.use(express.urlencoded({ extended: true, limit: '25mb' }));
 
-// Static uploads directory — use persistent disk on Render, local folder in dev
-const PERSISTENT_DIR = '/var/data';
-const uploadsDir = process.env.NODE_ENV === 'production' && fs.existsSync(PERSISTENT_DIR)
-  ? path.join(PERSISTENT_DIR, 'uploads')
-  : path.join(__dirname, 'uploads');
+// Static uploads directory
+const uploadsDir = path.join(__dirname, 'uploads');
 if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
 }
@@ -156,12 +153,44 @@ function createAuditLog(entityType, entityId, action, actorName, actorRole, deta
 // ==========================================
 // 1. SETTINGS ENDPOINTS
 // ==========================================
+
+// Env var mapping — these Render env vars override DB values (free persistence across redeploys)
+const SETTINGS_ENV_MAP = {
+  upi_id:               'VV_UPI_ID',
+  upi_merchant_name:    'VV_UPI_MERCHANT_NAME',
+  bank_name:            'VV_BANK_NAME',
+  bank_account_holder:  'VV_BANK_ACCOUNT_HOLDER',
+  bank_account_number:  'VV_BANK_ACCOUNT_NUMBER',
+  bank_ifsc:            'VV_BANK_IFSC',
+  bank_branch:          'VV_BANK_BRANCH',
+  support_phone:        'VV_SUPPORT_PHONE',
+  support_email:        'VV_SUPPORT_EMAIL',
+  support_hours:        'VV_SUPPORT_HOURS',
+  platform_fee:         'VV_PLATFORM_FEE',
+  upi_qr_image:         'VV_UPI_QR_IMAGE',
+};
+
 app.get('/api/settings', (req, res) => {
   try {
     const rows = db.prepare('SELECT key, value, description FROM settings').all();
     const settingsMap = {};
     rows.forEach(r => { settingsMap[r.key] = r.value; });
-    res.json({ success: true, settings: settingsMap, list: rows });
+
+    // Env vars override DB values — set these in Render dashboard for free persistence
+    for (const [key, envVar] of Object.entries(SETTINGS_ENV_MAP)) {
+      if (process.env[envVar] !== undefined && process.env[envVar] !== '') {
+        settingsMap[key] = process.env[envVar];
+      }
+    }
+
+    // Re-build list with merged values
+    const mergedList = rows.map(r => ({
+      ...r,
+      value: settingsMap[r.key] ?? r.value,
+      from_env: !!(process.env[SETTINGS_ENV_MAP[r.key]])
+    }));
+
+    res.json({ success: true, settings: settingsMap, list: mergedList });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
@@ -189,6 +218,7 @@ app.put('/api/settings', requireAdmin, (req, res) => {
     res.status(500).json({ success: false, error: err.message });
   }
 });
+
 
 // ==========================================
 // 2. AUTHENTICATION ENDPOINTS

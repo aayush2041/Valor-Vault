@@ -9,7 +9,3 @@ services:
       - key: NODE_ENV
         value: production
     autoDeploy: true
-    disk:
-      name: valorvault-db
-      mountPath: /var/data
-      sizeGB: 1
