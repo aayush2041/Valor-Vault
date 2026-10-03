@@ -46,6 +46,17 @@ export default function ProductDetailPage() {
   const [lightboxIndex, setLightboxIndex] = useState(0);
   const [isZoomed, setIsZoomed] = useState(false);
 
+  // Safe image array derivation that works even before product is loaded
+  const rawImages = product ? parseProductImages(product.images) : [];
+  const images = rawImages.length > 0
+    ? rawImages
+    : (product
+        ? [product.image || '/shopify_assets/hero.png', '/shopify_assets/valorant.jpg', '/shopify_assets/bgmi.jpg']
+        : ['/shopify_assets/hero.png']);
+
+  const imagesCount = images.length;
+
+  // 1. Data loading effect
   useEffect(() => {
     async function loadData() {
       try {
@@ -75,6 +86,66 @@ export default function ProductDetailPage() {
     loadData();
   }, [productIdOrSlug]);
 
+  // 2. Lock body scroll when lightbox is active
+  useEffect(() => {
+    if (lightboxOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [lightboxOpen]);
+
+  // 3. Keyboard navigation for lightbox
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setLightboxOpen(false);
+      } else if (e.key === 'ArrowRight') {
+        setLightboxIndex((prev) => (prev + 1) % imagesCount);
+        setIsZoomed(false);
+      } else if (e.key === 'ArrowLeft') {
+        setLightboxIndex((prev) => (prev - 1 + imagesCount) % imagesCount);
+        setIsZoomed(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [lightboxOpen, imagesCount]);
+
+  // Navigation handlers (plain functions)
+  const openLightboxAt = (index) => {
+    setLightboxIndex(index);
+    setIsZoomed(false);
+    setLightboxOpen(true);
+  };
+
+  const handlePrevImage = (e) => {
+    if (e) e.stopPropagation();
+    setIsZoomed(false);
+    setLightboxIndex((prev) => (prev - 1 + imagesCount) % imagesCount);
+  };
+
+  const handleNextImage = (e) => {
+    if (e) e.stopPropagation();
+    setIsZoomed(false);
+    setLightboxIndex((prev) => (prev + 1) % imagesCount);
+  };
+
+  const handleMainPrev = (e) => {
+    e.stopPropagation();
+    setSelectedImage((prev) => (prev - 1 + imagesCount) % imagesCount);
+  };
+
+  const handleMainNext = (e) => {
+    e.stopPropagation();
+    setSelectedImage((prev) => (prev + 1) % imagesCount);
+  };
+
+  // --- CONDITIONAL EARLY RETURNS (ALL HOOKS HAVE EXECUTED) ---
   if (loading) {
     return (
       <div className="max-w-[1240px] mx-auto px-6 py-24 text-center">
@@ -85,15 +156,6 @@ export default function ProductDetailPage() {
   }
 
   if (!product) return null;
-
-  const rawImages = parseProductImages(product.images);
-  const images = rawImages.length > 0
-    ? rawImages
-    : [
-        product.image || '/shopify_assets/hero.png',
-        '/shopify_assets/valorant.jpg',
-        '/shopify_assets/bgmi.jpg'
-      ];
 
   const hasVideo = Boolean(product.video_url?.trim());
   const ytEmbedUrl = hasVideo ? getYouTubeEmbedUrl(product.video_url) : null;
@@ -120,64 +182,6 @@ export default function ProductDetailPage() {
       navigate('checkout');
     });
   };
-
-  const openLightboxAt = (index) => {
-    setLightboxIndex(index);
-    setIsZoomed(false);
-    setLightboxOpen(true);
-  };
-
-  const handlePrevImage = useCallback((e) => {
-    if (e) e.stopPropagation();
-    setIsZoomed(false);
-    setLightboxIndex((prev) => (prev - 1 + images.length) % images.length);
-  }, [images.length]);
-
-  const handleNextImage = useCallback((e) => {
-    if (e) e.stopPropagation();
-    setIsZoomed(false);
-    setLightboxIndex((prev) => (prev + 1) % images.length);
-  }, [images.length]);
-
-  const handleMainPrev = (e) => {
-    e.stopPropagation();
-    setSelectedImage((prev) => (prev - 1 + images.length) % images.length);
-  };
-
-  const handleMainNext = (e) => {
-    e.stopPropagation();
-    setSelectedImage((prev) => (prev + 1) % images.length);
-  };
-
-  // Lock body scroll when lightbox is active
-  useEffect(() => {
-    if (lightboxOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [lightboxOpen]);
-
-  // Keyboard navigation for lightbox
-  useEffect(() => {
-    if (!lightboxOpen) return;
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        setLightboxOpen(false);
-      } else if (e.key === 'ArrowRight') {
-        setLightboxIndex((prev) => (prev + 1) % images.length);
-        setIsZoomed(false);
-      } else if (e.key === 'ArrowLeft') {
-        setLightboxIndex((prev) => (prev - 1 + images.length) % images.length);
-        setIsZoomed(false);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [lightboxOpen, images.length]);
 
   return (
     <div className="w-full bg-white text-[#09090B] min-h-screen py-10 lg:py-16">
