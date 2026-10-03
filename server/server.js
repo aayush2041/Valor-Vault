@@ -88,8 +88,11 @@ app.use(cors());
 app.use(express.json({ limit: '25mb' }));
 app.use(express.urlencoded({ extended: true, limit: '25mb' }));
 
-// Static uploads directory
-const uploadsDir = path.join(__dirname, 'uploads');
+// Static uploads directory — use persistent disk on Render, local folder in dev
+const PERSISTENT_DIR = '/var/data';
+const uploadsDir = process.env.NODE_ENV === 'production' && fs.existsSync(PERSISTENT_DIR)
+  ? path.join(PERSISTENT_DIR, 'uploads')
+  : path.join(__dirname, 'uploads');
 if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
 }

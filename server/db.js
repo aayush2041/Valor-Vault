@@ -1,11 +1,18 @@
 import Database from 'better-sqlite3';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import fs from 'fs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const dbPath = path.join(__dirname, 'valorvault.db');
+// Use Render's persistent disk in production, local path in development
+const PERSISTENT_DIR = '/var/data';
+const dbPath = process.env.NODE_ENV === 'production' && fs.existsSync(PERSISTENT_DIR)
+  ? path.join(PERSISTENT_DIR, 'valorvault.db')
+  : path.join(__dirname, 'valorvault.db');
+
+console.log(`[DB] Using database at: ${dbPath}`);
 const db = new Database(dbPath);
 
 db.pragma('journal_mode = WAL');
@@ -420,9 +427,9 @@ export function seedData(force = false) {
     'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80'
   );
 
-  // 2. Settings (Matching screen 05)
+  // 2. Settings — INSERT OR IGNORE so admin-saved values are NEVER overwritten on redeploy
   const insertSetting = db.prepare(`
-    INSERT OR REPLACE INTO settings (key, value, description)
+    INSERT OR IGNORE INTO settings (key, value, description)
     VALUES (?, ?, ?)
   `);
   insertSetting.run('upi_id', 'valorvault@upi', 'Official UPI ID');
@@ -431,6 +438,7 @@ export function seedData(force = false) {
   insertSetting.run('bank_account_holder', 'ValorVault', 'Account Holder');
   insertSetting.run('bank_account_number', '3982019482910', 'Account Number');
   insertSetting.run('bank_ifsc', 'SBIN0004821', 'IFSC Code');
+  insertSetting.run('bank_branch', 'Connaught Place Main Branch, New Delhi', 'Branch');
   insertSetting.run('support_phone', '', 'Helpline Phone');
   insertSetting.run('support_email', 'iushyt12@gmail.com', 'Support Email');
   insertSetting.run('support_hours', '09:00 AM – 11:30 PM IST (7 Days/Week)', 'Operating Hours');
