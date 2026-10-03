@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useStore } from '../context/StoreContext';
 import { api } from '../api';
 import ProductCard from '../components/ProductCard';
@@ -13,6 +13,8 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  ChevronLeft,
+  ChevronRight,
   Mail,
   Clock,
   XCircle,
@@ -20,7 +22,12 @@ import {
   Play,
   Video,
   Film,
-  Image as ImageIcon
+  Image as ImageIcon,
+  X,
+  ZoomIn,
+  ZoomOut,
+  ExternalLink,
+  Maximize2
 } from 'lucide-react';
 import { getYouTubeEmbedUrl, isDirectVideoUrl, parseProductImages, getYouTubeThumbnailUrl } from '../utils/mediaUtils';
 
@@ -35,6 +42,9 @@ export default function ProductDetailPage() {
   const [activeMediaType, setActiveMediaType] = useState('image'); // 'image' | 'video'
   const [quantity, setQuantity] = useState(1);
   const [openAccordion, setOpenAccordion] = useState('delivery');
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState(0);
+  const [isZoomed, setIsZoomed] = useState(false);
 
   useEffect(() => {
     async function loadData() {
@@ -110,6 +120,64 @@ export default function ProductDetailPage() {
       navigate('checkout');
     });
   };
+
+  const openLightboxAt = (index) => {
+    setLightboxIndex(index);
+    setIsZoomed(false);
+    setLightboxOpen(true);
+  };
+
+  const handlePrevImage = useCallback((e) => {
+    if (e) e.stopPropagation();
+    setIsZoomed(false);
+    setLightboxIndex((prev) => (prev - 1 + images.length) % images.length);
+  }, [images.length]);
+
+  const handleNextImage = useCallback((e) => {
+    if (e) e.stopPropagation();
+    setIsZoomed(false);
+    setLightboxIndex((prev) => (prev + 1) % images.length);
+  }, [images.length]);
+
+  const handleMainPrev = (e) => {
+    e.stopPropagation();
+    setSelectedImage((prev) => (prev - 1 + images.length) % images.length);
+  };
+
+  const handleMainNext = (e) => {
+    e.stopPropagation();
+    setSelectedImage((prev) => (prev + 1) % images.length);
+  };
+
+  // Lock body scroll when lightbox is active
+  useEffect(() => {
+    if (lightboxOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [lightboxOpen]);
+
+  // Keyboard navigation for lightbox
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setLightboxOpen(false);
+      } else if (e.key === 'ArrowRight') {
+        setLightboxIndex((prev) => (prev + 1) % images.length);
+        setIsZoomed(false);
+      } else if (e.key === 'ArrowLeft') {
+        setLightboxIndex((prev) => (prev - 1 + images.length) % images.length);
+        setIsZoomed(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [lightboxOpen, images.length]);
 
   return (
     <div className="w-full bg-white text-[#09090B] min-h-screen py-10 lg:py-16">
@@ -206,25 +274,75 @@ export default function ProductDetailPage() {
                 )}
               </div>
             ) : (
-              <div className="relative w-full aspect-[16/10] bg-neutral-100 border border-[#E4E4E7] rounded-2xl overflow-hidden flex items-center justify-center shadow-xs group">
+              <div
+                onClick={() => openLightboxAt(selectedImage)}
+                className="relative w-full min-h-[320px] sm:min-h-[440px] max-h-[540px] bg-[#0A0D14] border border-[#E4E4E7] rounded-2xl overflow-hidden flex items-center justify-center shadow-xs group cursor-zoom-in select-none"
+              >
+                {/* Ambient Blurred Backdrop for seamless coverage */}
+                <img
+                  src={images[selectedImage] || product.image || '/shopify_assets/hero.png'}
+                  alt=""
+                  aria-hidden="true"
+                  className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-25 scale-110 pointer-events-none"
+                />
+
+                {/* Main sharp image with object-contain so NO account details are cropped */}
                 <img
                   src={images[selectedImage] || product.image || '/shopify_assets/hero.png'}
                   alt={product.title || product.name}
-                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-101"
+                  className="relative z-1 max-w-full max-h-[500px] w-auto h-auto object-contain transition-transform duration-300 group-hover:scale-[1.01]"
                   onError={(e) => {
                     e.currentTarget.src = '/shopify_assets/hero.png';
                   }}
                 />
 
+                {/* Zoom badge indicator */}
+                <div className="absolute top-3 right-3 z-10 bg-black/75 hover:bg-black text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 backdrop-blur-md transition shadow-md border border-white/20">
+                  <ZoomIn className="w-3.5 h-3.5 text-[#A78BFA]" />
+                  <span>Click to Zoom</span>
+                </div>
+
+                {/* Image counter badge */}
+                {images.length > 1 && (
+                  <div className="absolute top-3 left-3 z-10 bg-black/75 text-white px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold backdrop-blur-md border border-white/15">
+                    {selectedImage + 1} / {images.length}
+                  </div>
+                )}
+
+                {/* Left and Right arrows on main image if multiple images */}
+                {images.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      aria-label="Previous image"
+                      onClick={handleMainPrev}
+                      className="absolute left-2.5 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/70 hover:bg-black text-white flex items-center justify-center backdrop-blur-md transition shadow-md border border-white/20 hover:scale-105 cursor-pointer opacity-90 sm:opacity-0 group-hover:opacity-100"
+                    >
+                      <ChevronLeft className="w-5 h-5" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Next image"
+                      onClick={handleMainNext}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/70 hover:bg-black text-white flex items-center justify-center backdrop-blur-md transition shadow-md border border-white/20 hover:scale-105 cursor-pointer opacity-90 sm:opacity-0 group-hover:opacity-100"
+                    >
+                      <ChevronRight className="w-5 h-5" />
+                    </button>
+                  </>
+                )}
+
                 {/* Floating "Watch Video" quick button on main image if video is attached */}
                 {hasVideo && (
                   <button
                     type="button"
-                    onClick={() => setActiveMediaType('video')}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActiveMediaType('video');
+                    }}
                     className="absolute bottom-3 right-3 z-10 bg-black/80 hover:bg-black text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 backdrop-blur-xs transition shadow-md border border-white/20 cursor-pointer"
                   >
                     <Play className="w-3 h-3 fill-white text-white" />
-                    <span>Watch Video Showcase</span>
+                    <span>Watch Video</span>
                   </button>
                 )}
               </div>
@@ -472,6 +590,145 @@ export default function ProductDetailPage() {
         )}
 
       </div>
+
+      {/* Full-Screen Zoom Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[9999] bg-black/95 backdrop-blur-md flex flex-col justify-between select-none animate-fadeIn"
+          onClick={() => setLightboxOpen(false)}
+        >
+          {/* Top Bar */}
+          <div
+            className="flex items-center justify-between p-3.5 sm:px-8 border-b border-white/10 bg-black/50 z-20"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-2.5 sm:gap-3 text-white">
+              <span className="font-heading font-extrabold text-sm sm:text-base text-white tracking-wide truncate max-w-[180px] sm:max-w-md">
+                {product.title || product.name}
+              </span>
+              <span className="text-xs px-2.5 py-0.5 rounded-full bg-white/15 text-white/90 font-mono font-bold">
+                {lightboxIndex + 1} / {images.length}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              {/* Zoom toggle button */}
+              <button
+                type="button"
+                onClick={() => setIsZoomed(!isZoomed)}
+                title={isZoomed ? "Zoom Out" : "Zoom In (2x)"}
+                className="px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer"
+              >
+                {isZoomed ? <ZoomOut className="w-4 h-4 text-[#A78BFA]" /> : <ZoomIn className="w-4 h-4" />}
+                <span className="hidden sm:inline">{isZoomed ? 'Zoom Out' : '2x Zoom'}</span>
+              </button>
+
+              {/* Open in new tab button */}
+              <a
+                href={images[lightboxIndex]}
+                target="_blank"
+                rel="noreferrer"
+                title="Open original high-res image in new tab"
+                className="px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer"
+              >
+                <ExternalLink className="w-4 h-4" />
+                <span className="hidden sm:inline">Original</span>
+              </a>
+
+              {/* Close button */}
+              <button
+                type="button"
+                onClick={() => setLightboxOpen(false)}
+                title="Close (Esc)"
+                className="p-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 hover:text-white font-bold text-xs flex items-center gap-1 transition cursor-pointer ml-1"
+              >
+                <X className="w-5 h-5" />
+                <span className="hidden sm:inline">Close</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Central Image Viewport with Arrows */}
+          <div
+            className="relative flex-1 flex items-center justify-center p-2 sm:p-6 overflow-auto"
+            onClick={() => setLightboxOpen(false)}
+          >
+            {/* Prev Arrow */}
+            {images.length > 1 && (
+              <button
+                type="button"
+                aria-label="Previous image"
+                onClick={handlePrevImage}
+                className="absolute left-2.5 sm:left-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/60 hover:bg-black/90 text-white flex items-center justify-center backdrop-blur-md transition border border-white/20 hover:scale-110 cursor-pointer shadow-xl"
+              >
+                <ChevronLeft className="w-6 h-6 sm:w-7 sm:h-7" />
+              </button>
+            )}
+
+            {/* Next Arrow */}
+            {images.length > 1 && (
+              <button
+                type="button"
+                aria-label="Next image"
+                onClick={handleNextImage}
+                className="absolute right-2.5 sm:right-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/60 hover:bg-black/90 text-white flex items-center justify-center backdrop-blur-md transition border border-white/20 hover:scale-110 cursor-pointer shadow-xl"
+              >
+                <ChevronRight className="w-6 h-6 sm:w-7 sm:h-7" />
+              </button>
+            )}
+
+            {/* Displayed Image */}
+            <div
+              className="max-w-full max-h-full flex items-center justify-center transition-all duration-200"
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsZoomed(!isZoomed);
+              }}
+            >
+              <img
+                src={images[lightboxIndex]}
+                alt={`Screenshot ${lightboxIndex + 1}`}
+                className={`transition-transform duration-200 rounded-lg shadow-2xl select-none ${
+                  isZoomed
+                    ? 'cursor-zoom-out scale-[1.75] sm:scale-[2.2] my-auto'
+                    : 'cursor-zoom-in max-h-[72vh] sm:max-h-[82vh] max-w-[95vw] object-contain'
+                }`}
+              />
+            </div>
+          </div>
+
+          {/* Bottom Thumbnails Strip */}
+          <div
+            className="p-2.5 sm:p-4 border-t border-white/10 bg-black/50 z-20 flex flex-col items-center gap-1.5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex gap-2 overflow-x-auto max-w-full py-1 px-2 no-scrollbar">
+              {images.map((img, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => {
+                    setLightboxIndex(idx);
+                    setIsZoomed(false);
+                  }}
+                  className={`relative w-14 h-10 sm:w-20 sm:h-13 rounded-lg overflow-hidden shrink-0 border-2 transition cursor-pointer ${
+                    lightboxIndex === idx
+                      ? 'border-[#7C4DFF] ring-2 ring-[#7C4DFF]/50 scale-105'
+                      : 'border-white/20 opacity-60 hover:opacity-100'
+                  }`}
+                >
+                  <img src={img} alt={`Thumb ${idx + 1}`} className="w-full h-full object-cover" />
+                </button>
+              ))}
+            </div>
+            <p className="text-[11px] text-white/50 text-center">
+              Tap image to {isZoomed ? 'zoom out' : 'zoom in'} • Swipe or use arrows to navigate • Tap Close to exit
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
