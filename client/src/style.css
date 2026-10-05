@@ -5,20 +5,18 @@
     --font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --font-heading: 'Manrope', sans-serif;
     
-    --color-bg: #0B0E14;
-    --color-card-bg: #121620;
-    --color-card-elevated: #181E2C;
-    --color-text-main: #FFFFFF;
-    --color-text-body: #94A3B8;
+    --color-bg: #FFFFFF;
+    --color-text-main: #09090B;
+    --color-text-body: #52525B;
     --color-accent-purple: #7C4DFF;
     --color-accent-bright: #8B5CF6;
-    --color-accent-light: rgba(124, 77, 255, 0.15);
-    --color-border-subtle: #1E2536;
+    --color-accent-light: #F1ECFF;
+    --color-border-subtle: #E4E4E7;
   }
 
   body {
-    background-color: #0B0E14;
-    color: #94A3B8;
+    background-color: #FFFFFF;
+    color: #52525B;
     font-family: var(--font-sans);
     overflow-x: hidden;
     letter-spacing: -0.015em;
@@ -26,7 +24,7 @@
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
-    color: #FFFFFF;
+    color: #09090B;
     letter-spacing: -0.025em;
   }
 }
@@ -58,19 +56,19 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background-color: #161B26;
-  color: #F8FAFC;
+  background-color: #FFFFFF;
+  color: #09090B;
   font-family: var(--font-sans);
   font-weight: 600;
-  border: 1px solid #232B3E;
+  border: 1px solid #E4E4E7;
   border-radius: 12px;
   transition: transform 200ms ease-out, border-color 200ms ease-out, background-color 200ms ease-out;
   cursor: pointer;
   text-decoration: none;
 }
 .btn-secondary:hover {
-  background-color: #1F2636;
-  border-color: #3B4764;
+  background-color: #FAFAFA;
+  border-color: #09090B;
   transform: translateY(-1px);
 }
 .btn-secondary:active {
@@ -82,8 +80,7 @@
 }
 .card-hover:hover {
   transform: translateY(-3px);
-  border-color: rgba(124, 77, 255, 0.4);
-  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.5), 0 0 20px -5px rgba(124, 77, 255, 0.15);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.06), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
 }
 
 /* Marquee infinite scroll animation */
@@ -106,20 +103,20 @@
   animation-play-state: paused;
 }
 
-/* Custom dark scrollbar */
+/* Custom minimal scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #0B0E14;
+  background: #F4F4F5;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1E2536;
+  background: #D4D4D8;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #2D374D;
+  background: #A1A1AA;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -129,4 +126,3 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
-

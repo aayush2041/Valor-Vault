@@ -99,20 +99,20 @@ Official Desk: ${settings?.support_email || 'iushyt12@gmail.com'}
       setAcknowledged(true);
       confetti({
         particleCount: 80,
-        spread: 60,
+        spread: 70,
         origin: { y: 0.6 }
       });
-      showToast?.('Delivery acknowledged! Enjoy your vault purchase.', 'success');
+      showToast?.('Order marked as Completed! Thank you for choosing ValorVault.', 'success');
     } catch {
-      showToast?.('Unable to confirm delivery status', 'error');
+      showToast?.('Error acknowledging delivery', 'error');
     }
   };
 
   if (loading) {
     return (
-      <div className="max-w-2xl mx-auto px-4 py-24 text-center">
-        <div className="w-8 h-8 border-2 border-[#7C4DFF] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-        <p className="text-slate-400 text-xs font-semibold">Unlocking encrypted vault credentials...</p>
+      <div className="max-w-xl mx-auto px-4 py-24 text-center">
+        <div className="w-8 h-8 border-2 border-black border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+        <p className="text-neutral-500 text-xs font-semibold">Opening Digital Vault...</p>
       </div>
     );
   }
@@ -120,11 +120,12 @@ Official Desk: ${settings?.support_email || 'iushyt12@gmail.com'}
   if (!order) {
     return (
       <div className="max-w-xl mx-auto px-4 py-24 text-center space-y-4">
-        <h2 className="text-2xl font-heading font-black uppercase text-white">Vault Locked</h2>
-        <p className="text-xs text-slate-400">Unable to find active vault delivery for this order.</p>
+        <h2 className="text-2xl font-heading font-black uppercase text-black">Vault Locked</h2>
+        <p className="text-xs text-neutral-600">Unable to find active vault delivery for this order.</p>
         <button
           onClick={() => navigate('account')}
-          className="px-6 py-3 bg-[#7C4DFF] hover:bg-[#6D3DF5] text-white font-bold text-xs uppercase tracking-wider rounded-xl transition cursor-pointer"
+          className="px-6 py-3 bg-black text-white font-bold text-xs uppercase tracking-wider"
+          style={{ borderRadius: '0px' }}
         >
           Go to My Account
         </button>
@@ -135,101 +136,102 @@ Official Desk: ${settings?.support_email || 'iushyt12@gmail.com'}
   const deliveryData = delivery?.data || {};
 
   return (
-    <div className="bg-[#0B0E14] min-h-screen py-10 lg:py-16 text-slate-200 font-sans">
+    <div className="bg-white min-h-screen py-10 lg:py-16 text-black">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         
         {/* Vault Header Banner */}
-        <div className="bg-[#121620] border border-[#1E2536] rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <div className="border border-black p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-1">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+            <div className="inline-flex items-center gap-1.5 text-emerald-800 text-xs font-bold uppercase tracking-wider mb-1">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
               <span>Digital Goods Dispatched</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-heading font-black uppercase tracking-tight text-white">
+            <h1 className="text-2xl sm:text-3xl font-heading font-black uppercase tracking-tight text-black">
               Authenticated Digital Vault
             </h1>
-            <p className="text-xs text-slate-400">
-              Order <span className="font-bold text-white">{order.order_number}</span> • Protected by ValorVault Escrow
+            <p className="text-xs text-neutral-600">
+              Order <span className="font-bold text-black">{order.order_number}</span> • Protected by ValorVault Escrow
             </p>
           </div>
 
           <div className="flex gap-2.5">
             <button
               onClick={handleDownloadTxt}
-              className="px-5 py-3 bg-[#161B26] border border-[#232B3E] hover:border-[#7C4DFF] text-xs font-bold uppercase tracking-wider text-white rounded-xl flex items-center gap-2 transition cursor-pointer"
+              className="px-5 py-3 border border-black hover:bg-neutral-100 text-xs font-bold uppercase tracking-wider text-black flex items-center gap-1.5 transition cursor-pointer"
+              style={{ borderRadius: '0px' }}
             >
-              <Download className="w-4 h-4 text-[#A78BFA]" />
+              <Download className="w-4 h-4 text-black" />
               <span>Download .txt</span>
             </button>
           </div>
         </div>
 
         {/* Credentials Unlocked Card */}
-        <div className="bg-[#121620] border border-[#1E2536] rounded-2xl p-6 sm:p-8 space-y-6">
-          <div className="flex items-center justify-between pb-4 border-b border-[#1E2536]">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-[#7C4DFF]/15 border border-[#7C4DFF]/30 flex items-center justify-center text-[#A78BFA]">
-                <Key className="w-4 h-4" />
-              </div>
+        <div className="border border-black p-6 sm:p-8 space-y-6">
+          <div className="flex items-center justify-between pb-4 border-b border-neutral-200">
+            <div className="flex items-center gap-2">
+              <Key className="w-5 h-5 text-black" />
               <div>
-                <h2 className="font-heading font-black text-base uppercase text-white">
+                <h2 className="font-heading font-bold text-base uppercase text-black">
                   Digital Asset Credentials
                 </h2>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-neutral-500">
                   Click the copy button or toggle eye icon to reveal passwords
                 </p>
               </div>
             </div>
-            <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md border border-emerald-500/30 text-emerald-400 bg-emerald-500/10">
-              Verified Escrow
+            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 border border-emerald-300 text-emerald-700 bg-emerald-50">
+              Verified
             </span>
           </div>
 
           {/* Credential Fields */}
           <div className="space-y-4">
             {deliveryData.username && (
-              <div className="p-4 bg-[#0B0E14] border border-[#1E2536] rounded-xl flex items-center justify-between">
+              <div className="p-4 bg-neutral-50 border border-neutral-200 flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                  <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider block">
                     Account Login / Username
                   </span>
-                  <span className="font-bold text-sm text-white font-mono select-all">
+                  <span className="font-bold text-sm text-black font-mono select-all">
                     {deliveryData.username}
                   </span>
                 </div>
                 <button
                   onClick={() => copyToClipboard(deliveryData.username, 'user')}
-                  className="px-3 py-1.5 bg-[#161B26] border border-[#232B3E] hover:border-[#7C4DFF] text-xs font-bold uppercase rounded-lg text-slate-200 hover:text-white transition flex items-center gap-1.5 cursor-pointer"
+                  className="px-3 py-1.5 border border-black text-xs font-bold uppercase hover:bg-black hover:text-white transition flex items-center gap-1 cursor-pointer"
+                  style={{ borderRadius: '0px' }}
                 >
-                  {copiedKey === 'user' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-[#A78BFA]" />}
+                  {copiedKey === 'user' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>{copiedKey === 'user' ? 'Copied' : 'Copy'}</span>
                 </button>
               </div>
             )}
 
             {deliveryData.password && (
-              <div className="p-4 bg-[#0B0E14] border border-[#1E2536] rounded-xl flex items-center justify-between">
+              <div className="p-4 bg-neutral-50 border border-neutral-200 flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                  <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider block">
                     Password / Master Key
                   </span>
-                  <span className="font-bold text-sm text-white font-mono select-all">
+                  <span className="font-bold text-sm text-black font-mono select-all">
                     {revealedPasswords['pwd'] ? deliveryData.password : '••••••••••••••••'}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setRevealedPasswords(prev => ({ ...prev, pwd: !prev.pwd }))}
-                    className="p-1.5 bg-[#161B26] border border-[#232B3E] hover:border-[#7C4DFF] rounded-lg text-slate-400 hover:text-white transition cursor-pointer"
+                    className="p-1.5 border border-neutral-300 text-neutral-600 hover:text-black hover:border-black cursor-pointer"
                     title="Toggle Visibility"
                   >
-                    {revealedPasswords['pwd'] ? <EyeOff className="w-4 h-4 text-[#A78BFA]" /> : <Eye className="w-4 h-4" />}
+                    {revealedPasswords['pwd'] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                   <button
                     onClick={() => copyToClipboard(deliveryData.password, 'pwd')}
-                    className="px-3 py-1.5 bg-[#161B26] border border-[#232B3E] hover:border-[#7C4DFF] text-xs font-bold uppercase rounded-lg text-slate-200 hover:text-white transition flex items-center gap-1.5 cursor-pointer"
+                    className="px-3 py-1.5 border border-black text-xs font-bold uppercase hover:bg-black hover:text-white transition flex items-center gap-1 cursor-pointer"
+                    style={{ borderRadius: '0px' }}
                   >
-                    {copiedKey === 'pwd' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-[#A78BFA]" />}
+                    {copiedKey === 'pwd' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copiedKey === 'pwd' ? 'Copied' : 'Copy'}</span>
                   </button>
                 </div>
@@ -237,51 +239,53 @@ Official Desk: ${settings?.support_email || 'iushyt12@gmail.com'}
             )}
 
             {deliveryData.code && (
-              <div className="p-4 bg-[#0B0E14] border border-[#1E2536] rounded-xl flex items-center justify-between">
+              <div className="p-4 bg-neutral-50 border border-neutral-200 flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                  <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider block">
                     Digital Voucher / Activation Code
                   </span>
-                  <span className="font-bold text-base text-white font-mono select-all">
+                  <span className="font-bold text-base text-black font-mono select-all">
                     {deliveryData.code}
                   </span>
                 </div>
                 <button
                   onClick={() => copyToClipboard(deliveryData.code, 'code')}
-                  className="px-3 py-1.5 bg-[#161B26] border border-[#232B3E] hover:border-[#7C4DFF] text-xs font-bold uppercase rounded-lg text-slate-200 hover:text-white transition flex items-center gap-1.5 cursor-pointer"
+                  className="px-3 py-1.5 border border-black text-xs font-bold uppercase hover:bg-black hover:text-white transition flex items-center gap-1 cursor-pointer"
+                  style={{ borderRadius: '0px' }}
                 >
-                  {copiedKey === 'code' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-[#A78BFA]" />}
+                  {copiedKey === 'code' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>{copiedKey === 'code' ? 'Copied' : 'Copy'}</span>
                 </button>
               </div>
             )}
 
             {deliveryData.email && (
-              <div className="p-4 bg-[#0B0E14] border border-[#1E2536] rounded-xl flex items-center justify-between">
+              <div className="p-4 bg-neutral-50 border border-neutral-200 flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                  <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider block">
                     Linked First Email Access
                   </span>
-                  <span className="font-bold text-sm text-white font-mono select-all">
+                  <span className="font-bold text-sm text-black font-mono select-all">
                     {deliveryData.email}
                   </span>
                 </div>
                 <button
                   onClick={() => copyToClipboard(deliveryData.email, 'email')}
-                  className="px-3 py-1.5 bg-[#161B26] border border-[#232B3E] hover:border-[#7C4DFF] text-xs font-bold uppercase rounded-lg text-slate-200 hover:text-white transition flex items-center gap-1.5 cursor-pointer"
+                  className="px-3 py-1.5 border border-black text-xs font-bold uppercase hover:bg-black hover:text-white transition flex items-center gap-1 cursor-pointer"
+                  style={{ borderRadius: '0px' }}
                 >
-                  {copiedKey === 'email' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-[#A78BFA]" />}
+                  {copiedKey === 'email' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>{copiedKey === 'email' ? 'Copied' : 'Copy'}</span>
                 </button>
               </div>
             )}
 
             {deliveryData.instructions && (
-              <div className="p-4 bg-[#0B0E14] border border-[#1E2536] rounded-xl text-xs space-y-1.5">
-                <span className="font-bold uppercase tracking-wider block text-slate-300">
+              <div className="p-4 bg-neutral-100 border border-neutral-300 text-xs space-y-1">
+                <span className="font-bold uppercase tracking-wider block text-black">
                   Seller Instructions:
                 </span>
-                <p className="text-slate-400 font-sans leading-relaxed">
+                <p className="text-neutral-700 font-sans leading-relaxed">
                   {deliveryData.instructions}
                 </p>
               </div>
@@ -289,20 +293,21 @@ Official Desk: ${settings?.support_email || 'iushyt12@gmail.com'}
           </div>
 
           {/* Acknowledgement / Delivery Confirm Action */}
-          <div className="pt-4 border-t border-[#1E2536]">
+          <div className="pt-4 border-t border-neutral-200">
             {acknowledged || order.status === 'COMPLETED' ? (
-              <div className="p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-center space-y-1">
-                <p className="font-bold text-xs uppercase text-emerald-400">
+              <div className="p-4 bg-emerald-50 border border-emerald-300 text-center space-y-1">
+                <p className="font-bold text-xs uppercase text-emerald-900">
                   ✓ Delivery Confirmed & Complete
                 </p>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-emerald-700">
                   Your 48-hour warranty period is active. Contact support in case of any access discrepancies.
                 </p>
               </div>
             ) : (
               <button
                 onClick={handleConfirmAccess}
-                className="w-full py-4 bg-[#7C4DFF] hover:bg-[#6D3DF5] text-white font-black text-xs uppercase tracking-widest rounded-xl transition cursor-pointer shadow-md hover:-translate-y-[1px]"
+                className="w-full py-4 bg-black hover:bg-neutral-800 text-white font-bold text-xs uppercase tracking-widest transition cursor-pointer"
+                style={{ borderRadius: '0px' }}
               >
                 I Confirm I Have Tested & Secured My Account
               </button>

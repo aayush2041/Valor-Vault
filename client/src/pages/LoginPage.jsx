@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useStore } from '../context/StoreContext';
 import { api } from '../api';
-import { Lock, Mail, ArrowRight } from 'lucide-react';
+import { Lock, Mail, ArrowRight, ShieldCheck, User } from 'lucide-react';
 
 export default function LoginPage() {
   const { loginUser, navigate, addToast } = useStore();
@@ -33,15 +33,15 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="bg-[#0B0E14] min-h-[80vh] flex items-center justify-center px-4 py-16 text-slate-200 font-sans">
-      <div className="w-full max-w-md bg-[#121620] border border-[#1E2536] rounded-2xl p-8 space-y-6">
+    <div className="bg-[#F8F9FC] min-h-[80vh] flex items-center justify-center px-4 py-16 text-[#111426]">
+      <div className="w-full max-w-md bg-white border border-[#E7E9F2] rounded-3xl p-8 space-y-6 shadow-sm">
         {/* Brand Emblem & Heading */}
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-[#7C4DFF]/15 text-[#A78BFA] border border-[#7C4DFF]/30 mb-2">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#EEF0FF] text-[#5B45F5] mb-2 shadow-2xs">
             <Lock className="w-6 h-6" />
           </div>
-          <h1 className="text-2xl font-heading font-black text-white tracking-tight">Welcome Back</h1>
-          <p className="text-xs text-slate-400 leading-relaxed max-w-xs mx-auto">
+          <h1 className="text-2xl font-black text-[#111426] tracking-tight">Welcome Back</h1>
+          <p className="text-xs text-[#667085] leading-relaxed max-w-xs mx-auto">
             Login to your ValorVault account to manage orders and access your digital vault.
           </p>
         </div>
@@ -49,40 +49,40 @@ export default function LoginPage() {
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           <div>
-            <label className="block text-slate-200 mb-1.5 font-bold uppercase tracking-wider text-[11px]">Email Address</label>
+            <label className="block text-[#111426] mb-1.5 font-bold">Email Address</label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Mail className="w-4 h-4 text-[#667085] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@domain.com"
-                className="w-full bg-[#0B0E14] border border-[#1E2536] focus:border-[#7C4DFF] text-xs font-semibold text-white rounded-xl pl-10 pr-4 py-3 outline-none placeholder:text-slate-600 transition"
+                className="w-full bg-[#F8F9FC] border border-[#E7E9F2] focus:border-[#5B45F5] focus:bg-white text-xs font-semibold text-[#111426] rounded-xl pl-10 pr-4 py-3 outline-none transition"
               />
             </div>
           </div>
 
           <div>
             <div className="flex justify-between items-center mb-1.5">
-              <label className="text-slate-200 font-bold uppercase tracking-wider text-[11px]">Password</label>
+              <label className="text-[#111426] font-bold">Password</label>
               <button
                 type="button"
                 onClick={() => addToast('Please reach out via the Support Desk to reset your password.', 'info')}
-                className="text-[11px] text-[#A78BFA] hover:underline font-semibold"
+                className="text-[11px] text-[#5B45F5] hover:underline font-semibold"
               >
                 Forgot?
               </button>
             </div>
             <div className="relative">
-              <Lock className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Lock className="w-4 h-4 text-[#667085] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full bg-[#0B0E14] border border-[#1E2536] focus:border-[#7C4DFF] text-xs font-semibold text-white rounded-xl pl-10 pr-4 py-3 outline-none placeholder:text-slate-600 transition"
+                className="w-full bg-[#F8F9FC] border border-[#E7E9F2] focus:border-[#5B45F5] focus:bg-white text-xs font-semibold text-[#111426] rounded-xl pl-10 pr-4 py-3 outline-none transition"
               />
             </div>
           </div>
@@ -91,7 +91,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3.5 px-4 rounded-xl bg-[#7C4DFF] hover:bg-[#6D3DF5] text-white font-black text-xs uppercase tracking-widest transition shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              className="w-full py-3.5 px-4 rounded-xl bg-[#5B45F5] hover:bg-[#4B38D3] text-white font-extrabold text-xs transition shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
               <span>{loading ? 'Authenticating...' : 'Sign In'}</span>
               <ArrowRight className="w-4 h-4" />
@@ -99,11 +99,11 @@ export default function LoginPage() {
           </div>
         </form>
 
-        <div className="pt-2 border-t border-[#1E2536] text-center text-xs text-slate-400">
+        <div className="pt-2 border-t border-[#F1F3F9] text-center text-xs text-[#667085]">
           <span>Don't have an account? </span>
           <button
             onClick={() => navigate('signup')}
-            className="text-[#A78BFA] font-bold hover:underline"
+            className="text-[#5B45F5] font-extrabold hover:underline"
           >
             Create an Account
           </button>

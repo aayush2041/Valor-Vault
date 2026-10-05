@@ -124,7 +124,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0B0E14] text-[#E2E8F0] flex flex-col font-sans selection:bg-[#7C4DFF] selection:text-white pb-16 sm:pb-0">
+    <div className="min-h-screen bg-[#FFFFFF] text-[#000000] flex flex-col font-sans selection:bg-black selection:text-white pb-16 sm:pb-0">
       {/* Global Navbar */}
       <Navbar />
 

@@ -12,10 +12,7 @@ import {
   Key,
   ShieldCheck,
   Headphones,
-  Settings,
-  Sparkles,
-  PlusCircle,
-  Tag
+  Settings
 } from 'lucide-react';
 import SearchModal from './SearchModal';
 
@@ -47,39 +44,36 @@ export default function Navbar() {
   }, []);
 
   const navClass = (page) => {
-    const isActive =
-      currentRoute.page === page ||
-      ((page === 'games' || page === 'catalog') &&
-        (currentRoute.page === 'games' || currentRoute.page === 'catalog'));
+    const isActive = currentRoute.page === page || ((page === 'games' || page === 'catalog') && (currentRoute.page === 'games' || currentRoute.page === 'catalog'));
     return `text-[13px] font-bold tracking-wider uppercase transition-all duration-200 cursor-pointer select-none py-1.5 relative ${
       isActive
-        ? 'text-white after:content-[""] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-[#7C4DFF] after:rounded-full'
-        : 'text-slate-400 hover:text-white'
+        ? 'text-[#09090B] after:content-[""] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-[#7C4DFF] after:rounded-full'
+        : 'text-[#71717A] hover:text-[#09090B]'
     }`;
   };
 
   return (
     <>
       {/* Top Announcement Bar */}
-      <div className="bg-[#07090E] text-slate-300 text-[10px] sm:text-[11px] font-semibold py-1.5 sm:py-2 px-3 sm:px-4 text-center tracking-wider uppercase border-b border-[#141A26]">
+      <div className="bg-[#09090B] text-white text-[10px] sm:text-[11px] font-semibold py-1.5 sm:py-2 px-3 sm:px-4 text-center tracking-wider uppercase border-b border-neutral-800">
         <div className="max-w-[1240px] mx-auto flex items-center justify-center gap-2">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-          <span className="truncate">
-            <span className="hidden sm:inline">Instant Digital Delivery • 100% Escrow Protection • Verified Gamer Marketplace</span>
+          <span className="text-neutral-200 truncate">
+            <span className="hidden sm:inline">Instant Digital Delivery • Verified 24/7 Escrow Protection • Official ValorVault Store</span>
             <span className="sm:hidden">⚡ Instant Digital Delivery • 24/7 Escrow Protection</span>
           </span>
         </div>
       </div>
 
       {/* Main Header (64px mobile, 72px desktop) */}
-      <header className="sticky top-0 z-40 bg-[#0B0E14]/90 backdrop-blur-md border-b border-[#1E2536] transition-all">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E4E4E7] transition-all">
         <div className="max-w-[1240px] mx-auto h-[64px] sm:h-[72px] px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-6">
           
           {/* Left: Mobile Menu Button & Brand Logo */}
           <div className="flex items-center gap-2 sm:gap-4">
             <button
               onClick={() => setMobileDrawerOpen(true)}
-              className="lg:hidden p-2 text-slate-300 hover:text-white rounded-lg transition-colors cursor-pointer"
+              className="lg:hidden p-2 text-[#09090B] hover:text-[#7C4DFF] rounded-lg transition-colors cursor-pointer"
               aria-label="Open Navigation Menu"
             >
               <Menu className="w-5 h-5" strokeWidth={2} />
@@ -88,65 +82,54 @@ export default function Navbar() {
             {/* Logo */}
             <div
               onClick={() => navigate('home')}
-              className="flex items-center gap-2.5 sm:gap-3 cursor-pointer group select-none py-1"
+              className="flex items-center gap-3 cursor-pointer group select-none py-1"
             >
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#7C4DFF] to-[#A78BFA] flex items-center justify-center shadow-[0_0_15px_rgba(124,77,255,0.4)]">
-                <span className="font-heading font-black text-white text-base tracking-tighter">V</span>
-              </div>
+              <img
+                src="/shopify_assets/logo.png"
+                alt="ValorVault"
+                className="h-8 w-auto object-contain transition-transform duration-200 group-hover:scale-105"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                }}
+              />
               <div className="flex flex-col">
-                <span className="font-extrabold text-[19px] tracking-tight text-white uppercase leading-none font-heading">
-                  VALOR<span className="text-[#A78BFA]">VAULT</span>
+                <span className="font-extrabold text-[19px] tracking-tight text-[#09090B] uppercase leading-none font-heading">
+                  VALOR<span className="text-[#7C4DFF]">VAULT</span>
                 </span>
-                <span className="text-[9px] font-bold tracking-widest text-slate-400 uppercase mt-0.5">
+                <span className="text-[9px] font-bold tracking-widest text-[#71717A] uppercase mt-0.5">
                   Gaming Vault
                 </span>
               </div>
             </div>
           </div>
 
-          {/* Center: Desktop Navigation Links */}
+          {/* Center: Desktop Navigation Links (24-28px spacing) */}
           <nav className="hidden lg:flex items-center gap-7">
             <span onClick={() => navigate('home')} className={navClass('home')}>
               Home
             </span>
             <span onClick={() => navigate('games')} className={navClass('games')}>
-              Marketplace
+              Games
             </span>
             <span onClick={() => navigate('process')} className={navClass('process')}>
-              How It Works
+              Process
             </span>
             <span onClick={() => navigate('contact')} className={navClass('contact')}>
-              Support
+              Contact
             </span>
           </nav>
 
-          {/* Right: Actions (Search, Start Selling, Account, Cart) */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          {/* Right: Actions (Search, Account, Cart) */}
+          <div className="flex items-center gap-3">
             
             {/* Search Icon Button */}
             <button
               onClick={() => setSearchModalOpen(true)}
-              className="p-2 text-slate-300 hover:text-white hover:bg-[#161B26] rounded-xl cursor-pointer transition-colors flex items-center justify-center border border-transparent hover:border-[#232B3E]"
+              className="p-2 text-[#09090B] hover:text-[#7C4DFF] hover:bg-neutral-100 rounded-lg cursor-pointer transition-colors flex items-center justify-center"
               title="Search"
               aria-label="Search"
             >
               <Search className="w-4 h-4" strokeWidth={2} />
-            </button>
-
-            {/* Start Selling Button (Desktop) */}
-            <button
-              onClick={() => {
-                if (currentUser) {
-                  navigate('account', { tab: 'listings' });
-                } else {
-                  setAuthModalMode('signup');
-                  setAuthModalOpen(true);
-                }
-              }}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#161B26] hover:bg-[#1E2536] text-white border border-[#232B3E] hover:border-[#7C4DFF]/50 transition-all cursor-pointer hover:-translate-y-[1px]"
-            >
-              <PlusCircle className="w-3.5 h-3.5 text-[#A78BFA]" />
-              <span>Start Selling</span>
             </button>
 
             {/* Account / User Menu */}
@@ -154,44 +137,46 @@ export default function Navbar() {
               <div className="relative" ref={userMenuRef}>
                 <button
                   onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                  className="flex items-center gap-2 py-1.5 px-3 border border-[#232B3E] hover:border-slate-500 text-white text-xs font-bold rounded-xl transition-all duration-150 hover:-translate-y-[1px] cursor-pointer bg-[#121620]"
+                  className="flex items-center gap-2 py-1.5 px-3 border border-[#E4E4E7] hover:border-[#09090B] text-[#09090B] text-xs font-bold rounded-xl transition-all duration-150 hover:-translate-y-[1px] cursor-pointer bg-white"
                 >
-                  <div className="w-5 h-5 rounded-full bg-[#7C4DFF]/20 text-[#A78BFA] flex items-center justify-center text-[10px] font-bold border border-[#7C4DFF]/40">
-                    {currentUser.name ? currentUser.name.charAt(0).toUpperCase() : 'U'}
-                  </div>
-                  <span className="hidden md:inline max-w-[100px] truncate">{currentUser.name || 'Account'}</span>
-                  <ChevronDown className="w-3 h-3 text-slate-400" />
+                  <User className="w-3.5 h-3.5 text-[#7C4DFF]" strokeWidth={2} />
+                  <span className="hidden sm:inline max-w-[100px] truncate">
+                    {currentUser.name || currentUser.username}
+                  </span>
+                  <ChevronDown className="w-3 h-3 text-[#71717A]" />
                 </button>
 
-                {/* Dropdown Menu */}
                 {userDropdownOpen && (
-                  <div className="absolute right-0 mt-2 w-56 bg-[#121620] border border-[#1E2536] rounded-2xl shadow-2xl py-2 z-50 animate-in fade-in duration-150">
-                    <div className="px-4 py-2.5 border-b border-[#1E2536]">
-                      <p className="text-xs font-bold text-white truncate">{currentUser.name}</p>
-                      <p className="text-[11px] text-slate-400 truncate mt-0.5">{currentUser.email}</p>
+                  <div className="absolute right-0 mt-2 w-56 bg-white border border-[#E4E4E7] rounded-xl shadow-xl z-50 py-2 animate-in fade-in duration-150">
+                    <div className="px-4 py-2 border-b border-[#F4F4F5]">
+                      <p className="text-[11px] text-[#71717A]">Signed in as</p>
+                      <p className="text-xs font-bold text-[#09090B] truncate">{currentUser.email}</p>
+                      <span className="inline-block mt-1 text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#F1ECFF] text-[#7C4DFF]">
+                        {currentUser.role}
+                      </span>
                     </div>
 
                     <div className="py-1">
                       <button
                         onClick={() => {
                           setUserDropdownOpen(false);
-                          navigate('account', { tab: 'overview' });
+                          navigate('account');
                         }}
-                        className="w-full px-4 py-2 text-left text-xs text-slate-300 hover:text-white hover:bg-[#181E2C] flex items-center gap-2.5 cursor-pointer"
+                        className="w-full text-left px-4 py-2 text-xs font-semibold text-[#52525B] hover:text-[#09090B] hover:bg-neutral-50 flex items-center gap-2 cursor-pointer transition-colors"
                       >
-                        <Key className="w-3.5 h-3.5 text-[#A78BFA]" />
-                        <span>Customer Vault</span>
+                        <Receipt className="w-3.5 h-3.5 text-[#71717A]" />
+                        My Orders
                       </button>
 
                       <button
                         onClick={() => {
                           setUserDropdownOpen(false);
-                          navigate('orders');
+                          navigate('account', { tab: 'credentials' });
                         }}
-                        className="w-full px-4 py-2 text-left text-xs text-slate-300 hover:text-white hover:bg-[#181E2C] flex items-center gap-2.5 cursor-pointer"
+                        className="w-full text-left px-4 py-2 text-xs font-semibold text-[#52525B] hover:text-[#09090B] hover:bg-neutral-50 flex items-center gap-2 cursor-pointer transition-colors"
                       >
-                        <Receipt className="w-3.5 h-3.5 text-emerald-400" />
-                        <span>My Orders</span>
+                        <Key className="w-3.5 h-3.5 text-emerald-600" />
+                        Digital Vault
                       </button>
 
                       <button
@@ -199,10 +184,10 @@ export default function Navbar() {
                           setUserDropdownOpen(false);
                           navigate('contact');
                         }}
-                        className="w-full px-4 py-2 text-left text-xs text-slate-300 hover:text-white hover:bg-[#181E2C] flex items-center gap-2.5 cursor-pointer"
+                        className="w-full text-left px-4 py-2 text-xs font-semibold text-[#52525B] hover:text-[#09090B] hover:bg-neutral-50 flex items-center gap-2 cursor-pointer transition-colors"
                       >
-                        <Headphones className="w-3.5 h-3.5 text-blue-400" />
-                        <span>Support Tickets</span>
+                        <Headphones className="w-3.5 h-3.5 text-[#71717A]" />
+                        Support Desk
                       </button>
 
                       {currentUser.role === 'admin' && (
@@ -211,163 +196,171 @@ export default function Navbar() {
                             setUserDropdownOpen(false);
                             navigate('admin');
                           }}
-                          className="w-full px-4 py-2 text-left text-xs text-amber-300 hover:text-amber-200 hover:bg-[#181E2C] flex items-center gap-2.5 cursor-pointer"
+                          className="w-full text-left px-4 py-2 text-xs font-bold text-[#7C4DFF] hover:bg-[#F1ECFF]/50 flex items-center gap-2 border-t border-[#F4F4F5] cursor-pointer transition-colors"
                         >
-                          <Settings className="w-3.5 h-3.5 text-amber-400" />
-                          <span>Admin Portal</span>
+                          <Settings className="w-3.5 h-3.5" />
+                          Admin Console
                         </button>
                       )}
                     </div>
 
-                    <div className="border-t border-[#1E2536] pt-1 mt-1">
+                    <div className="border-t border-[#F4F4F5] pt-1">
                       <button
                         onClick={() => {
                           setUserDropdownOpen(false);
                           logoutUser();
                         }}
-                        className="w-full px-4 py-2 text-left text-xs text-rose-400 hover:bg-rose-500/10 flex items-center gap-2.5 cursor-pointer"
+                        className="w-full text-left px-4 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 flex items-center gap-2 cursor-pointer transition-colors"
                       >
                         <LogOut className="w-3.5 h-3.5" />
-                        <span>Sign Out</span>
+                        Sign Out
                       </button>
                     </div>
                   </div>
                 )}
               </div>
             ) : (
-              <div className="flex items-center gap-1.5">
-                <button
-                  onClick={() => {
-                    setAuthModalMode('login');
-                    setAuthModalOpen(true);
-                  }}
-                  className="px-3 py-1.5 text-xs font-bold text-slate-300 hover:text-white transition cursor-pointer"
-                >
-                  Log In
-                </button>
-                <button
-                  onClick={() => {
-                    setAuthModalMode('signup');
-                    setAuthModalOpen(true);
-                  }}
-                  className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#7C4DFF] hover:bg-[#6D3DF5] text-white transition shadow-sm cursor-pointer"
-                >
-                  Sign Up
-                </button>
-              </div>
+              <button
+                onClick={() => {
+                  setAuthModalMode('login');
+                  setAuthModalOpen(true);
+                }}
+                className="text-[11px] sm:text-xs uppercase font-bold tracking-wider px-3 sm:px-4 py-1.5 sm:py-2 bg-[#7C4DFF] hover:bg-[#6D3DF5] text-white rounded-xl shadow-xs transition-all duration-150 hover:-translate-y-[1px] cursor-pointer"
+              >
+                Log In
+              </button>
             )}
 
-            {/* Cart Button */}
+            {/* Cart Icon & Sliding Drawer Trigger */}
             <button
               onClick={() => setIsCartOpen(true)}
-              className="relative p-2 text-slate-300 hover:text-white hover:bg-[#161B26] rounded-xl cursor-pointer transition-colors border border-transparent hover:border-[#232B3E]"
-              title="Cart"
-              aria-label="Open Shopping Cart"
+              className="relative p-2 text-[#09090B] hover:text-[#7C4DFF] hover:bg-neutral-100 rounded-lg cursor-pointer transition-colors flex items-center"
+              aria-label={`Cart with ${cartCount} items`}
             >
-              <ShoppingCart className="w-4 h-4" strokeWidth={2} />
+              <ShoppingCart className="w-5 h-5" strokeWidth={2} />
               {cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#7C4DFF] text-white text-[9px] font-black flex items-center justify-center shadow-md">
+                <span className="absolute -top-1 -right-1 bg-[#7C4DFF] text-white text-[10px] font-bold w-4.5 h-4.5 rounded-full flex items-center justify-center shadow-xs">
                   {cartCount}
                 </span>
               )}
             </button>
           </div>
-
         </div>
       </header>
 
       {/* Mobile Drawer */}
       {mobileDrawerOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
+        <div className="fixed inset-0 z-50 flex">
+          {/* Backdrop */}
           <div
-            className="fixed inset-0 bg-black/80 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/50 backdrop-blur-xs"
             onClick={() => setMobileDrawerOpen(false)}
           />
-          <div className="fixed top-0 bottom-0 left-0 w-3/4 max-w-xs bg-[#0B0E14] border-r border-[#1E2536] p-6 flex flex-col justify-between z-50">
-            <div className="space-y-6">
-              <div className="flex items-center justify-between pb-4 border-b border-[#1E2536]">
+
+          {/* Drawer Content */}
+          <div className="relative w-full max-w-xs bg-white text-[#09090B] h-full shadow-2xl flex flex-col justify-between z-10 animate-in slide-in-from-left duration-200">
+            <div>
+              {/* Header */}
+              <div className="flex items-center justify-between p-5 border-b border-[#E4E4E7]">
                 <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-[#7C4DFF] to-[#A78BFA] flex items-center justify-center">
-                    <span className="font-heading font-black text-white text-sm">V</span>
-                  </div>
-                  <span className="font-extrabold text-base tracking-tight text-white uppercase font-heading">
-                    VALOR<span className="text-[#A78BFA]">VAULT</span>
+                  <img src="/shopify_assets/logo.png" alt="Logo" className="h-7 w-auto" />
+                  <span className="font-extrabold text-base tracking-tight uppercase font-heading">
+                    VALOR<span className="text-[#7C4DFF]">VAULT</span>
                   </span>
                 </div>
                 <button
                   onClick={() => setMobileDrawerOpen(false)}
-                  className="p-1.5 text-slate-400 hover:text-white rounded-lg cursor-pointer"
+                  className="p-1.5 text-[#71717A] hover:text-[#09090B] rounded-lg cursor-pointer transition-colors"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <nav className="flex flex-col space-y-3">
-                <button
+              {/* Navigation Links */}
+              <nav className="p-5 space-y-3">
+                <div
                   onClick={() => {
                     navigate('home');
                     setMobileDrawerOpen(false);
                   }}
-                  className="text-left py-2 text-sm font-bold uppercase tracking-wider text-slate-200 hover:text-[#A78BFA]"
+                  className="text-sm font-bold uppercase tracking-wider text-[#09090B] hover:text-[#7C4DFF] cursor-pointer py-2 border-b border-[#F4F4F5] transition-colors"
                 >
                   Home
-                </button>
-                <button
+                </div>
+                <div
                   onClick={() => {
                     navigate('games');
                     setMobileDrawerOpen(false);
                   }}
-                  className="text-left py-2 text-sm font-bold uppercase tracking-wider text-slate-200 hover:text-[#A78BFA]"
+                  className="text-sm font-bold uppercase tracking-wider text-[#09090B] hover:text-[#7C4DFF] cursor-pointer py-2 border-b border-[#F4F4F5] transition-colors"
                 >
-                  Marketplace
-                </button>
-                <button
+                  Games
+                </div>
+                <div
                   onClick={() => {
                     navigate('process');
                     setMobileDrawerOpen(false);
                   }}
-                  className="text-left py-2 text-sm font-bold uppercase tracking-wider text-slate-200 hover:text-[#A78BFA]"
+                  className="text-sm font-bold uppercase tracking-wider text-[#09090B] hover:text-[#7C4DFF] cursor-pointer py-2 border-b border-[#F4F4F5] transition-colors"
                 >
-                  How It Works
-                </button>
-                <button
+                  Process
+                </div>
+                <div
                   onClick={() => {
                     navigate('contact');
                     setMobileDrawerOpen(false);
                   }}
-                  className="text-left py-2 text-sm font-bold uppercase tracking-wider text-slate-200 hover:text-[#A78BFA]"
+                  className="text-sm font-bold uppercase tracking-wider text-[#09090B] hover:text-[#7C4DFF] cursor-pointer py-2 border-b border-[#F4F4F5] transition-colors"
                 >
-                  Support
-                </button>
+                  Contact
+                </div>
               </nav>
             </div>
 
-            <div className="pt-6 border-t border-[#1E2536] space-y-3">
-              <button
-                onClick={() => {
-                  setMobileDrawerOpen(false);
-                  if (currentUser) {
-                    navigate('account', { tab: 'listings' });
-                  } else {
-                    setAuthModalMode('signup');
+            {/* Bottom Actions */}
+            <div className="p-5 border-t border-[#E4E4E7] bg-[#FAFAFA] space-y-3">
+              {currentUser ? (
+                <div className="space-y-2">
+                  <div className="text-[11px] text-[#71717A] font-semibold uppercase">
+                    Account: {currentUser.name || currentUser.username}
+                  </div>
+                  <button
+                    onClick={() => {
+                      navigate('account');
+                      setMobileDrawerOpen(false);
+                    }}
+                    className="w-full py-2.5 bg-[#09090B] hover:bg-neutral-800 text-white text-xs font-bold uppercase tracking-wider rounded-xl transition cursor-pointer"
+                  >
+                    View Account & Orders
+                  </button>
+                  <button
+                    onClick={() => {
+                      logoutUser();
+                      setMobileDrawerOpen(false);
+                    }}
+                    className="w-full py-2.5 border border-[#E4E4E7] hover:border-[#09090B] text-xs font-bold uppercase tracking-wider rounded-xl transition cursor-pointer text-[#09090B] bg-white"
+                  >
+                    Sign Out
+                  </button>
+                </div>
+              ) : (
+                <button
+                  onClick={() => {
+                    setAuthModalMode('login');
                     setAuthModalOpen(true);
-                  }
-                }}
-                className="w-full py-2.5 rounded-xl text-xs font-bold bg-[#161B26] text-white border border-[#232B3E] flex items-center justify-center gap-2"
-              >
-                <PlusCircle className="w-4 h-4 text-[#A78BFA]" />
-                <span>Start Selling</span>
-              </button>
-              <div className="flex items-center gap-2 text-[10px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 p-2 rounded-xl">
-                <ShieldCheck className="w-4 h-4 shrink-0" />
-                <span>100% Escrow Buyer Protection</span>
-              </div>
+                    setMobileDrawerOpen(false);
+                  }}
+                  className="w-full py-3 bg-[#7C4DFF] hover:bg-[#6D3DF5] text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-xs transition cursor-pointer"
+                >
+                  Log In / Create Account
+                </button>
+              )}
             </div>
           </div>
         </div>
       )}
 
-      {/* Search Modal */}
+      {/* Predictive Search Modal */}
       <SearchModal
         isOpen={searchModalOpen}
         onClose={() => setSearchModalOpen(false)}

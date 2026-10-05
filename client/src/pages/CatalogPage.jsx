@@ -9,9 +9,7 @@ import {
   ChevronDown,
   RotateCcw,
   ShieldCheck,
-  Check,
-  Gamepad2,
-  Sparkles
+  Check
 } from 'lucide-react';
 
 export default function CatalogPage() {
@@ -26,15 +24,15 @@ export default function CatalogPage() {
   const [searchQuery, setSearchQuery] = useState(currentRoute.params?.search || '');
   const [sortBy, setSortBy] = useState('featured');
   const [inStockOnly, setInStockOnly] = useState(false);
-  const [maxPrice, setMaxPrice] = useState(100000);
+  const [maxPrice, setMaxPrice] = useState(50000);
 
   const categories = [
     { label: 'All', value: 'all' },
     { label: 'Valorant', value: 'valorant' },
     { label: 'BGMI', value: 'bgmi' },
+    { label: 'YouTube', value: 'youtube' },
     { label: 'PUBG Mobile', value: 'pubg' },
-    { label: 'Free Fire', value: 'freefire' },
-    { label: 'YouTube', value: 'youtube' }
+    { label: 'Free Fire', value: 'freefire' }
   ];
 
   useEffect(() => {
@@ -118,50 +116,41 @@ export default function CatalogPage() {
     setSearchQuery('');
     setSortBy('featured');
     setInStockOnly(false);
-    setMaxPrice(100000);
+    setMaxPrice(50000);
   };
 
-  const hasActiveFilters =
-    selectedCategory !== 'all' ||
-    searchQuery.trim() !== '' ||
-    inStockOnly ||
-    maxPrice < 100000;
+  const hasActiveFilters = selectedCategory !== 'all' || searchQuery.trim() !== '' || inStockOnly || maxPrice < 50000;
 
   return (
-    <div className="w-full bg-[#0B0E14] text-slate-300 min-h-screen py-8 lg:py-14 font-sans">
-      <div className="max-w-[1240px] mx-auto px-4 sm:px-6">
+    <div className="w-full bg-white text-[#09090B] min-h-screen py-10 lg:py-16">
+      {/* Global container max-w-[1240px] px-6 */}
+      <div className="max-w-[1240px] mx-auto px-6">
         
         {/* Title Bar */}
-        <div className="border-b border-[#1A2232] pb-6 mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="border-b border-[#E4E4E7] pb-6 mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 mb-2">
-              <Gamepad2 className="w-4 h-4 text-[#A78BFA]" />
-              <span className="text-xs uppercase font-extrabold tracking-widest text-[#A78BFA]">
-                Marketplace Vault
-              </span>
-            </div>
-            <h1 className="font-heading font-black text-3xl sm:text-4xl uppercase tracking-tight text-white leading-none">
-              GAMES & INVENTORY
+            <h1 className="font-heading font-extrabold text-3xl sm:text-4xl uppercase tracking-[-0.025em] text-[#09090B] leading-[1.1]">
+              Games & Inventory
             </h1>
-            <p className="text-xs sm:text-sm text-slate-400 mt-2">
-              {sortedProducts.length} {sortedProducts.length === 1 ? 'verified item' : 'verified items'} available with automated escrow protection
+            <p className="text-[15px] text-[#52525B] mt-2">
+              {sortedProducts.length} {sortedProducts.length === 1 ? 'verified item' : 'verified items'} available with instant escrow protection
             </p>
           </div>
 
           {/* Search inside catalog */}
           <div className="relative w-full sm:w-80">
-            <Search className="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400" />
+            <Search className="w-4 h-4 absolute left-3.5 top-3.5 text-[#71717A]" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by title, skin, rank..."
-              className="w-full pl-10 pr-9 py-2.5 text-xs text-white border border-[#1E2536] focus:border-[#7C4DFF] rounded-xl outline-none font-sans bg-[#121620]"
+              className="w-full pl-10 pr-9 py-2.5 text-xs text-[#09090B] border border-[#E4E4E7] focus:border-[#7C4DFF] rounded-xl outline-none font-sans bg-white"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-3 text-slate-400 hover:text-white cursor-pointer"
+                className="absolute right-3 top-3 text-[#71717A] hover:text-[#09090B] cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -170,7 +159,7 @@ export default function CatalogPage() {
         </div>
 
         {/* Filters and Sort Controls Toolbar */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 mb-8 border-b border-[#1A2232]">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 mb-8 border-b border-[#F4F4F5]">
           
           {/* Game Category Pill Buttons */}
           <div className="flex flex-wrap items-center gap-2">
@@ -178,10 +167,10 @@ export default function CatalogPage() {
               <button
                 key={cat.value}
                 onClick={() => setSelectedCategory(cat.value)}
-                className={`text-xs font-bold uppercase tracking-wider px-4 py-2 rounded-xl transition cursor-pointer ${
+                className={`text-xs font-bold uppercase tracking-wider px-4 py-2 rounded-xl transition-all duration-150 cursor-pointer ${
                   selectedCategory === cat.value
-                    ? 'bg-[#7C4DFF] text-white shadow-sm'
-                    : 'bg-[#121620] text-slate-400 border border-[#1E2536] hover:border-slate-500 hover:text-white'
+                    ? 'bg-[#7C4DFF] text-white shadow-xs'
+                    : 'bg-white text-[#52525B] border border-[#E4E4E7] hover:border-[#09090B] hover:text-[#09090B]'
                 }`}
               >
                 {cat.label}
@@ -191,7 +180,7 @@ export default function CatalogPage() {
             {hasActiveFilters && (
               <button
                 onClick={clearFilters}
-                className="text-xs text-[#A78BFA] hover:underline font-semibold ml-2 cursor-pointer"
+                className="text-xs text-[#7C4DFF] hover:underline font-semibold ml-2 cursor-pointer"
               >
                 Clear all
               </button>
@@ -201,11 +190,11 @@ export default function CatalogPage() {
           {/* Sort Dropdown & More Filters */}
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2 text-xs font-semibold">
-              <span className="text-slate-400 uppercase tracking-wider text-[11px]">Sort:</span>
+              <span className="text-[#71717A] uppercase tracking-wider text-[11px]">Sort:</span>
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="px-3.5 py-2 border border-[#1E2536] focus:border-[#7C4DFF] rounded-xl text-xs font-bold uppercase bg-[#121620] text-white outline-none cursor-pointer"
+                className="px-3.5 py-2 border border-[#E4E4E7] focus:border-[#7C4DFF] rounded-xl text-xs font-bold uppercase bg-white text-[#09090B] outline-none cursor-pointer"
               >
                 <option value="featured">Featured</option>
                 <option value="price-low">Price: Low to High</option>
@@ -217,9 +206,9 @@ export default function CatalogPage() {
 
             <button
               onClick={() => setFilterDrawerOpen(!filterDrawerOpen)}
-              className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3.5 py-2 border border-[#1E2536] hover:border-slate-500 rounded-xl transition cursor-pointer bg-[#121620] text-white"
+              className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3.5 py-2 border border-[#E4E4E7] hover:border-[#09090B] rounded-xl transition cursor-pointer bg-white"
             >
-              <Filter className="w-3.5 h-3.5 text-[#A78BFA]" />
+              <Filter className="w-3.5 h-3.5 text-[#7C4DFF]" />
               <span>Filters</span>
             </button>
           </div>
@@ -227,11 +216,11 @@ export default function CatalogPage() {
 
         {/* Collapsible Filter Drawer */}
         {filterDrawerOpen && (
-          <div className="p-5 sm:p-6 bg-[#121620] border border-[#1E2536] rounded-2xl mb-8 shadow-xl animate-in fade-in duration-150">
+          <div className="p-5 sm:p-6 bg-white border border-[#E4E4E7] rounded-2xl mb-8 shadow-xs animate-in fade-in duration-150">
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
               {/* Max Price Filter */}
               <div>
-                <label className="block text-xs uppercase font-bold tracking-wider mb-2 text-white">
+                <label className="block text-xs uppercase font-bold tracking-wider mb-2 text-[#09090B]">
                   Max Price: ₹{maxPrice.toLocaleString('en-IN')}
                 </label>
                 <input
@@ -243,7 +232,7 @@ export default function CatalogPage() {
                   onChange={(e) => setMaxPrice(Number(e.target.value))}
                   className="w-full accent-[#7C4DFF] cursor-pointer"
                 />
-                <div className="flex justify-between text-[11px] text-slate-400 mt-1 font-mono">
+                <div className="flex justify-between text-[11px] text-[#71717A] mt-1 font-mono">
                   <span>₹500</span>
                   <span>₹1,00,000</span>
                 </div>
@@ -251,7 +240,7 @@ export default function CatalogPage() {
 
               {/* In Stock Toggle */}
               <div className="flex items-center">
-                <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider cursor-pointer text-white">
+                <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider cursor-pointer text-[#09090B]">
                   <input
                     type="checkbox"
                     checked={inStockOnly}
@@ -263,46 +252,42 @@ export default function CatalogPage() {
               </div>
 
               {/* Reset */}
-              <div className="flex items-center md:justify-end">
+              <div className="flex items-center">
                 <button
                   onClick={clearFilters}
-                  className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-white transition cursor-pointer"
+                  className="text-xs uppercase font-bold tracking-wider text-[#09090B] border border-[#E4E4E7] hover:border-[#09090B] px-4 py-2 rounded-xl hover:bg-neutral-100 transition cursor-pointer"
                 >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Reset All Filters</span>
+                  Reset All Filters
                 </button>
               </div>
             </div>
           </div>
         )}
 
-        {/* Product Grid or Loading or Empty State */}
+        {/* Products Grid: 4 cards per row, 20px gap */}
         {loading ? (
-          <div className="py-24 text-center">
-            <div className="w-8 h-8 border-2 border-[#7C4DFF] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Loading verified marketplace items...</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {[...Array(8)].map((_, i) => (
+              <div key={i} className="aspect-[16/10] bg-neutral-100 animate-pulse border border-[#E4E4E7] rounded-2xl" />
+            ))}
           </div>
         ) : sortedProducts.length === 0 ? (
-          <div className="py-20 text-center bg-[#121620] border border-[#1E2536] rounded-2xl p-8 max-w-lg mx-auto">
-            <div className="w-12 h-12 rounded-2xl bg-[#1A2232] text-slate-400 flex items-center justify-center mx-auto mb-4">
-              <Search className="w-6 h-6" />
-            </div>
-            <h3 className="font-heading font-extrabold text-lg text-white uppercase tracking-tight">
-              No matching listings found
+          <div className="py-20 text-center border border-dashed border-[#E4E4E7] rounded-2xl p-8">
+            <h3 className="font-heading font-bold text-xl uppercase text-[#09090B] mb-2">
+              No products found
             </h3>
-            <p className="text-xs text-slate-400 mt-1.5 max-w-xs mx-auto">
-              Try adjusting your category filter, clearing your search keywords, or relaxing price bounds.
+            <p className="text-xs text-[#52525B] mb-6">
+              We couldn't find any products matching your current filters.
             </p>
             <button
               onClick={clearFilters}
-              className="mt-6 px-6 py-2.5 bg-[#7C4DFF] hover:bg-[#6D3DF5] text-white font-bold text-xs uppercase tracking-wider rounded-xl transition cursor-pointer inline-flex items-center gap-2"
+              className="px-6 py-2.5 bg-[#7C4DFF] hover:bg-[#6D3DF5] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition cursor-pointer"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Clear Filters</span>
+              Clear Filters
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {sortedProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
