@@ -520,10 +520,10 @@ export function seedData(force = false) {
     5,
     'account',
     JSON.stringify([
-      'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=800&auto=format&fit=crop&q=80',
-      'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=800&auto=format&fit=crop&q=80',
-      'https://images.unsplash.com/photo-1538481199705-c710c4e965fc?w=800&auto=format&fit=crop&q=80',
-      'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=800&auto=format&fit=crop&q=80'
+      'https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/21/largeicon.png',
+      'https://media.valorant-api.com/weaponskins/b9ee2457-481c-6776-3f5b-0ca8e8f90c89/displayicon.png',
+      'https://media.valorant-api.com/weaponskins/b73d7b16-4652-bc5b-5c4c-068aabb19d0a/displayicon.png',
+      '/shopify_assets/cat_valorant.webp'
     ]),
     JSON.stringify({
       Rank: 'Ascendant',
@@ -568,7 +568,9 @@ export function seedData(force = false) {
     3,
     'account',
     JSON.stringify([
-      'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=800&auto=format&fit=crop&q=80'
+      'https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/24/largeicon.png',
+      'https://media.valorant-api.com/weaponskins/b9ee2457-481c-6776-3f5b-0ca8e8f90c89/displayicon.png',
+      '/shopify_assets/cat_valorant.webp'
     ]),
     JSON.stringify({
       Rank: 'Immortal',
@@ -608,7 +610,8 @@ export function seedData(force = false) {
     4,
     'account',
     JSON.stringify([
-      'https://images.unsplash.com/photo-1538481199705-c710c4e965fc?w=800&auto=format&fit=crop&q=80'
+      'https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/18/largeicon.png',
+      '/shopify_assets/cat_valorant.webp'
     ]),
     JSON.stringify({
       Rank: 'Diamond',
@@ -642,7 +645,8 @@ export function seedData(force = false) {
     6,
     'account',
     JSON.stringify([
-      'https://images.unsplash.com/photo-1511512578047-dfb367046420?w=800&auto=format&fit=crop&q=80'
+      'https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/12/largeicon.png',
+      '/shopify_assets/cat_valorant.webp'
     ]),
     JSON.stringify({
       Rank: 'Gold',
@@ -675,7 +679,8 @@ export function seedData(force = false) {
     4,
     'account',
     JSON.stringify([
-      'https://images.unsplash.com/photo-1563089145-599997674d42?w=800&auto=format&fit=crop&q=80'
+      'https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/15/largeicon.png',
+      '/shopify_assets/cat_valorant.webp'
     ]),
     JSON.stringify({
       Rank: 'Platinum',
@@ -708,7 +713,9 @@ export function seedData(force = false) {
     2,
     'account',
     JSON.stringify([
-      'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=800&auto=format&fit=crop&q=80'
+      '/images/bgmi_inventory_1.png',
+      '/images/bgmi_inventory_2.png',
+      '/shopify_assets/cat_bgmi.webp'
     ]),
     JSON.stringify({
       Rank: 'Radiant',
@@ -742,7 +749,8 @@ export function seedData(force = false) {
     50,
     'code',
     JSON.stringify([
-      'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=800&auto=format&fit=crop&q=80'
+      'https://media.valorant-api.com/currencies/85ad13f7-3d1b-5128-9eb2-7cd8ee0b5741/largeicon.png',
+      '/shopify_assets/cat_valorant.webp'
     ]),
     JSON.stringify({
       Points: '1,500 VP',
@@ -773,7 +781,8 @@ export function seedData(force = false) {
     3,
     'account',
     JSON.stringify([
-      'https://images.unsplash.com/photo-1538481199705-c710c4e965fc?w=800&auto=format&fit=crop&q=80'
+      'https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/18/largeicon.png',
+      '/shopify_assets/cat_valorant.webp'
     ]),
     JSON.stringify({
       Skin: 'Prime Vandal (Level 4 Max)',
@@ -804,7 +813,9 @@ export function seedData(force = false) {
     2,
     'account',
     JSON.stringify([
-      'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=800&auto=format&fit=crop&q=80'
+      'https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/24/largeicon.png',
+      'https://media.valorant-api.com/weaponskins/b9ee2457-481c-6776-3f5b-0ca8e8f90c89/displayicon.png',
+      '/shopify_assets/cat_valorant.webp'
     ]),
     JSON.stringify({
       Bundle: 'Reaver 2.0 Complete',
@@ -835,7 +846,9 @@ export function seedData(force = false) {
     2,
     'account',
     JSON.stringify([
-      'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=800&auto=format&fit=crop&q=80'
+      '/images/bgmi_inventory_1.png',
+      '/images/bgmi_inventory_2.png',
+      '/shopify_assets/cat_bgmi.webp'
     ]),
     JSON.stringify({
       'Glacier M416': 'Level 4 (Hit Effect)',
@@ -867,7 +880,8 @@ export function seedData(force = false) {
     50,
     'currency',
     JSON.stringify([
-      'https://images.unsplash.com/photo-1579373903781-fd5c0c30c4cd?w=800&auto=format&fit=crop&q=80'
+      '/shopify_assets/cat_bgmi.webp',
+      '/shopify_assets/logo_bgmi.png'
     ]),
     JSON.stringify({
       Amount: '8,100 UC Total',
@@ -898,7 +912,8 @@ export function seedData(force = false) {
     2,
     'account',
     JSON.stringify([
-      'https://images.unsplash.com/photo-1563089145-599997674d42?w=800&auto=format&fit=crop&q=80'
+      'https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/15/largeicon.png',
+      '/shopify_assets/cat_valorant.webp'
     ]),
     JSON.stringify({
       Version: 'Global Version',
@@ -930,7 +945,8 @@ export function seedData(force = false) {
     3,
     'account',
     JSON.stringify([
-      'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=800&auto=format&fit=crop&q=80'
+      '/shopify_assets/cat_freefire.webp',
+      '/shopify_assets/logo_freefire.png'
     ]),
     JSON.stringify({
       'Evo Guns': 'Draco AK & Cobra MP40',
@@ -961,7 +977,8 @@ export function seedData(force = false) {
     1,
     'account',
     JSON.stringify([
-      'https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=800&auto=format&fit=crop&q=80'
+      '/shopify_assets/cat_youtube.webp',
+      '/shopify_assets/logo_youtube.svg'
     ]),
     JSON.stringify({
       Subscribers: '124,000+',

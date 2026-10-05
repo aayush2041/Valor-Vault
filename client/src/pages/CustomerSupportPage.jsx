@@ -57,50 +57,50 @@ export default function CustomerSupportPage() {
   };
 
   return (
-    <div className="bg-[#F8F9FC] min-h-screen py-10 text-[#111426]">
+    <div className="bg-[#0B0E14] min-h-screen py-10 lg:py-16 text-slate-200 font-sans">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         {/* Header */}
         <div className="max-w-xl space-y-2">
-          <span className="text-xs font-bold uppercase text-[#5B45F5] tracking-wider">
+          <span className="text-xs font-bold uppercase text-[#A78BFA] tracking-wider">
             Official Helpdesk
           </span>
-          <h1 className="text-3xl font-black text-[#111426] tracking-tight">Customer Support</h1>
-          <p className="text-xs sm:text-sm text-[#667085] leading-relaxed">
+          <h1 className="text-3xl font-heading font-black text-white tracking-tight">Customer Support</h1>
+          <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
             Need help with manual payment verification, credentials access, or account warranty? Submit a ticket below or reach out directly.
           </p>
         </div>
 
         {/* Desk Info Row */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="p-5 rounded-3xl bg-white border border-[#E7E9F2] shadow-xs flex items-center space-x-3.5">
-            <div className="w-10 h-10 rounded-xl bg-[#EEF0FF] text-[#5B45F5] flex items-center justify-center">
+          <div className="p-5 rounded-2xl bg-[#121620] border border-[#1E2536] flex items-center space-x-3.5">
+            <div className="w-10 h-10 rounded-xl bg-[#7C4DFF]/15 text-[#A78BFA] flex items-center justify-center border border-[#7C4DFF]/30">
               <Clock className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-xs text-[#667085] block font-medium">Operating Hours</span>
-              <span className="text-xs font-extrabold text-[#111426]">{settings.support_hours || '09:00 AM – 11:30 PM IST'}</span>
+              <span className="text-xs text-slate-400 block font-medium">Operating Hours</span>
+              <span className="text-xs font-extrabold text-white">{settings.support_hours || '09:00 AM – 11:30 PM IST'}</span>
             </div>
           </div>
 
-          <div className="p-5 rounded-3xl bg-white border border-[#E7E9F2] shadow-xs flex items-center space-x-3.5">
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+          <div className="p-5 rounded-2xl bg-[#121620] border border-[#1E2536] flex items-center space-x-3.5">
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center border border-emerald-500/30">
               <Mail className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-xs text-[#667085] block font-medium">Official Support Email</span>
-              <a href={`mailto:${settings.support_email || 'iushyt12@gmail.com'}`} className="text-xs font-extrabold text-[#111426] hover:text-[#5B45F5] transition-colors">
+              <span className="text-xs text-slate-400 block font-medium">Official Support Email</span>
+              <a href={`mailto:${settings.support_email || 'iushyt12@gmail.com'}`} className="text-xs font-extrabold text-white hover:text-[#A78BFA] transition-colors">
                 {settings.support_email || 'iushyt12@gmail.com'}
               </a>
             </div>
           </div>
 
-          <div className="p-5 rounded-3xl bg-white border border-[#E7E9F2] shadow-xs flex items-center space-x-3.5">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+          <div className="p-5 rounded-2xl bg-[#121620] border border-[#1E2536] flex items-center space-x-3.5">
+            <div className="w-10 h-10 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center border border-blue-500/30">
               <MessageSquare className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-xs text-[#667085] block font-medium">Ticket Resolution</span>
-              <span className="text-xs font-extrabold text-[#111426]">Average replies &lt; 15 mins</span>
+              <span className="text-xs text-slate-400 block font-medium">Ticket Resolution</span>
+              <span className="text-xs font-extrabold text-white">Average replies &lt; 15 mins</span>
             </div>
           </div>
         </div>
@@ -108,48 +108,48 @@ export default function CustomerSupportPage() {
         {/* Content Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Submit Form (7 cols) */}
-          <div className="lg:col-span-7 bg-white rounded-3xl border border-[#E7E9F2] p-6 sm:p-8 shadow-xs space-y-6">
-            <h2 className="text-xl font-black text-[#111426]">Open a Support Ticket</h2>
+          <div className="lg:col-span-7 bg-[#121620] rounded-2xl border border-[#1E2536] p-6 sm:p-8 space-y-6">
+            <h2 className="text-xl font-heading font-black text-white">Open a Support Ticket</h2>
             <form onSubmit={handleCreateTicket} className="space-y-4 text-xs">
               <div>
-                <label className="block text-[#111426] font-bold mb-1">Related Order Number (Optional)</label>
+                <label className="block text-slate-200 font-bold uppercase tracking-wider text-[11px] mb-1.5">Related Order Number (Optional)</label>
                 <input
                   type="text"
                   value={orderNumber}
                   onChange={(e) => setOrderNumber(e.target.value)}
                   placeholder="e.g. VV-10248"
-                  className="w-full bg-[#F8F9FC] border border-[#E7E9F2] focus:border-[#5B45F5] rounded-xl px-4 py-2.5 text-[#111426] outline-none"
+                  className="w-full bg-[#0B0E14] border border-[#1E2536] focus:border-[#7C4DFF] rounded-xl px-4 py-2.5 text-white outline-none placeholder:text-slate-600 transition"
                 />
               </div>
 
               <div>
-                <label className="block text-[#111426] font-bold mb-1">Subject / Issue Type *</label>
+                <label className="block text-slate-200 font-bold uppercase tracking-wider text-[11px] mb-1.5">Subject / Issue Type *</label>
                 <input
                   type="text"
                   required
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   placeholder="e.g. Question about payment reconciliation or Riot login"
-                  className="w-full bg-[#F8F9FC] border border-[#E7E9F2] focus:border-[#5B45F5] rounded-xl px-4 py-2.5 text-[#111426] outline-none"
+                  className="w-full bg-[#0B0E14] border border-[#1E2536] focus:border-[#7C4DFF] rounded-xl px-4 py-2.5 text-white outline-none placeholder:text-slate-600 transition"
                 />
               </div>
 
               <div>
-                <label className="block text-[#111426] font-bold mb-1">Message Details *</label>
+                <label className="block text-slate-200 font-bold uppercase tracking-wider text-[11px] mb-1.5">Message Details *</label>
                 <textarea
                   rows={5}
                   required
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Describe your inquiry in detail..."
-                  className="w-full bg-[#F8F9FC] border border-[#E7E9F2] focus:border-[#5B45F5] rounded-xl p-3 text-[#111426] outline-none resize-none"
+                  className="w-full bg-[#0B0E14] border border-[#1E2536] focus:border-[#7C4DFF] rounded-xl p-3 text-white outline-none resize-none placeholder:text-slate-600 transition"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3.5 px-4 rounded-xl bg-[#5B45F5] hover:bg-[#4B38D3] text-white font-extrabold text-xs transition shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                className="w-full py-3.5 px-4 rounded-xl bg-[#7C4DFF] hover:bg-[#6D3DF5] text-white font-black text-xs uppercase tracking-widest transition shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >
                 <Send className="w-4 h-4" />
                 <span>{loading ? 'Submitting...' : 'Submit Support Request'}</span>
@@ -158,25 +158,25 @@ export default function CustomerSupportPage() {
           </div>
 
           {/* Ticket History (5 cols) */}
-          <div className="lg:col-span-5 bg-white rounded-3xl border border-[#E7E9F2] p-6 sm:p-8 shadow-xs space-y-4">
-            <h3 className="font-black text-base text-[#111426]">Your Recent Tickets</h3>
+          <div className="lg:col-span-5 bg-[#121620] rounded-2xl border border-[#1E2536] p-6 sm:p-8 space-y-4">
+            <h3 className="font-heading font-black text-base text-white">Your Recent Tickets</h3>
             {tickets.length === 0 ? (
-              <p className="text-xs text-[#667085] py-8 text-center">No submitted tickets found.</p>
+              <p className="text-xs text-slate-400 py-8 text-center">No submitted tickets found.</p>
             ) : (
               <div className="space-y-3">
                 {tickets.map((t) => (
-                  <div key={t.id} className="p-4 rounded-2xl bg-[#F8F9FC] border border-[#E7E9F2] space-y-2 text-xs">
+                  <div key={t.id} className="p-4 rounded-xl bg-[#0B0E14] border border-[#1E2536] space-y-2 text-xs">
                     <div className="flex justify-between items-center">
-                      <span className="font-extrabold text-[#111426]">{t.ticket_number}</span>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#EEF0FF] text-[#5B45F5] uppercase">
+                      <span className="font-mono font-bold text-white">{t.ticket_number}</span>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#7C4DFF]/15 text-[#A78BFA] border border-[#7C4DFF]/30 uppercase">
                         {t.status}
                       </span>
                     </div>
-                    <p className="font-bold text-[#111426]">{t.subject}</p>
-                    <p className="text-[#667085] line-clamp-2">{t.message}</p>
+                    <p className="font-bold text-white">{t.subject}</p>
+                    <p className="text-slate-400 line-clamp-2">{t.message}</p>
                     {t.admin_reply && (
-                      <div className="mt-2 p-2.5 rounded-xl bg-white border border-[#E7E9F2] text-[#111426]">
-                        <span className="font-bold text-[#5B45F5] block text-[10px]">Support Desk Response:</span>
+                      <div className="mt-2 p-2.5 rounded-xl bg-[#161B26] border border-[#232B3E] text-slate-200">
+                        <span className="font-bold text-[#A78BFA] block text-[10px]">Support Desk Response:</span>
                         {t.admin_reply}
                       </div>
                     )}
