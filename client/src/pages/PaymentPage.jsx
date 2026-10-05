@@ -34,20 +34,23 @@ export default function PaymentPage() {
 
   useEffect(() => {
     async function loadOrder() {
+      const ref = orderId || orderNumber;
+      if (!ref) {
+        setLoading(false);
+        setOrder(null);
+        return;
+      }
       try {
         setLoading(true);
-        const ref = orderId || orderNumber || 'VV-10248';
         const res = await api.getOrderByIdOrNumber(ref);
         if (res.success && res.order) {
           setOrder(res.order);
         } else {
-          const fallback = await api.getOrderByIdOrNumber('VV-10248');
-          if (fallback.success && fallback.order) {
-            setOrder(fallback.order);
-          }
+          setOrder(null);
         }
       } catch (err) {
         console.error(err);
+        setOrder(null);
       } finally {
         setLoading(false);
       }
@@ -142,13 +145,37 @@ export default function PaymentPage() {
     return (
       <div className="max-w-xl mx-auto px-6 py-24 text-center space-y-4">
         <h2 className="text-2xl font-heading font-extrabold uppercase text-[#09090B]">Order Not Found</h2>
-        <p className="text-xs text-[#52525B]">Unable to find active order details.</p>
+        <p className="text-xs text-[#52525B]">Unable to find active order details for this session.</p>
         <button
           onClick={() => navigate('home')}
           className="px-6 py-3 bg-[#7C4DFF] hover:bg-[#6D3DF5] text-white font-bold text-xs uppercase tracking-wider rounded-xl transition cursor-pointer"
         >
           Return Home
         </button>
+      </div>
+    );
+  }
+
+  if (order.payment_status === 'CONFIRMED' || order.status === 'DELIVERED' || order.status === 'COMPLETED') {
+    return (
+      <div className="max-w-xl mx-auto px-6 py-24 text-center">
+        <div className="bg-white p-8 border border-[#E4E4E7] rounded-2xl shadow-sm space-y-4">
+          <div className="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
+            <CheckCircle2 className="w-6 h-6" />
+          </div>
+          <h2 className="text-xl font-heading font-extrabold uppercase text-[#09090B]">Payment Already Confirmed</h2>
+          <p className="text-xs text-[#71717A]">
+            Order <span className="font-mono font-bold text-[#09090B]">{order.order_number}</span> has already been verified and delivered to your vault.
+          </p>
+          <div className="flex justify-center gap-3 pt-2">
+            <button
+              onClick={() => navigate('orders', { id: order.order_number })}
+              className="px-5 py-2.5 bg-[#7C4DFF] hover:bg-[#6D3DF5] text-white font-bold text-xs uppercase tracking-wider rounded-xl transition"
+            >
+              View Order & Credentials
+            </button>
+          </div>
+        </div>
       </div>
     );
   }

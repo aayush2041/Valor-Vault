@@ -233,6 +233,19 @@ export function initDatabase() {
     );
   `);
 
+  // Wishlist Table
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS wishlist (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      product_id TEXT NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE(user_id, product_id),
+      FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+      FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE CASCADE
+    );
+  `);
+
   // Audit Logs
   db.exec(`
     CREATE TABLE IF NOT EXISTS audit_logs (
@@ -291,6 +304,29 @@ export function initDatabase() {
   safeAddCol('inventory_vault', 'title', 'TEXT');
   safeAddCol('inventory_vault', 'status', "TEXT DEFAULT 'AVAILABLE'");
   safeAddCol('inventory_vault', 'notes', 'TEXT');
+
+  safeAddCol('coupons', 'applicable_product_id', 'TEXT');
+  safeAddCol('coupons', 'max_discount', 'REAL');
+
+  safeAddCol('orders', 'idempotency_key', 'TEXT');
+  safeAddCol('orders', 'gateway_order_id', 'TEXT');
+  safeAddCol('orders', 'gateway_name', "TEXT DEFAULT 'UPI'");
+  safeAddCol('payments', 'gateway_payment_id', 'TEXT');
+  safeAddCol('payments', 'gateway_signature', 'TEXT');
+  safeAddCol('payments', 'idempotency_key', 'TEXT');
+  safeAddCol('payments', 'error_code', 'TEXT');
+  safeAddCol('payments', 'error_description', 'TEXT');
+  safeAddCol('users', 'status', "TEXT DEFAULT 'active'");
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS processed_webhooks (
+      event_id TEXT PRIMARY KEY,
+      order_id TEXT,
+      event_type TEXT NOT NULL,
+      payload TEXT,
+      processed_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+  `);
 
   // Safe migration for order_items: detach restrictive foreign key to products so historical orders are never blocked
   try {
@@ -374,7 +410,110 @@ export function initDatabase() {
     console.error('Error populating default SKUs:', e);
   }
 
+  // Performance Indexes for High-Frequency Queries
+  try {
+    db.exec(`
+      CREATE INDEX IF NOT EXISTS idx_products_category ON products(category_id);
+      CREATE INDEX IF NOT EXISTS idx_products_status ON products(status);
+      CREATE INDEX IF NOT EXISTS idx_products_slug ON products(slug);
+      CREATE INDEX IF NOT EXISTS idx_products_sku ON products(sku);
+      CREATE INDEX IF NOT EXISTS idx_orders_user_id ON orders(user_id);
+      CREATE INDEX IF NOT EXISTS idx_orders_order_number ON orders(order_number);
+      CREATE INDEX IF NOT EXISTS idx_orders_customer_email ON orders(customer_email);
+      CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);
+      CREATE INDEX IF NOT EXISTS idx_orders_created_at ON orders(created_at DESC);
+      CREATE INDEX IF NOT EXISTS idx_order_items_order_id ON order_items(order_id);
+      CREATE INDEX IF NOT EXISTS idx_order_items_product_id ON order_items(product_id);
+      CREATE INDEX IF NOT EXISTS idx_payments_order_id ON payments(order_id);
+      CREATE INDEX IF NOT EXISTS idx_payments_status ON payments(status);
+      CREATE INDEX IF NOT EXISTS idx_payment_attempts_order_id ON payment_attempts(order_id);
+      CREATE INDEX IF NOT EXISTS idx_inventory_product_status ON inventory_vault(product_id, status);
+      CREATE INDEX IF NOT EXISTS idx_reviews_product_id ON reviews(product_id);
+      CREATE INDEX IF NOT EXISTS idx_wishlist_user_product ON wishlist(user_id, product_id);
+      CREATE INDEX IF NOT EXISTS idx_audit_logs_created_at ON audit_logs(created_at DESC);
+      CREATE INDEX IF NOT EXISTS idx_coupons_code ON coupons(code);
+    `);
+  } catch (e) {
+    console.error('Error creating database performance indexes:', e);
+  }
+
   seedData();
+  syncCouponsAndVault();
+}
+
+export function syncCouponsAndVault() {
+  try {
+    // 1. Ensure Standard Coupons
+    const insertCpn = db.prepare(`
+      INSERT OR REPLACE INTO coupons (
+        id, code, discount_type, discount_value, min_order_value, max_uses, uses_count, expiry_date, is_active, max_discount
+      ) VALUES (?, ?, ?, ?, ?, ?, COALESCE((SELECT uses_count FROM coupons WHERE code = ?), 0), ?, 1, ?)
+    `);
+
+    insertCpn.run('cpn_first50', 'FIRST50', 'percentage', 50, 100, 500, 'FIRST50', '2028-12-31', 500);
+    insertCpn.run('cpn_valor10', 'VALOR10', 'percentage', 10, 500, 100, 'VALOR10', '2028-12-31', 1000);
+    insertCpn.run('cpn_flat200', 'FLAT200', 'fixed', 200, 1000, 100, 'FLAT200', '2028-12-31', 200);
+    insertCpn.run('cpn_expired50', 'EXPIRED50', 'percentage', 50, 100, 100, 'EXPIRED50', '2020-01-01', 500);
+
+    // 2. Synchronize Inventory Vault & Product Stock for all digital products
+    const products = db.prepare('SELECT id, name, delivery_type, stock, status FROM products').all();
+    const insertVault = db.prepare(`
+      INSERT INTO inventory_vault (id, product_id, item_type, secret_data, title, status, is_allocated)
+      VALUES (?, ?, ?, ?, ?, 'AVAILABLE', 0)
+    `);
+
+    for (const prod of products) {
+      if (prod.delivery_type === 'account' || prod.delivery_type === 'code') {
+        const availableCount = db.prepare(`
+          SELECT COUNT(*) as count FROM inventory_vault
+          WHERE product_id = ? AND is_allocated = 0 AND (status = 'AVAILABLE' OR status IS NULL)
+        `).get(prod.id).count;
+
+        const targetStock = Math.max(prod.stock || 0, availableCount, 1);
+        const needed = targetStock - availableCount;
+
+        for (let i = 1; i <= needed; i++) {
+          const idx = availableCount + i;
+          const vltId = `vlt_${prod.id.replace(/[^a-zA-Z0-9]/g, '')}_${idx}_${Date.now().toString(36)}`;
+          let secretData;
+          if (prod.delivery_type === 'code') {
+            secretData = {
+              code: `RA-VP-${Math.random().toString(36).slice(2, 6).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
+              pin: String(Math.floor(1000 + Math.random() * 9000)),
+              instructions: 'Redeem code in Valorant Client -> VP icon -> Prepaid Cards & Codes.'
+            };
+          } else {
+            const cleanName = prod.name.toLowerCase().replace(/[^a-z0-9]/g, '');
+            secretData = {
+              username: `vv_${cleanName}_${idx}`,
+              password: `Vault#${cleanName.slice(0, 4).toUpperCase()}!${Math.floor(1000 + Math.random() * 9000)}`,
+              email: `${cleanName}.${idx}.vault@outlook.com`,
+              email_password: `OutlookVault#${Math.floor(1000 + Math.random() * 9000)}`,
+              instructions: '1. Access Outlook inbox using the credentials above. 2. Log in to Riot/game client. 3. Change password and verify email OTP.'
+            };
+          }
+
+          insertVault.run(
+            vltId,
+            prod.id,
+            prod.delivery_type === 'code' ? 'redeem_code' : 'account_credentials',
+            JSON.stringify(secretData),
+            `${prod.name.slice(0, 16)} #${String(idx).padStart(3, '0')}`
+          );
+        }
+
+        // Sync stock count to exactly match available unallocated vault items
+        const finalAvailable = db.prepare(`
+          SELECT COUNT(*) as count FROM inventory_vault
+          WHERE product_id = ? AND is_allocated = 0 AND (status = 'AVAILABLE' OR status IS NULL)
+        `).get(prod.id).count;
+
+        db.prepare('UPDATE products SET stock = ? WHERE id = ?').run(finalAvailable, prod.id);
+      }
+    }
+  } catch (err) {
+    console.error('Error synchronizing coupons and vault:', err);
+  }
 }
 
 export function seedData(force = false) {

@@ -138,14 +138,20 @@ export const api = {
   getInventorySummary: async () => {
     return authFetch('/inventory/summary');
   },
+  getInventoryHistory: async () => {
+    return authFetch('/admin/inventory/history');
+  },
   getProductInventory: async (id) => {
     return authFetch(`/products/${id}/inventory`);
   },
-  adjustProductStock: async (id, adjustmentData) => {
+  adjustProductStock: async (id, typeOrData, qty, reason) => {
+    const payload = typeof typeOrData === 'object' && typeOrData !== null
+      ? typeOrData
+      : { adjustment_type: typeOrData, quantity: qty, reason };
     return authFetch(`/products/${id}/stock-adjustment`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(adjustmentData)
+      body: JSON.stringify(payload)
     });
   },
   addVaultItem: async (id, itemData) => {
@@ -187,22 +193,48 @@ export const api = {
       body: JSON.stringify(couponData)
     });
   },
+  updateCoupon: async (id, couponData) => {
+    return authFetch(`/coupons/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(couponData)
+    });
+  },
+  setCouponStatus: async (id, is_active) => {
+    return authFetch(`/coupons/${id}/status`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ is_active })
+    });
+  },
   deleteCoupon: async (id) => {
     return authFetch(`/coupons/${id}`, { method: 'DELETE' });
   },
 
   // Orders
-  createOrder: async (orderPayload) => {
+  createOrder: async (orderPayload, idempotencyKey = null) => {
+    const headers = {
+      'Content-Type': 'application/json',
+      ...getAuthHeaders()
+    };
+    if (idempotencyKey) {
+      headers['Idempotency-Key'] = idempotencyKey;
+    }
     const res = await fetch(`${API_BASE}/orders`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(orderPayload)
+      headers,
+      body: JSON.stringify({
+        ...orderPayload,
+        ...(idempotencyKey ? { idempotency_key: idempotencyKey } : {})
+      })
     });
     return res.json();
   },
   getOrders: async (filters = {}) => {
     const query = new URLSearchParams(filters);
-    const res = await fetch(`${API_BASE}/orders?${query.toString()}`);
+    const res = await fetch(`${API_BASE}/orders?${query.toString()}`, {
+      headers: getAuthHeaders()
+    });
     return res.json();
   },
   getAllOrders: async (filters = {}) => {
@@ -210,24 +242,58 @@ export const api = {
     return authFetch(`/orders?${query.toString()}`);
   },
   getOrderByIdOrNumber: async (idOrNumber) => {
-    const res = await fetch(`${API_BASE}/orders/${idOrNumber}`);
+    const res = await fetch(`${API_BASE}/orders/${idOrNumber}`, {
+      headers: getAuthHeaders()
+    });
     return res.json();
   },
 
   // Payments
+  initiatePayment: async (orderId, gateway = 'UPI') => {
+    const res = await fetch(`${API_BASE}/payments/initiate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+      body: JSON.stringify({ order_id: orderId, gateway })
+    });
+    return res.json();
+  },
+  verifyGatewayPayment: async (payload) => {
+    const headers = { 'Content-Type': 'application/json', ...getAuthHeaders() };
+    if (payload.idempotency_key) {
+      headers['Idempotency-Key'] = payload.idempotency_key;
+    }
+    const res = await fetch(`${API_BASE}/payments/verify`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(payload)
+    });
+    return res.json();
+  },
+  sendPaymentWebhook: async (payload, signature = null) => {
+    const headers = { 'Content-Type': 'application/json' };
+    if (signature) {
+      headers['x-webhook-signature'] = signature;
+    }
+    const res = await fetch(`${API_BASE}/payments/webhook`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(payload)
+    });
+    return res.json();
+  },
   submitPayment: async (orderId, formData) => {
-    let options = { method: 'POST' };
+    let options = { method: 'POST', headers: getAuthHeaders() };
     if (formData instanceof FormData) {
       options.body = formData;
     } else {
-      options.headers = { 'Content-Type': 'application/json' };
+      options.headers = { ...options.headers, 'Content-Type': 'application/json' };
       options.body = JSON.stringify(formData);
     }
     const res = await fetch(`${API_BASE}/orders/${orderId}/payment`, options);
     return res.json();
   },
 
-  // Admin Verification
+  // Admin Verification & Order Operations
   getVerificationQueue: async () => {
     return authFetch('/admin/payments/queue');
   },
@@ -238,10 +304,42 @@ export const api = {
       body: JSON.stringify({ action, rejection_reason, admin_notes, verified_by })
     });
   },
+  updateOrderStatus: async (orderId, status, payment_status = null, admin_notes = '') => {
+    return authFetch(`/admin/orders/${orderId}/status`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status, payment_status, admin_notes })
+    });
+  },
+  cancelOrder: async (orderId, reason = 'Cancelled by administrator') => {
+    return authFetch(`/admin/orders/${orderId}/cancel`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reason })
+    });
+  },
+
+  // Customer Management
+  getCustomers: async (filters = {}) => {
+    const query = new URLSearchParams(filters);
+    return authFetch(`/admin/customers?${query.toString()}`);
+  },
+  getCustomerById: async (id) => {
+    return authFetch(`/admin/customers/${id}`);
+  },
+  updateCustomerStatus: async (id, status) => {
+    return authFetch(`/admin/customers/${id}/status`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status })
+    });
+  },
 
   // Deliveries
   getOrderDelivery: async (orderId) => {
-    const res = await fetch(`${API_BASE}/orders/${orderId}/delivery`);
+    const res = await fetch(`${API_BASE}/orders/${orderId}/delivery`, {
+      headers: getAuthHeaders()
+    });
     return res.json();
   },
   adminDeliverOrder: async (orderId, delivery_data, delivery_notes, admin_name) => {
@@ -253,7 +351,8 @@ export const api = {
   },
   acknowledgeDelivery: async (orderId) => {
     const res = await fetch(`${API_BASE}/orders/${orderId}/acknowledge-delivery`, {
-      method: 'POST'
+      method: 'POST',
+      headers: getAuthHeaders()
     });
     return res.json();
   },
@@ -313,6 +412,47 @@ export const api = {
       body: JSON.stringify(reviewData)
     });
     return res.json();
+  },
+
+  // Cart Validation
+  validateCart: async (items) => {
+    const res = await fetch(`${API_BASE}/cart/validate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ items })
+    });
+    return res.json();
+  },
+
+  // Wishlist
+  getWishlist: async () => {
+    return authFetch('/wishlist');
+  },
+  addToWishlist: async (productId) => {
+    return authFetch('/wishlist', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ product_id: productId })
+    });
+  },
+  removeFromWishlist: async (productId) => {
+    return authFetch(`/wishlist/${productId}`, { method: 'DELETE' });
+  },
+  syncWishlist: async (productIds) => {
+    return authFetch('/wishlist/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ product_ids: productIds })
+    });
+  },
+
+  // Product Status
+  setProductStatus: async (id, status) => {
+    return authFetch(`/products/${id}/status`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status })
+    });
   },
 
   // Admin Stats & Audit Logs

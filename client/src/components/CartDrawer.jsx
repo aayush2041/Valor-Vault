@@ -137,6 +137,7 @@ export default function CartDrawer() {
                       <div className="flex flex-col items-end gap-2 shrink-0">
                         <button
                           onClick={() => removeFromCart(product.id)}
+                          aria-label={`Remove ${product.name || product.title} from cart`}
                           className="text-[#71717A] hover:text-red-600 p-1 cursor-pointer transition"
                           title="Remove item"
                         >
@@ -146,6 +147,7 @@ export default function CartDrawer() {
                         <div className="flex items-center border border-[#E4E4E7] rounded-lg bg-white overflow-hidden">
                           <button
                             onClick={() => updateQuantity(product.id, quantity - 1)}
+                            aria-label={`Decrease quantity of ${product.name || product.title}`}
                             className="w-6 h-6 flex items-center justify-center hover:bg-neutral-100 text-[#09090B] cursor-pointer"
                           >
                             <Minus className="w-2.5 h-2.5" />
@@ -155,6 +157,7 @@ export default function CartDrawer() {
                           </span>
                           <button
                             onClick={() => updateQuantity(product.id, quantity + 1)}
+                            aria-label={`Increase quantity of ${product.name || product.title}`}
                             className="w-6 h-6 flex items-center justify-center hover:bg-neutral-100 text-[#09090B] cursor-pointer"
                           >
                             <Plus className="w-2.5 h-2.5" />

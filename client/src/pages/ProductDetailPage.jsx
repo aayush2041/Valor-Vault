@@ -27,15 +27,18 @@ import {
   ZoomIn,
   ZoomOut,
   ExternalLink,
-  Maximize2
+  Maximize2,
+  Heart,
+  Check
 } from 'lucide-react';
 import { getYouTubeEmbedUrl, isDirectVideoUrl, parseProductImages, getYouTubeThumbnailUrl } from '../utils/mediaUtils';
 
 export default function ProductDetailPage() {
-  const { currentRoute, navigate, addToCart, setIsCartOpen, requireAuth } = useStore();
+  const { currentRoute, navigate, addToCart, setIsCartOpen, requireAuth, toggleWishlist, isWishlisted } = useStore();
   const productIdOrSlug = currentRoute.params?.id || '1';
 
   const [product, setProduct] = useState(null);
+  const [productError, setProductError] = useState(null);
   const [relatedProducts, setRelatedProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedImage, setSelectedImage] = useState(0);
@@ -56,35 +59,94 @@ export default function ProductDetailPage() {
 
   const imagesCount = images.length;
 
-  // 1. Data loading effect
+  // 1. Authoritative Backend Data loading effect
   useEffect(() => {
     async function loadData() {
       try {
         setLoading(true);
-        const res = await api.getProducts();
-        const items = (res && res.products && Array.isArray(res.products)) ? res.products : (Array.isArray(res) ? res : []);
-        if (items.length > 0) {
-          const match = items.find(p => String(p.id) === String(productIdOrSlug) || p.slug === productIdOrSlug);
-          if (match) {
-            setProduct(match);
-            setSelectedImage(0);
-            setActiveMediaType('image');
-            setRelatedProducts(items.filter(p => String(p.id) !== String(match.id)).slice(0, 4));
+        setProductError(null);
+        const res = await api.getProductByIdOrSlug(productIdOrSlug);
+        if (res && res.success && res.product) {
+          setProduct(res.product);
+          setSelectedImage(0);
+          setActiveMediaType('image');
+          if (res.product.related && Array.isArray(res.product.related) && res.product.related.length > 0) {
+            setRelatedProducts(res.product.related);
           } else {
-            setProduct(items[0]);
-            setSelectedImage(0);
-            setActiveMediaType('image');
-            setRelatedProducts(items.slice(1, 5));
+            const allRes = await api.getProducts();
+            const items = allRes?.products || (Array.isArray(allRes) ? allRes : []);
+            setRelatedProducts(items.filter(p => String(p.id) !== String(res.product.id)).slice(0, 4));
           }
+        } else {
+          setProduct(null);
+          setProductError(res?.error || 'Product listing not found or is currently inactive.');
         }
       } catch (err) {
         console.error('Failed to load product:', err);
+        setProduct(null);
+        setProductError('Unable to load product listing. Please check your connection and try again.');
       } finally {
         setLoading(false);
       }
     }
     loadData();
   }, [productIdOrSlug]);
+
+  // Dynamic Product SEO & Schema.org JSON-LD structured data
+  useEffect(() => {
+    if (!product) return;
+    document.title = `${product.name} — Buy Verified Account | ValorVault`;
+
+    const scriptId = 'product-jsonld-schema';
+    let script = document.getElementById(scriptId);
+    if (!script) {
+      script = document.createElement('script');
+      script.id = scriptId;
+      script.type = 'application/ld+json';
+      document.head.appendChild(script);
+    }
+
+    const schema = {
+      '@context': 'https://schema.org/',
+      '@type': 'Product',
+      name: product.name,
+      description: product.description || product.short_desc || `Buy verified ${product.name} on ValorVault with instant digital delivery.`,
+      sku: product.sku || `VV-PROD-${product.id}`,
+      brand: {
+        '@type': 'Brand',
+        name: 'ValorVault'
+      },
+      offers: {
+        '@type': 'Offer',
+        url: window.location.href,
+        priceCurrency: 'INR',
+        price: Number(product.price) || 0,
+        priceValidUntil: '2028-12-31',
+        availability: (Number(product.stock) > 0 && product.status !== 'out_of_stock')
+          ? 'https://schema.org/InStock'
+          : 'https://schema.org/OutOfStock',
+        seller: {
+          '@type': 'Organization',
+          name: 'ValorVault'
+        }
+      }
+    };
+
+    if (product.rating) {
+      schema.aggregateRating = {
+        '@type': 'AggregateRating',
+        ratingValue: Number(product.rating) || 4.9,
+        reviewCount: Number(product.review_count) || 12
+      };
+    }
+
+    script.textContent = JSON.stringify(schema);
+
+    return () => {
+      const el = document.getElementById(scriptId);
+      if (el) el.remove();
+    };
+  }, [product]);
 
   // 2. Lock body scroll when lightbox is active
   useEffect(() => {
@@ -150,12 +212,42 @@ export default function ProductDetailPage() {
     return (
       <div className="max-w-[1240px] mx-auto px-6 py-24 text-center">
         <div className="w-8 h-8 border-2 border-[#7C4DFF] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-        <p className="text-xs font-semibold text-[#71717A]">Loading product details...</p>
+        <p className="text-xs font-semibold text-[#71717A]">Loading verified product details...</p>
       </div>
     );
   }
 
-  if (!product) return null;
+  if (!product || productError) {
+    return (
+      <div className="max-w-[1240px] mx-auto px-6 py-24 text-center">
+        <div className="max-w-md mx-auto bg-white border border-[#E4E4E7] rounded-2xl p-8 sm:p-12 shadow-xs space-y-4">
+          <div className="w-14 h-14 bg-amber-50 text-amber-600 border border-amber-200 rounded-2xl flex items-center justify-center mx-auto">
+            <AlertTriangle className="w-7 h-7" />
+          </div>
+          <h2 className="font-heading font-extrabold text-xl uppercase tracking-tight text-[#09090B]">
+            Listing Unavailable
+          </h2>
+          <p className="text-xs text-[#52525B] leading-relaxed">
+            {productError || 'This gaming product listing could not be found, has been unlisted, or is temporarily undergoing maintenance.'}
+          </p>
+          <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button
+              onClick={() => navigate('catalog')}
+              className="w-full sm:w-auto px-6 py-3 bg-[#7C4DFF] hover:bg-[#6D3DF5] text-white font-bold text-xs uppercase tracking-wider rounded-xl transition cursor-pointer"
+            >
+              Browse Catalog
+            </button>
+            <button
+              onClick={() => navigate('home')}
+              className="w-full sm:w-auto px-6 py-3 bg-white hover:bg-neutral-50 text-[#09090B] border border-[#E4E4E7] font-bold text-xs uppercase tracking-wider rounded-xl transition cursor-pointer"
+            >
+              Back to Home
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const hasVideo = Boolean(product.video_url?.trim());
   const ytEmbedUrl = hasVideo ? getYouTubeEmbedUrl(product.video_url) : null;
@@ -168,6 +260,22 @@ export default function ProductDetailPage() {
 
   const isOutOfStock = Number(product.stock) <= 0 || product.status === 'out_of_stock';
   const isLowStock = !isOutOfStock && Number(product.stock) <= 5;
+
+  let parsedSpecs = {};
+  try {
+    parsedSpecs = typeof product.specs === 'string' ? JSON.parse(product.specs) : (product.specs || {});
+  } catch {
+    parsedSpecs = {};
+  }
+
+  let parsedWhatsIncluded = [];
+  try {
+    parsedWhatsIncluded = typeof product.whats_included === 'string' ? JSON.parse(product.whats_included) : (product.whats_included || []);
+  } catch {
+    parsedWhatsIncluded = [];
+  }
+
+  const isFavorited = isWishlisted ? isWishlisted(product.id) : false;
 
   const handleAddToCart = () => {
     if (isOutOfStock) return;
@@ -496,7 +604,7 @@ export default function ProductDetailPage() {
               </div>
             </div>
 
-            {/* Action Buttons */}
+            {/* Action Buttons & Wishlist */}
             <div className="space-y-3 pt-2">
               {isOutOfStock ? (
                 <button
@@ -507,25 +615,78 @@ export default function ProductDetailPage() {
                   <span>Item Currently Out of Stock</span>
                 </button>
               ) : (
-                <>
-                  <button
-                    onClick={handleAddToCart}
-                    className="w-full py-3.5 bg-white text-[#09090B] border border-[#E4E4E7] hover:border-[#09090B] font-bold text-xs uppercase tracking-widest rounded-xl transition flex items-center justify-center gap-2 cursor-pointer hover:-translate-y-[1px]"
-                  >
-                    <ShoppingBag className="w-4 h-4" />
-                    <span>Add to Cart</span>
-                  </button>
+                <div className="space-y-2.5">
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={handleAddToCart}
+                      className="flex-1 py-3.5 bg-white text-[#09090B] border border-[#E4E4E7] hover:border-[#09090B] font-bold text-xs uppercase tracking-wider rounded-xl transition flex items-center justify-center gap-2 cursor-pointer hover:-translate-y-[1px]"
+                    >
+                      <ShoppingBag className="w-4 h-4 shrink-0" />
+                      <span>Add to Cart</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => toggleWishlist(product)}
+                      aria-label={isFavorited ? "Remove from wishlist" : "Add to wishlist"}
+                      className={`w-11 h-11 rounded-xl flex items-center justify-center border transition cursor-pointer shrink-0 ${
+                        isFavorited
+                          ? 'bg-rose-50 text-rose-600 border-rose-200'
+                          : 'bg-white hover:bg-neutral-50 text-zinc-500 hover:text-rose-600 border-[#E4E4E7]'
+                      }`}
+                    >
+                      <Heart className={`w-4.5 h-4.5 ${isFavorited ? 'fill-rose-600' : ''}`} />
+                    </button>
+                  </div>
 
                   <button
                     onClick={handleBuyNow}
-                    className="w-full py-3.5 bg-[#7C4DFF] hover:bg-[#6D3DF5] text-white font-bold text-xs uppercase tracking-widest rounded-xl transition flex items-center justify-center gap-2 cursor-pointer shadow-sm hover:-translate-y-[1px]"
+                    className="w-full py-3.5 bg-[#7C4DFF] hover:bg-[#6D3DF5] text-white font-bold text-xs uppercase tracking-wider rounded-xl transition flex items-center justify-center gap-2 cursor-pointer shadow-sm hover:-translate-y-[1px]"
                   >
                     <span>Buy It Now</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="w-4 h-4 shrink-0" />
                   </button>
-                </>
+                </div>
               )}
             </div>
+
+            {/* Specifications Grid */}
+            {Object.keys(parsedSpecs).length > 0 && (
+              <div className="bg-[#FAFAFA] border border-[#E4E4E7] rounded-2xl p-4 sm:p-5 space-y-3">
+                <h3 className="font-heading font-bold text-xs uppercase tracking-wider text-[#09090B]">
+                  Account Specifications
+                </h3>
+                <div className="grid grid-cols-2 gap-2 text-xs">
+                  {Object.entries(parsedSpecs).map(([key, value]) => (
+                    <div key={key} className="bg-white p-2.5 rounded-xl border border-[#EEEEF2]">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#71717A] block">
+                        {key}
+                      </span>
+                      <span className="font-bold text-[#09090B] truncate block mt-0.5">
+                        {String(value)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* What's Included */}
+            {parsedWhatsIncluded.length > 0 && (
+              <div className="bg-white border border-[#E4E4E7] rounded-2xl p-4 sm:p-5 space-y-2.5">
+                <h3 className="font-heading font-bold text-xs uppercase tracking-wider text-[#09090B]">
+                  What's Included
+                </h3>
+                <ul className="space-y-1.5 text-xs text-[#52525B]">
+                  {parsedWhatsIncluded.map((item, idx) => (
+                    <li key={idx} className="flex items-center gap-2">
+                      <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             {/* Accordion Sections */}
             <div className="border-t border-[#F4F4F5] divide-y divide-[#F4F4F5] pt-2 text-xs">

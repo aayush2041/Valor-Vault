@@ -22,7 +22,8 @@ import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
 import CustomerSupportPage from './pages/CustomerSupportPage';
 import LegalPage from './pages/LegalPage';
-import AdminDashboardPage from './pages/AdminDashboardPage';
+
+const AdminDashboardPage = React.lazy(() => import('./pages/AdminDashboardPage'));
 
 export default function App() {
   const { currentRoute, navigate } = useStore();
@@ -50,6 +51,8 @@ export default function App() {
         navigate('delivery', { id: param });
       } else if (page === 'account') {
         navigate('account', { tab: param || 'overview' });
+      } else if (page === 'wishlist') {
+        navigate('account', { tab: 'wishlist' });
       } else if (page === 'payment') {
         navigate('payment', { orderId: param, orderNumber: param });
       } else if (
@@ -77,6 +80,45 @@ export default function App() {
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, [navigate]);
+
+  // Dynamic SEO Page Titles and Canonical Updates
+  useEffect(() => {
+    const titles = {
+      home: 'ValorVault — Premium Digital Gaming Marketplace',
+      catalog: 'Verified Game Accounts & Digital Goods Catalog | ValorVault',
+      games: 'Verified Game Accounts & Digital Goods Catalog | ValorVault',
+      product: 'Verified Digital Asset Details | ValorVault',
+      process: 'How It Works — Buyer Escrow Protection & Instant Vault Delivery | ValorVault',
+      contact: '24/7 Support Desk & Live Assistance | ValorVault',
+      cart: 'Your Shopping Cart | ValorVault',
+      checkout: 'Secure Escrow Checkout | ValorVault',
+      payment: 'Payment & UTR Reconciliation | ValorVault',
+      orders: 'Order Tracking & Vault History | ValorVault',
+      tracking: 'Order Tracking & Vault History | ValorVault',
+      delivery: 'Instant Digital Vault Delivery | ValorVault',
+      account: 'Customer Account & Vault Overview | ValorVault',
+      login: 'Sign In to Your Account | ValorVault',
+      signup: 'Create a ValorVault Account | ValorVault',
+      support: 'Customer Support & Help Center | ValorVault',
+      terms: 'Terms of Service | ValorVault',
+      privacy: 'Privacy & Security Policy | ValorVault',
+      'refund-policy': 'Buyer Protection & Refund Policy | ValorVault',
+      'acceptable-use': 'Acceptable Use Policy | ValorVault',
+      admin: 'Master Admin Console | ValorVault'
+    };
+
+    const newTitle = titles[currentRoute.page] || 'ValorVault — Premium Digital Gaming Marketplace';
+    document.title = newTitle;
+
+    // Update canonical link element
+    let canonical = document.querySelector("link[rel='canonical']");
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonical);
+    }
+    canonical.setAttribute('href', window.location.href.split('#')[0] + (window.location.hash || ''));
+  }, [currentRoute.page]);
 
   const renderCurrentPage = () => {
     switch (currentRoute.page) {
@@ -130,7 +172,13 @@ export default function App() {
 
       {/* Page View */}
       <main className="flex-1">
-        {renderCurrentPage()}
+        <React.Suspense fallback={
+          <div className="min-h-[50vh] flex items-center justify-center">
+            <div className="w-8 h-8 border-2 border-[#7C4DFF] border-t-transparent rounded-full animate-spin" />
+          </div>
+        }>
+          {renderCurrentPage()}
+        </React.Suspense>
       </main>
 
       {/* Slide-out Cart Drawer */}

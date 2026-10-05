@@ -20,17 +20,82 @@ const PORT = process.env.PORT || 5000;
 const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'bixxstoreshopify@gmail.com').trim().toLowerCase();
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'qaZwsX@12';
 const JWT_SECRET = process.env.JWT_SECRET || 'vv_jwt_secret_key_2026_super_secure';
+const PAYMENT_GATEWAY_SECRET = process.env.PAYMENT_GATEWAY_SECRET || 'vv_pg_secret_webhook_key_2026';
 
-// Upsert admin user on startup
+// Cryptographic Password Hashing & Timing-Safe Verification (scrypt + timingSafeEqual)
+function hashPassword(password) {
+  if (!password || typeof password !== 'string') return '';
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derivedKey = crypto.scryptSync(password, salt, 64);
+  return `scrypt:${salt}:${derivedKey.toString('hex')}`;
+}
+
+function verifyPassword(password, storedHash) {
+  if (!password || !storedHash || typeof storedHash !== 'string') return false;
+  try {
+    if (storedHash.startsWith('scrypt:')) {
+      const parts = storedHash.split(':');
+      if (parts.length !== 3) return false;
+      const salt = parts[1];
+      const keyHex = parts[2];
+      const expectedKey = Buffer.from(keyHex, 'hex');
+      const derivedKey = crypto.scryptSync(password, salt, 64);
+      if (expectedKey.length !== derivedKey.length) return false;
+      return crypto.timingSafeEqual(expectedKey, derivedKey);
+    }
+    // Backward compatibility with legacy plain-text seed
+    const passBuf = Buffer.from(String(password));
+    const storedBuf = Buffer.from(String(storedHash));
+    if (passBuf.length !== storedBuf.length) return false;
+    return crypto.timingSafeEqual(passBuf, storedBuf);
+  } catch {
+    return false;
+  }
+}
+
+// Timing-safe String Comparison
+function timingSafeCompare(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string') return false;
+  const aBuf = Buffer.from(a);
+  const bBuf = Buffer.from(b);
+  if (aBuf.length !== bBuf.length) return false;
+  return crypto.timingSafeEqual(aBuf, bBuf);
+}
+
+// Customer Error Formatting Sanitizer (Never leak raw database or foreign key exceptions)
+function formatCustomerError(err, fallback = "We couldn't process your request right now. Please try again.") {
+  console.error('[SERVER_ERROR]:', err);
+  const msg = err?.message || '';
+  if (msg.includes('FOREIGN KEY') || msg.includes('foreign key')) {
+    return 'Unable to process request due to an account reference mismatch. Please sign in and try again.';
+  }
+  if (msg.includes('UNIQUE constraint failed: orders.order_number')) {
+    return 'An order reference conflict occurred. Please refresh your checkout.';
+  }
+  if (msg.includes('Insufficient stock') || msg.includes('Insufficient digital vault') || msg.includes('Coupon')) {
+    return msg;
+  }
+  return fallback;
+}
+
 try {
-  const existingAdmin = db.prepare("SELECT id FROM users WHERE role = 'admin' OR email = 'admin@valorvault.gg' OR email = ?").get(ADMIN_EMAIL);
+  db.exec("ALTER TABLE users ADD COLUMN updated_at DATETIME");
+} catch (_) {}
+
+// Upsert admin user on startup with hashed password
+try {
+  const existingAdmin = db.prepare("SELECT id, password FROM users WHERE role = 'admin' OR email = 'admin@valorvault.gg' OR email = ?").get(ADMIN_EMAIL);
+  const hashedAdminPassword = hashPassword(ADMIN_PASSWORD);
   if (existingAdmin) {
-    db.prepare('UPDATE users SET email = ?, password = ?, role = ? WHERE id = ?').run(ADMIN_EMAIL, ADMIN_PASSWORD, 'admin', existingAdmin.id);
+    const pwdToStore = verifyPassword(ADMIN_PASSWORD, existingAdmin.password) && existingAdmin.password.startsWith('scrypt:')
+      ? existingAdmin.password
+      : hashedAdminPassword;
+    db.prepare('UPDATE users SET email = ?, password = ?, role = ? WHERE id = ?').run(ADMIN_EMAIL, pwdToStore, 'admin', existingAdmin.id);
   } else {
     db.prepare(`
       INSERT INTO users (id, name, email, phone, role, password, avatar)
       VALUES (?, ?, ?, ?, 'admin', ?, ?)
-    `).run('usr_admin_01', 'ValorVault Admin', ADMIN_EMAIL, '+91 98765 43210', ADMIN_PASSWORD, 'https://images.unsplash.com/photo-1566492031773-4f4e44671857?w=150');
+    `).run('usr_admin_01', 'ValorVault Admin', ADMIN_EMAIL, '+91 98765 43210', hashedAdminPassword, 'https://images.unsplash.com/photo-1566492031773-4f4e44671857?w=150');
   }
   // Remove legacy test admin account if present
   if (ADMIN_EMAIL !== 'admin@valorvault.gg') {
@@ -58,7 +123,9 @@ function verifyToken(token) {
   if (parts.length !== 2) return null;
   const [data, sig] = parts;
   const expectedSig = crypto.createHmac('sha256', JWT_SECRET).update(data).digest('base64url');
-  if (sig !== expectedSig) return null;
+  
+  if (!timingSafeCompare(sig, expectedSig)) return null;
+
   try {
     const payload = JSON.parse(Buffer.from(data, 'base64url').toString('utf8'));
     if (payload.exp && payload.exp < Date.now()) return null;
@@ -67,6 +134,52 @@ function verifyToken(token) {
     return null;
   }
 }
+
+// In-Memory Rate Limiting
+const rateLimitBuckets = new Map();
+
+function rateLimiter({ windowMs, maxRequests, message }) {
+  return (req, res, next) => {
+    const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1';
+    const key = `${req.baseUrl || req.path}:${ip}`;
+    const now = Date.now();
+
+    let bucket = rateLimitBuckets.get(key);
+    if (!bucket || now > bucket.resetTime) {
+      bucket = { count: 1, resetTime: now + windowMs };
+      rateLimitBuckets.set(key, bucket);
+    } else {
+      bucket.count++;
+      if (bucket.count > maxRequests) {
+        return res.status(429).json({
+          success: false,
+          error: message || 'Too many requests. Please slow down and try again shortly.'
+        });
+      }
+    }
+
+    // Periodic cleanup of stale rate-limit buckets
+    if (rateLimitBuckets.size > 5000) {
+      for (const [k, v] of rateLimitBuckets.entries()) {
+        if (now > v.resetTime) rateLimitBuckets.delete(k);
+      }
+    }
+
+    next();
+  };
+}
+
+const authLimiter = rateLimiter({
+  windowMs: 60 * 1000,
+  maxRequests: 20,
+  message: 'Too many authentication attempts. Please try again after 1 minute.'
+});
+
+const paymentLimiter = rateLimiter({
+  windowMs: 60 * 1000,
+  maxRequests: 40,
+  message: 'Too many payment requests. Please try again after 1 minute.'
+});
 
 // Middleware: Require Admin
 const requireAdmin = (req, res, next) => {
@@ -83,6 +196,33 @@ const requireAdmin = (req, res, next) => {
   next();
 };
 
+// Helper: Extract authenticated user from Bearer token
+function getAuthUser(req) {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
+  const token = authHeader.split(' ')[1];
+  return verifyToken(token);
+}
+
+// Middleware: Require Any Authenticated User
+const requireAuth = (req, res, next) => {
+  const user = getAuthUser(req);
+  if (!user) {
+    return res.status(401).json({ success: false, error: 'Authentication required' });
+  }
+  req.user = user;
+  next();
+};
+
+// Security Headers Middleware
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('X-XSS-Protection', '1; mode=block');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
+
 // Middleware
 app.use(cors());
 app.use(express.json({ limit: '25mb' }));
@@ -93,7 +233,11 @@ const uploadsDir = path.join(__dirname, 'uploads');
 if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
 }
-app.use('/uploads', express.static(uploadsDir));
+app.use('/uploads', express.static(uploadsDir, {
+  maxAge: '7d',
+  etag: true,
+  lastModified: true
+}));
 
 // Multer Storage Configuration
 const storage = multer.diskStorage({
@@ -101,20 +245,31 @@ const storage = multer.diskStorage({
     cb(null, uploadsDir);
   },
   filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname) || '.png';
+    const ext = path.extname(file.originalname).toLowerCase() || '.png';
     const prefix = file.fieldname === 'screenshot' ? 'proof-' : 'media-';
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
     cb(null, prefix + uniqueSuffix + ext);
   }
 });
 
+const imageFileFilter = (req, file, cb) => {
+  const allowedExts = ['.png', '.jpg', '.jpeg', '.webp', '.gif'];
+  const ext = path.extname(file.originalname).toLowerCase();
+  const allowedMimes = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+  if (!allowedExts.includes(ext) || !allowedMimes.includes(file.mimetype)) {
+    return cb(new Error('Invalid file type. Only PNG, JPG, WEBP, and GIF images are permitted.'));
+  }
+  cb(null, true);
+};
+
 const upload = multer({
   storage,
+  fileFilter: imageFileFilter,
   limits: { fileSize: 15 * 1024 * 1024 } // 15MB limit
 });
 
-// Generic Media / Image Upload Endpoint (Supports single & multiple images)
-app.post('/api/upload', upload.any(), (req, res) => {
+// Media / Image Upload Endpoint (Admin Only)
+app.post('/api/upload', requireAdmin, upload.any(), (req, res) => {
   try {
     if (!req.files || req.files.length === 0) {
       return res.status(400).json({ success: false, error: 'No image files provided for upload' });
@@ -223,51 +378,154 @@ app.put('/api/settings', requireAdmin, (req, res) => {
 // ==========================================
 // 2. AUTHENTICATION ENDPOINTS
 // ==========================================
-app.post('/api/auth/login', (req, res) => {
+app.post(['/api/auth/login', '/api/admin/login'], authLimiter, (req, res) => {
   try {
     const { email, password } = req.body;
     if (!email || !password) {
       return res.status(400).json({ success: false, error: 'Email and password required' });
     }
 
-    const user = db.prepare('SELECT id, name, email, phone, role, avatar FROM users WHERE email = ? AND password = ?').get(email.trim().toLowerCase(), password);
+    const cleanEmail = email.trim().toLowerCase();
+    const user = db.prepare('SELECT id, name, email, phone, role, password, avatar, status FROM users WHERE email = ?').get(cleanEmail);
 
-    if (!user) {
+    if (!user || !verifyPassword(password, user.password)) {
       return res.status(401).json({ success: false, error: 'Invalid email or password' });
     }
 
-    const token = generateToken(user);
-    res.json({ success: true, user: { ...user, token } });
+    if (user.status === 'suspended') {
+      return res.status(403).json({ success: false, error: 'Your account has been suspended by administration. Please contact support.' });
+    }
+
+    // Auto-migrate legacy plain-text password to salted scrypt hash
+    if (!user.password.startsWith('scrypt:')) {
+      try {
+        const upgradedHash = hashPassword(password);
+        db.prepare('UPDATE users SET password = ? WHERE id = ?').run(upgradedHash, user.id);
+      } catch (err) {
+        console.warn('Could not upgrade password hash:', err.message);
+      }
+    }
+
+    const safeUser = {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      phone: user.phone,
+      role: user.role,
+      avatar: user.avatar,
+      status: user.status || 'active'
+    };
+
+    const token = generateToken(safeUser);
+    res.json({ success: true, user: { ...safeUser, token } });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
 });
 
-app.post('/api/auth/register', (req, res) => {
+app.post('/api/auth/register', authLimiter, (req, res) => {
   try {
     const { name, email, phone, password } = req.body;
     if (!name || !email || !password) {
       return res.status(400).json({ success: false, error: 'Name, email, and password required' });
     }
 
-    const existing = db.prepare('SELECT id FROM users WHERE email = ?').get(email.trim().toLowerCase());
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanName = name.trim();
+    const cleanPhone = phone ? phone.trim() : '';
+
+    // Email format validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(cleanEmail)) {
+      return res.status(400).json({ success: false, error: 'Please enter a valid email address' });
+    }
+
+    // Password strength check
+    if (typeof password !== 'string' || password.length < 6) {
+      return res.status(400).json({ success: false, error: 'Password must be at least 6 characters long' });
+    }
+
+    const existing = db.prepare('SELECT id FROM users WHERE email = ?').get(cleanEmail);
     if (existing) {
       return res.status(409).json({ success: false, error: 'An account with this email already exists' });
     }
 
     const userId = generateId('usr');
-    const avatar = `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(name)}`;
+    const avatar = `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(cleanName)}`;
+    const hashedPassword = hashPassword(password);
 
     db.prepare(`
-      INSERT INTO users (id, name, email, phone, role, password, avatar)
-      VALUES (?, ?, ?, ?, 'customer', ?, ?)
-    `).run(userId, name.trim(), email.trim().toLowerCase(), phone || '', password, avatar);
+      INSERT INTO users (id, name, email, phone, role, password, avatar, status)
+      VALUES (?, ?, ?, ?, 'customer', ?, ?, 'active')
+    `).run(userId, cleanName, cleanEmail, cleanPhone, hashedPassword, avatar);
 
-    createAuditLog('USER', userId, 'REGISTER', name, 'customer', 'New customer registration');
+    createAuditLog('USER', userId, 'REGISTER', cleanName, 'customer', 'New customer registration');
 
-    const newUser = { id: userId, name, email: email.trim().toLowerCase(), phone, role: 'customer', avatar };
+    const newUser = { id: userId, name: cleanName, email: cleanEmail, phone: cleanPhone, role: 'customer', avatar, status: 'active' };
     const token = generateToken(newUser);
     res.status(201).json({ success: true, user: { ...newUser, token } });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// Update Customer Password (Self-Service)
+app.put('/api/auth/password', requireAuth, (req, res) => {
+  try {
+    const { current_password, new_password } = req.body;
+    const userId = req.user.id;
+
+    if (!current_password || !new_password) {
+      return res.status(400).json({ success: false, error: 'Current password and new password are required' });
+    }
+
+    if (typeof new_password !== 'string' || new_password.length < 6) {
+      return res.status(400).json({ success: false, error: 'New password must be at least 6 characters long' });
+    }
+
+    const currentUser = db.prepare('SELECT id, name, email, password FROM users WHERE id = ?').get(userId);
+    if (!currentUser) {
+      return res.status(404).json({ success: false, error: 'User account not found' });
+    }
+
+    if (!verifyPassword(current_password, currentUser.password)) {
+      return res.status(400).json({ success: false, error: 'Current password is incorrect' });
+    }
+
+    const newHash = hashPassword(new_password);
+    db.prepare('UPDATE users SET password = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?').run(newHash, userId);
+
+    createAuditLog('USER', userId, 'PASSWORD_CHANGE', currentUser.name, req.user.role, 'User changed password');
+    res.json({ success: true, message: 'Password updated successfully' });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// Update Customer Profile (Self-Service)
+app.put(['/api/auth/profile', '/api/users/profile'], requireAuth, (req, res) => {
+  try {
+    const { name, phone, avatar } = req.body;
+    const userId = req.user.id;
+
+    if (!name || !name.trim()) {
+      return res.status(400).json({ success: false, error: 'Name is required' });
+    }
+
+    const cleanName = name.trim().slice(0, 100);
+    const cleanPhone = phone ? phone.trim().slice(0, 30) : '';
+
+    db.prepare(`
+      UPDATE users SET
+        name = ?,
+        phone = ?,
+        avatar = COALESCE(?, avatar),
+        updated_at = CURRENT_TIMESTAMP
+      WHERE id = ?
+    `).run(cleanName, cleanPhone, avatar || null, userId);
+
+    const updatedUser = db.prepare('SELECT id, name, email, phone, role, avatar, status FROM users WHERE id = ?').get(userId);
+    res.json({ success: true, message: 'Profile updated successfully', user: updatedUser });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
@@ -284,12 +542,16 @@ app.put('/api/admin/security', requireAdmin, (req, res) => {
       return res.status(404).json({ success: false, error: 'Admin account not found' });
     }
 
-    if (current_password && currentAdmin.password !== current_password) {
+    if (current_password && !verifyPassword(current_password, currentAdmin.password)) {
       return res.status(400).json({ success: false, error: 'Current password is incorrect' });
     }
 
+    if (new_password && (typeof new_password !== 'string' || new_password.length < 6)) {
+      return res.status(400).json({ success: false, error: 'New password must be at least 6 characters long' });
+    }
+
     const updatedEmail = email ? email.trim().toLowerCase() : currentAdmin.email;
-    const updatedPassword = new_password && new_password.trim() ? new_password.trim() : currentAdmin.password;
+    const updatedPassword = new_password && new_password.trim() ? hashPassword(new_password.trim()) : currentAdmin.password;
 
     db.prepare(`
       UPDATE users SET
@@ -425,10 +687,18 @@ app.get('/api/products', (req, res) => {
     // Sorting
     switch (sort) {
       case 'price_asc':
+      case 'price-low':
         query += ` ORDER BY p.price ASC`;
         break;
       case 'price_desc':
+      case 'price-high':
         query += ` ORDER BY p.price DESC`;
+        break;
+      case 'title-asc':
+        query += ` ORDER BY p.name ASC`;
+        break;
+      case 'title-desc':
+        query += ` ORDER BY p.name DESC`;
         break;
       case 'stock_asc':
         query += ` ORDER BY p.stock ASC`;
@@ -473,7 +743,23 @@ app.get('/api/products', (req, res) => {
       };
     });
 
-    res.json({ success: true, count: formatted.length, products: formatted });
+    const totalCount = formatted.length;
+    if (req.query.page && req.query.limit) {
+      const page = Math.max(1, parseInt(req.query.page) || 1);
+      const limit = Math.max(1, parseInt(req.query.limit) || 12);
+      const offset = (page - 1) * limit;
+      const paginated = formatted.slice(offset, offset + limit);
+      return res.json({
+        success: true,
+        count: totalCount,
+        page,
+        limit,
+        total_pages: Math.ceil(totalCount / limit),
+        products: paginated
+      });
+    }
+
+    res.json({ success: true, count: totalCount, products: formatted });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
@@ -490,7 +776,17 @@ app.get('/api/products/:idOrSlug', (req, res) => {
     `).get(idOrSlug, idOrSlug);
 
     if (!product) {
-      return res.status(404).json({ success: false, error: 'Product not found' });
+      return res.status(404).json({ success: false, error: 'Product listing not found or has been removed from the vault' });
+    }
+
+    const authUser = getAuthUser(req);
+    const isAdmin = authUser?.role === 'admin';
+    if (!isAdmin && (product.status === 'disabled' || product.status === 'draft')) {
+      return res.status(404).json({
+        success: false,
+        error: 'This product listing is currently inactive or undergoing maintenance',
+        status: product.status
+      });
     }
 
     // Get reviews
@@ -674,7 +970,8 @@ app.post('/api/products', requireAdmin, (req, res) => {
     }
 
     createAuditLog('PRODUCT', productId, 'CREATE', admin_name, 'admin', `Product "${name}" created (SKU: ${productSku})`);
-    res.status(201).json({ success: true, message: 'Product created successfully', id: productId });
+    const createdProduct = db.prepare('SELECT * FROM products WHERE id = ?').get(productId);
+    res.status(201).json({ success: true, message: 'Product created successfully', id: productId, product: createdProduct });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
@@ -811,6 +1108,27 @@ app.delete('/api/products/:id', requireAdmin, (req, res) => {
 
     createAuditLog('PRODUCT', id, 'DELETE', admin_name, 'admin', `Product "${product.name}" (${id}) deleted`);
     res.json({ success: true, message: 'Product and associated inventory deleted successfully' });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// Admin Product Status Toggle (active, disabled, draft, out_of_stock)
+app.patch('/api/products/:id/status', requireAdmin, (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status, admin_name = 'Admin' } = req.body;
+    const allowed = ['active', 'disabled', 'draft', 'out_of_stock'];
+    if (!allowed.includes(status)) {
+      return res.status(400).json({ success: false, error: `Invalid status. Must be one of: ${allowed.join(', ')}` });
+    }
+    const product = db.prepare('SELECT id, name, status FROM products WHERE id = ?').get(id);
+    if (!product) {
+      return res.status(404).json({ success: false, error: 'Product not found' });
+    }
+    db.prepare('UPDATE products SET status = ? WHERE id = ?').run(status, id);
+    createAuditLog('PRODUCT', id, 'STATUS_CHANGE', admin_name, 'admin', `Product "${product.name}" status changed from ${product.status} to ${status}`);
+    res.json({ success: true, message: `Product status set to ${status}`, status });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
@@ -1032,13 +1350,14 @@ app.get('/api/products/:id/inventory', requireAdmin, (req, res) => {
 app.post('/api/products/:id/stock-adjustment', requireAdmin, (req, res) => {
   try {
     const { id } = req.params;
-    const { adjustment_type, quantity, reason, admin_name = 'Admin' } = req.body;
+    const { adjustment_type, quantity, quantity_changed, reason, admin_name = 'Admin' } = req.body;
     const product = db.prepare('SELECT * FROM products WHERE id = ?').get(id);
     if (!product) {
       return res.status(404).json({ success: false, error: 'Product not found' });
     }
 
-    const qty = Number(quantity);
+    const rawQty = quantity !== undefined ? quantity : quantity_changed;
+    const qty = Number(rawQty);
     if (isNaN(qty) || qty < 0) {
       return res.status(400).json({ success: false, error: 'Valid adjustment quantity is required' });
     }
@@ -1081,7 +1400,8 @@ app.post('/api/products/:id/stock-adjustment', requireAdmin, (req, res) => {
       success: true,
       message: 'Stock updated successfully',
       stock_before: product.stock,
-      stock_after: newStock
+      stock_after: newStock,
+      new_stock: newStock
     });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
@@ -1201,11 +1521,237 @@ app.delete('/api/products/:id/inventory/:itemId', requireAdmin, (req, res) => {
 });
 
 // ==========================================
-// 4. COUPONS ENDPOINTS
+// 4. CART VALIDATION ENDPOINT
+// ==========================================
+app.post('/api/cart/validate', (req, res) => {
+  try {
+    const { items = [] } = req.body;
+    if (!Array.isArray(items)) {
+      return res.status(400).json({ success: false, error: 'Items array is required' });
+    }
+
+    const validatedItems = [];
+    const warnings = [];
+    let authoritativeSubtotal = 0;
+    let hasChanges = false;
+
+    for (const item of items) {
+      const productId = item.product_id || item.product?.id || item.id;
+      const requestedQty = Math.max(1, parseInt(item.quantity) || 1);
+
+      const prod = db.prepare(`
+        SELECT p.*, c.name as category_name, c.slug as category_slug
+        FROM products p
+        LEFT JOIN categories c ON p.category_id = c.id
+        WHERE p.id = ?
+      `).get(productId);
+
+      if (!prod) {
+        warnings.push({
+          product_id: productId,
+          type: 'REMOVED_NOT_FOUND',
+          message: 'An item in your cart is no longer available and was removed.'
+        });
+        hasChanges = true;
+        continue;
+      }
+
+      if (prod.status === 'disabled' || prod.status === 'draft') {
+        warnings.push({
+          product_id: prod.id,
+          product_name: prod.name,
+          type: 'REMOVED_INACTIVE',
+          message: `"${prod.name}" is currently inactive and was removed from your cart.`
+        });
+        hasChanges = true;
+        continue;
+      }
+
+      const availableStock = Math.max(0, Number(prod.stock || 0));
+      if (availableStock === 0 || prod.status === 'out_of_stock') {
+        warnings.push({
+          product_id: prod.id,
+          product_name: prod.name,
+          type: 'OUT_OF_STOCK',
+          message: `"${prod.name}" is currently out of stock.`
+        });
+        hasChanges = true;
+        continue;
+      }
+
+      let finalQty = requestedQty;
+      if (requestedQty > availableStock) {
+        finalQty = availableStock;
+        warnings.push({
+          product_id: prod.id,
+          product_name: prod.name,
+          type: 'QUANTITY_ADJUSTED',
+          message: `Only ${availableStock} units of "${prod.name}" are in stock. Quantity updated.`
+        });
+        hasChanges = true;
+      }
+
+      let clientPrice = Number(item.price || item.product?.price);
+      if (!isNaN(clientPrice) && clientPrice !== prod.price) {
+        warnings.push({
+          product_id: prod.id,
+          product_name: prod.name,
+          type: 'PRICE_CHANGED',
+          message: `Price for "${prod.name}" updated to ₹${prod.price.toLocaleString('en-IN')}.`
+        });
+        hasChanges = true;
+      }
+
+      let images = [];
+      try { images = JSON.parse(prod.images || '[]'); } catch { images = []; }
+
+      const itemTotal = prod.price * finalQty;
+      authoritativeSubtotal += itemTotal;
+
+      validatedItems.push({
+        product: {
+          ...prod,
+          images,
+          specs: JSON.parse(prod.specs || '{}')
+        },
+        product_id: prod.id,
+        name: prod.name,
+        price: prod.price,
+        original_price: prod.original_price,
+        stock: availableStock,
+        delivery_type: prod.delivery_type,
+        quantity: finalQty,
+        item_total: itemTotal
+      });
+    }
+
+    res.json({
+      success: true,
+      has_changes: hasChanges,
+      warnings,
+      items: validatedItems,
+      subtotal: authoritativeSubtotal,
+      items_count: validatedItems.reduce((acc, itm) => acc + itm.quantity, 0)
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// ==========================================
+// 5. WISHLIST ENDPOINTS (Requires Auth)
+// ==========================================
+app.get('/api/wishlist', requireAuth, (req, res) => {
+  try {
+    const userId = req.user.id;
+    const items = db.prepare(`
+      SELECT p.*, c.name as category_name, c.slug as category_slug, w.created_at as wishlisted_at
+      FROM wishlist w
+      JOIN products p ON w.product_id = p.id
+      JOIN categories c ON p.category_id = c.id
+      WHERE w.user_id = ?
+      ORDER BY w.created_at DESC
+    `).all(userId);
+
+    const formatted = items.map(p => ({
+      ...p,
+      images: JSON.parse(p.images || '[]'),
+      specs: JSON.parse(p.specs || '{}'),
+      whats_included: JSON.parse(p.whats_included || '[]'),
+      tags: JSON.parse(p.tags || '[]')
+    }));
+
+    res.json({ success: true, count: formatted.length, wishlist: formatted });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.post('/api/wishlist', requireAuth, (req, res) => {
+  try {
+    const userId = req.user.id;
+    const product_id = req.body.product_id || req.body.productId;
+    if (!product_id) {
+      return res.status(400).json({ success: false, error: 'Product ID is required' });
+    }
+
+    const prod = db.prepare('SELECT id, name FROM products WHERE id = ?').get(product_id);
+    if (!prod) {
+      return res.status(404).json({ success: false, error: 'Product not found' });
+    }
+
+    const id = generateId('wsh');
+    db.prepare(`
+      INSERT OR IGNORE INTO wishlist (id, user_id, product_id)
+      VALUES (?, ?, ?)
+    `).run(id, userId, product_id);
+
+    res.json({ success: true, message: `"${prod.name}" added to your wishlist`, product_id });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.delete('/api/wishlist/:productId', requireAuth, (req, res) => {
+  try {
+    const userId = req.user.id;
+    const { productId } = req.params;
+    const result = db.prepare('DELETE FROM wishlist WHERE user_id = ? AND product_id = ?').run(userId, productId);
+    res.json({ success: true, message: 'Item removed from wishlist', affected: result.changes });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.post('/api/wishlist/sync', requireAuth, (req, res) => {
+  try {
+    const userId = req.user.id;
+    const { product_ids = [] } = req.body;
+
+    if (Array.isArray(product_ids) && product_ids.length > 0) {
+      const insertStmt = db.prepare('INSERT OR IGNORE INTO wishlist (id, user_id, product_id) VALUES (?, ?, ?)');
+      const syncTx = db.transaction((ids) => {
+        for (const pid of ids) {
+          if (typeof pid === 'string' && pid.trim()) {
+            const exists = db.prepare('SELECT id FROM products WHERE id = ?').get(pid.trim());
+            if (exists) {
+              insertStmt.run(generateId('wsh'), userId, pid.trim());
+            }
+          }
+        }
+      });
+      syncTx(product_ids);
+    }
+
+    const items = db.prepare(`
+      SELECT p.*, c.name as category_name, c.slug as category_slug, w.created_at as wishlisted_at
+      FROM wishlist w
+      JOIN products p ON w.product_id = p.id
+      JOIN categories c ON p.category_id = c.id
+      WHERE w.user_id = ?
+      ORDER BY w.created_at DESC
+    `).all(userId);
+
+    const formatted = items.map(p => ({
+      ...p,
+      images: JSON.parse(p.images || '[]'),
+      specs: JSON.parse(p.specs || '{}'),
+      whats_included: JSON.parse(p.whats_included || '[]'),
+      tags: JSON.parse(p.tags || '[]')
+    }));
+
+    res.json({ success: true, count: formatted.length, wishlist: formatted });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// ==========================================
+// 6. COUPONS ENDPOINTS
 // ==========================================
 app.post('/api/coupons/validate', (req, res) => {
   try {
-    const { code, order_amount, category_id } = req.body;
+    const { code, order_amount, category_id, product_id, product_ids } = req.body;
     if (!code) {
       return res.status(400).json({ success: false, error: 'Coupon code is required' });
     }
@@ -1215,11 +1761,20 @@ app.post('/api/coupons/validate', (req, res) => {
       return res.status(404).json({ success: false, error: 'Invalid or expired coupon code' });
     }
 
+    // Expiry check
+    if (coupon.expiry_date) {
+      const expDate = new Date(`${coupon.expiry_date}T23:59:59.999Z`).getTime();
+      if (!isNaN(expDate) && Date.now() > expDate) {
+        return res.status(400).json({ success: false, error: 'This coupon has expired' });
+      }
+    }
+
+    // Usage limit check
     if (coupon.uses_count >= coupon.max_uses) {
       return res.status(400).json({ success: false, error: 'Coupon usage limit has been reached' });
     }
 
-    const amount = Number(order_amount || 0);
+    const amount = Number(order_amount ?? req.body.subtotal ?? req.body.amount ?? 0);
     if (amount < coupon.min_order_value) {
       return res.status(400).json({
         success: false,
@@ -1227,13 +1782,26 @@ app.post('/api/coupons/validate', (req, res) => {
       });
     }
 
+    // Category restriction
     if (coupon.applicable_category_id && category_id && coupon.applicable_category_id !== category_id) {
       return res.status(400).json({ success: false, error: 'Coupon is not applicable to the selected category' });
+    }
+
+    // Product restriction
+    if (coupon.applicable_product_id) {
+      const targetPid = coupon.applicable_product_id;
+      const pList = Array.isArray(product_ids) ? product_ids : (product_id ? [product_id] : []);
+      if (pList.length > 0 && !pList.includes(targetPid)) {
+        return res.status(400).json({ success: false, error: 'Coupon is not applicable to the selected product(s)' });
+      }
     }
 
     let discount = 0;
     if (coupon.discount_type === 'percentage') {
       discount = (amount * coupon.discount_value) / 100;
+      if (coupon.max_discount && discount > coupon.max_discount) {
+        discount = coupon.max_discount;
+      }
     } else {
       discount = coupon.discount_value;
     }
@@ -1248,6 +1816,7 @@ app.post('/api/coupons/validate', (req, res) => {
         code: coupon.code,
         discount_type: coupon.discount_type,
         discount_value: coupon.discount_value,
+        max_discount: coupon.max_discount,
         calculated_discount: calcDiscount
       }
     });
@@ -1267,14 +1836,119 @@ app.get('/api/coupons', requireAdmin, (req, res) => {
 
 app.post('/api/coupons', requireAdmin, (req, res) => {
   try {
-    const { code, discount_type, discount_value, min_order_value = 0, max_uses = 100, expiry_date, applicable_category_id } = req.body;
+    const {
+      code,
+      discount_type,
+      discount_value,
+      min_order_value = 0,
+      max_discount = null,
+      max_uses = 100,
+      expiry_date,
+      applicable_category_id = null,
+      applicable_product_id = null,
+      is_active = 1
+    } = req.body;
+
+    if (!code || !discount_type || discount_value === undefined) {
+      return res.status(400).json({ success: false, error: 'Code, discount type, and discount value are required' });
+    }
+
     const id = generateId('cpn');
     db.prepare(`
-      INSERT INTO coupons (id, code, discount_type, discount_value, min_order_value, max_uses, expiry_date, applicable_category_id)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(id, code.toUpperCase().trim(), discount_type, Number(discount_value), Number(min_order_value), Number(max_uses), expiry_date || '2028-12-31', applicable_category_id || null);
+      INSERT INTO coupons (id, code, discount_type, discount_value, min_order_value, max_discount, max_uses, expiry_date, applicable_category_id, applicable_product_id, is_active)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      id,
+      code.toUpperCase().trim(),
+      discount_type,
+      Number(discount_value),
+      Number(min_order_value),
+      max_discount ? Number(max_discount) : null,
+      Number(max_uses),
+      expiry_date || '2028-12-31',
+      applicable_category_id || null,
+      applicable_product_id || null,
+      is_active ? 1 : 0
+    );
 
-    res.status(201).json({ success: true, message: 'Coupon created', id });
+    createAuditLog('COUPON', id, 'CREATE', req.adminUser?.email || 'Admin', 'admin', `Created coupon ${code.toUpperCase().trim()}`);
+    const createdCoupon = db.prepare('SELECT * FROM coupons WHERE id = ?').get(id);
+    res.status(201).json({ success: true, message: 'Coupon created successfully', id, coupon: createdCoupon });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.put('/api/coupons/:id', requireAdmin, (req, res) => {
+  try {
+    const { id } = req.params;
+    const {
+      code,
+      discount_type,
+      discount_value,
+      min_order_value = 0,
+      max_discount = null,
+      max_uses = 100,
+      expiry_date,
+      applicable_category_id = null,
+      applicable_product_id = null,
+      is_active = 1
+    } = req.body;
+
+    const existing = db.prepare('SELECT * FROM coupons WHERE id = ?').get(id);
+    if (!existing) {
+      return res.status(404).json({ success: false, error: 'Coupon not found' });
+    }
+
+    db.prepare(`
+      UPDATE coupons SET
+        code = ?,
+        discount_type = ?,
+        discount_value = ?,
+        min_order_value = ?,
+        max_discount = ?,
+        max_uses = ?,
+        expiry_date = ?,
+        applicable_category_id = ?,
+        applicable_product_id = ?,
+        is_active = ?
+      WHERE id = ?
+    `).run(
+      code ? code.toUpperCase().trim() : existing.code,
+      discount_type || existing.discount_type,
+      discount_value !== undefined ? Number(discount_value) : existing.discount_value,
+      min_order_value !== undefined ? Number(min_order_value) : existing.min_order_value,
+      max_discount !== undefined ? (max_discount ? Number(max_discount) : null) : existing.max_discount,
+      max_uses !== undefined ? Number(max_uses) : existing.max_uses,
+      expiry_date !== undefined ? expiry_date : existing.expiry_date,
+      applicable_category_id !== undefined ? applicable_category_id : existing.applicable_category_id,
+      applicable_product_id !== undefined ? applicable_product_id : existing.applicable_product_id,
+      is_active !== undefined ? (is_active ? 1 : 0) : existing.is_active,
+      id
+    );
+
+    createAuditLog('COUPON', id, 'UPDATE', req.adminUser?.email || 'Admin', 'admin', `Updated coupon ${existing.code}`);
+    res.json({ success: true, message: 'Coupon updated successfully' });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.patch('/api/coupons/:id/status', requireAdmin, (req, res) => {
+  try {
+    const { id } = req.params;
+    const { is_active } = req.body;
+
+    const existing = db.prepare('SELECT * FROM coupons WHERE id = ?').get(id);
+    if (!existing) {
+      return res.status(404).json({ success: false, error: 'Coupon not found' });
+    }
+
+    const newActiveState = is_active !== undefined ? (is_active ? 1 : 0) : (existing.is_active ? 0 : 1);
+    db.prepare('UPDATE coupons SET is_active = ? WHERE id = ?').run(newActiveState, id);
+
+    createAuditLog('COUPON', id, 'STATUS_CHANGE', req.adminUser?.email || 'Admin', 'admin', `Coupon ${existing.code} is_active changed to ${newActiveState}`);
+    res.json({ success: true, message: `Coupon ${newActiveState ? 'activated' : 'disabled'} successfully`, is_active: newActiveState });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
@@ -1283,8 +1957,14 @@ app.post('/api/coupons', requireAdmin, (req, res) => {
 app.delete('/api/coupons/:id', requireAdmin, (req, res) => {
   try {
     const { id } = req.params;
+    const existing = db.prepare('SELECT * FROM coupons WHERE id = ?').get(id);
+    if (!existing) {
+      return res.status(404).json({ success: false, error: 'Coupon not found' });
+    }
+
     db.prepare('DELETE FROM coupons WHERE id = ?').run(id);
-    res.json({ success: true, message: 'Coupon deleted' });
+    createAuditLog('COUPON', id, 'DELETE', req.adminUser?.email || 'Admin', 'admin', `Deleted coupon ${existing.code}`);
+    res.json({ success: true, message: 'Coupon deleted successfully' });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
@@ -1293,17 +1973,49 @@ app.delete('/api/coupons/:id', requireAdmin, (req, res) => {
 // ==========================================
 // 5. ORDER CREATION & CHECKOUT
 // ==========================================
-app.post('/api/orders', (req, res) => {
+app.post(['/api/orders', '/api/checkout'], (req, res) => {
   try {
-    const {
-      customer_name,
-      customer_email,
-      customer_phone,
-      items,
-      coupon_code,
-      customer_notes,
-      user_id
-    } = req.body;
+    const customer_name = req.body.customer_name || req.body.customerName;
+    const customer_email = req.body.customer_email || req.body.customerEmail;
+    const customer_phone = req.body.customer_phone || req.body.customerPhone;
+    const coupon_code = req.body.coupon_code || req.body.couponCode;
+    const customer_notes = req.body.customer_notes || req.body.customerNotes;
+    const user_id = req.body.user_id || req.body.userId;
+    const items = req.body.items;
+
+    const idempotencyKey = req.headers['idempotency-key'] || req.headers['x-idempotency-key'] || req.body.idempotency_key;
+
+    // Idempotency check: Return existing order if already processed with this key
+    if (idempotencyKey && typeof idempotencyKey === 'string' && idempotencyKey.trim()) {
+      const trimmedKey = idempotencyKey.trim();
+      const existing = db.prepare('SELECT * FROM orders WHERE idempotency_key = ?').get(trimmedKey);
+      if (existing) {
+        const existingItems = db.prepare('SELECT * FROM order_items WHERE order_id = ?').all(existing.id);
+        return res.status(200).json({
+          success: true,
+          message: 'Order already created (idempotent replay).',
+          is_idempotent_replay: true,
+          order: {
+            id: existing.id,
+            order_number: existing.order_number,
+            total_amount: existing.total_amount,
+            subtotal_amount: existing.subtotal_amount,
+            discount_amount: existing.discount_amount,
+            platform_fee: existing.platform_fee,
+            status: existing.status,
+            gateway_order_id: existing.gateway_order_id
+          },
+          items: existingItems,
+          user: existing.user_id ? {
+            id: existing.user_id,
+            name: existing.customer_name,
+            email: existing.customer_email,
+            phone: existing.customer_phone,
+            role: 'customer'
+          } : null
+        });
+      }
+    }
 
     if (!customer_name || !customer_email || !customer_phone) {
       return res.status(400).json({ success: false, error: 'Customer name, email, and phone number are required' });
@@ -1313,82 +2025,28 @@ app.post('/api/orders', (req, res) => {
       return res.status(400).json({ success: false, error: 'Cart cannot be empty' });
     }
 
-    let subtotal = 0;
-    const validatedItems = [];
-
-    for (const item of items) {
-      const prod = db.prepare('SELECT * FROM products WHERE id = ?').get(item.product_id);
-      if (!prod) {
-        return res.status(404).json({ success: false, error: `Product not found: ${item.product_id}` });
-      }
-      if (prod.stock < (item.quantity || 1)) {
-        return res.status(400).json({ success: false, error: `Product "${prod.name}" is out of stock` });
-      }
-
-      const qty = item.quantity || 1;
-      const itemTotal = prod.price * qty;
-      subtotal += itemTotal;
-
-      validatedItems.push({
-        id: generateId('item'),
-        product_id: prod.id,
-        product_name: prod.name,
-        price: prod.price,
-        quantity: qty,
-        delivery_type: prod.delivery_type,
-        specs_snapshot: prod.specs
-      });
-    }
-
-    // Platform fee from settings
-    const feeRow = db.prepare("SELECT value FROM settings WHERE key = 'platform_fee'").get();
-    const platformFee = feeRow ? Number(feeRow.value) : 0;
-
-    // Coupon discount calculation
-    let discount = 0;
-    if (coupon_code) {
-      const cpn = db.prepare('SELECT * FROM coupons WHERE code = ? AND is_active = 1').get(coupon_code.trim().toUpperCase());
-      if (cpn && cpn.uses_count < cpn.max_uses && subtotal >= cpn.min_order_value) {
-        if (cpn.discount_type === 'percentage') {
-          discount = (subtotal * cpn.discount_value) / 100;
-        } else {
-          discount = cpn.discount_value;
-        }
-        discount = Math.min(discount, subtotal);
-        // Increment coupon count
-        db.prepare('UPDATE coupons SET uses_count = uses_count + 1 WHERE id = ?').run(cpn.id);
-      }
-    }
-
-    const totalAmount = Math.max(0, subtotal + platformFee - discount);
-    const orderId = generateId('ord');
-    const orderNumber = `VV-2026-${Math.floor(1000 + Math.random() * 9000)}`;
-
-    // Verify or auto-provision the user to guarantee foreign key integrity
-    let validUserId = null;
     const cleanEmail = customer_email.trim().toLowerCase();
     const cleanName = customer_name.trim();
     const cleanPhone = customer_phone.trim();
 
-    // Step A: Check if provided user_id exists in users table
-    if (user_id && typeof user_id === 'string' && user_id.trim()) {
+    // 1. Authoritative User ID Resolution (never blindly trust body user_id)
+    const authUser = getAuthUser(req);
+    let validUserId = null;
+
+    if (authUser) {
+      validUserId = authUser.id;
+    } else if (user_id && typeof user_id === 'string' && user_id.trim()) {
       const u = db.prepare('SELECT id FROM users WHERE id = ?').get(user_id.trim());
-      if (u) {
-        validUserId = u.id;
-      }
+      if (u) validUserId = u.id;
     }
 
-    // Step B: If not matched by user_id, check if customer exists by email
     if (!validUserId && cleanEmail) {
       const u = db.prepare('SELECT id FROM users WHERE email = ?').get(cleanEmail);
       if (u) {
         validUserId = u.id;
       } else {
-        // Step C: Auto-provision customer account so foreign key constraint is guaranteed to pass
         try {
-          const newUserId = (user_id && typeof user_id === 'string' && user_id.startsWith('usr_'))
-            ? user_id.trim()
-            : generateId('usr');
+          const newUserId = generateId('usr');
           const avatar = `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(cleanName)}`;
           const initialPassword = Math.random().toString(36).slice(2, 10) + 'A1!';
           db.prepare(`
@@ -1396,21 +2054,195 @@ app.post('/api/orders', (req, res) => {
             VALUES (?, ?, ?, ?, 'customer', ?, ?)
           `).run(newUserId, cleanName, cleanEmail, cleanPhone, initialPassword, avatar);
           validUserId = newUserId;
-        } catch (uErr) {
+        } catch {
           const fallback = db.prepare('SELECT id FROM users WHERE email = ?').get(cleanEmail);
           validUserId = fallback ? fallback.id : null;
         }
       }
     }
 
+    // 2. Strict Server-side Recalculation & Validation
+    let subtotal = 0;
+    const validatedItems = [];
+
+    for (const item of items) {
+      const prodId = item.product_id || item.id;
+      const qty = Math.max(1, parseInt(item.quantity) || 1);
+
+      const prod = db.prepare('SELECT * FROM products WHERE id = ?').get(prodId);
+      if (!prod) {
+        return res.status(404).json({ success: false, error: `Product not found: ${prodId}` });
+      }
+
+      if (prod.status === 'disabled' || prod.status === 'draft') {
+        return res.status(400).json({ success: false, error: `Product "${prod.name}" is currently unavailable` });
+      }
+
+      if (prod.stock < qty || prod.status === 'out_of_stock') {
+        return res.status(400).json({
+          success: false,
+          error: `Insufficient stock for "${prod.name}". Only ${Math.max(0, prod.stock)} available.`
+        });
+      }
+
+      const itemTotal = prod.price * qty;
+      subtotal += itemTotal;
+
+      validatedItems.push({
+        id: generateId('item'),
+        product_id: prod.id,
+        product_name: prod.name,
+        price: prod.price, // STRICTLY from DB
+        quantity: qty,
+        delivery_type: prod.delivery_type,
+        specs_snapshot: prod.specs
+      });
+    }
+
+    // 3. Strict Server-side Coupon Recalculation
+    let discount = 0;
+    let validCoupon = null;
+
+    if (coupon_code) {
+      const cpn = db.prepare('SELECT * FROM coupons WHERE code = ? AND is_active = 1').get(coupon_code.trim().toUpperCase());
+      if (!cpn) {
+        return res.status(400).json({ success: false, error: 'Invalid or inactive coupon code' });
+      }
+
+      if (cpn.expiry_date) {
+        const expDate = new Date(`${cpn.expiry_date}T23:59:59.999Z`).getTime();
+        if (!isNaN(expDate) && Date.now() > expDate) {
+          return res.status(400).json({ success: false, error: 'This coupon has expired' });
+        }
+      }
+
+      if (cpn.uses_count >= cpn.max_uses) {
+        return res.status(400).json({ success: false, error: 'Coupon usage limit has been reached' });
+      }
+
+      if (subtotal < cpn.min_order_value) {
+        return res.status(400).json({
+          success: false,
+          error: `Minimum order value of ₹${cpn.min_order_value.toLocaleString('en-IN')} required for coupon ${cpn.code}`
+        });
+      }
+
+      if (cpn.applicable_category_id) {
+        const matchingCat = validatedItems.some(itm => {
+          const p = db.prepare('SELECT category_id FROM products WHERE id = ?').get(itm.product_id);
+          return p && p.category_id === cpn.applicable_category_id;
+        });
+        if (!matchingCat) {
+          return res.status(400).json({ success: false, error: 'Coupon is not applicable to products in your cart' });
+        }
+      }
+
+      if (cpn.applicable_product_id) {
+        const hasProd = validatedItems.some(itm => itm.product_id === cpn.applicable_product_id);
+        if (!hasProd) {
+          return res.status(400).json({ success: false, error: 'Coupon is not applicable to products in your cart' });
+        }
+      }
+
+      if (cpn.discount_type === 'percentage') {
+        discount = (subtotal * cpn.discount_value) / 100;
+        if (cpn.max_discount && discount > cpn.max_discount) {
+          discount = cpn.max_discount;
+        }
+      } else {
+        discount = cpn.discount_value;
+      }
+      discount = Math.min(discount, subtotal);
+      validCoupon = cpn;
+    }
+
+    // Platform fee from settings
+    const feeRow = db.prepare("SELECT value FROM settings WHERE key = 'platform_fee'").get();
+    const platformFee = feeRow ? Number(feeRow.value) : 0;
+    const totalAmount = Math.max(0, subtotal + platformFee - discount);
+    const orderId = generateId('ord');
+    let orderNumber;
+    do {
+      orderNumber = `VV-2026-${Math.floor(100000 + Math.random() * 900000)}`;
+    } while (db.prepare('SELECT id FROM orders WHERE order_number = ?').get(orderNumber));
+
+    // 4. Atomic Concurrency & Inventory Reservation Transaction
     const createTransaction = db.transaction(() => {
-      // Insert Order
+      // A. Inventory Locking & Vault Reservation for each item
+      for (const itm of validatedItems) {
+        // Atomic stock check and deduction
+        const stockUpdate = db.prepare(`
+          UPDATE products
+          SET stock = stock - ?
+          WHERE id = ? AND stock >= ?
+        `).run(itm.quantity, itm.product_id, itm.quantity);
+
+        if (stockUpdate.changes === 0) {
+          throw new Error(`Insufficient stock for "${itm.product_name}". It may have just been purchased by another customer.`);
+        }
+
+        // For single-use digital products (accounts, codes), reserve unallocated vault items
+        if (['account', 'code'].includes(itm.delivery_type)) {
+          const availableVault = db.prepare(`
+            SELECT id FROM inventory_vault
+            WHERE product_id = ? AND is_allocated = 0 AND (status = 'AVAILABLE' OR status IS NULL)
+            LIMIT ?
+          `).all(itm.product_id, itm.quantity);
+
+          if (availableVault.length < itm.quantity) {
+            throw new Error(`Insufficient digital vault inventory for "${itm.product_name}". Single-use item already reserved.`);
+          }
+
+          const reserveStmt = db.prepare(`
+            UPDATE inventory_vault
+            SET status = 'RESERVED', allocated_to_order_id = ?
+            WHERE id = ?
+          `);
+          for (const v of availableVault) {
+            reserveStmt.run(orderId, v.id);
+          }
+        }
+
+        // If stock is now 0, update status to out_of_stock
+        db.prepare(`
+          UPDATE products SET status = 'out_of_stock'
+          WHERE id = ? AND stock = 0
+        `).run(itm.product_id);
+
+        // Record stock adjustment
+        db.prepare(`
+          INSERT INTO stock_adjustments (id, product_id, adjustment_type, quantity_changed, stock_before, stock_after, reason, admin_name)
+          VALUES (?, ?, 'DECREASE', ?, (SELECT stock + ? FROM products WHERE id = ?), (SELECT stock FROM products WHERE id = ?), ?, 'SYSTEM')
+        `).run(
+          generateId('stk_adj'),
+          itm.product_id,
+          -itm.quantity,
+          itm.quantity,
+          itm.product_id,
+          itm.product_id,
+          `Reserved for Order ${orderNumber}`
+        );
+      }
+
+      // B. Atomic coupon usage increment
+      if (validCoupon) {
+        const cpnUpdate = db.prepare(`
+          UPDATE coupons SET uses_count = uses_count + 1
+          WHERE id = ? AND uses_count < max_uses
+        `).run(validCoupon.id);
+
+        if (cpnUpdate.changes === 0) {
+          throw new Error('Coupon usage limit reached during checkout.');
+        }
+      }
+
+      // C. Insert Order
       db.prepare(`
         INSERT INTO orders (
           id, order_number, user_id, customer_name, customer_email, customer_phone,
           subtotal_amount, platform_fee, discount_amount, total_amount, coupon_code,
-          status, payment_status, customer_notes
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING_PAYMENT', 'PENDING', ?)
+          status, payment_status, customer_notes, idempotency_key
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING_PAYMENT', 'PENDING', ?, ?)
       `).run(
         orderId,
         orderNumber,
@@ -1422,28 +2254,28 @@ app.post('/api/orders', (req, res) => {
         platformFee,
         discount,
         totalAmount,
-        coupon_code ? coupon_code.toUpperCase() : null,
-        customer_notes || null
+        validCoupon ? validCoupon.code : null,
+        customer_notes || null,
+        idempotencyKey ? String(idempotencyKey).trim() : null
       );
 
-      // Insert Order Items
+      // D. Insert Order Items
       const insertItem = db.prepare(`
         INSERT INTO order_items (id, order_id, product_id, product_name, price, quantity, delivery_type, specs_snapshot)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
       `);
-
       for (const itm of validatedItems) {
         insertItem.run(itm.id, orderId, itm.product_id, itm.product_name, itm.price, itm.quantity, itm.delivery_type, itm.specs_snapshot);
       }
 
-      // Initial Audit Log
+      // E. Initial Audit Log
       createAuditLog(
         'ORDER',
         orderId,
         'ORDER_CREATED',
         cleanName,
         'customer',
-        `Order ${orderNumber} created for amount ₹${totalAmount.toLocaleString('en-IN')}. Awaiting manual payment.`
+        `Order ${orderNumber} created for amount ₹${totalAmount.toLocaleString('en-IN')}. Inventory locked & vault items reserved.`
       );
     });
 
@@ -1471,19 +2303,20 @@ app.post('/api/orders', (req, res) => {
     });
   } catch (err) {
     console.error('Order creation error:', err);
-    res.status(500).json({
-      success: false,
-      error: "We couldn't create your order right now. Please refresh your cart and try again."
-    });
+    const friendlyError = formatCustomerError(err, "We couldn't create your order right now. Please refresh your cart and try again.");
+    res.status(400).json({ success: false, error: friendlyError });
   }
 });
 
 // ==========================================
-// 6. ORDER DETAIL & RETRIEVAL
+// 6. ORDER DETAIL & RETRIEVAL (Authorization Protected)
 // ==========================================
-app.get('/api/orders', (req, res) => {
+app.get(['/api/orders', '/api/orders/my-orders'], (req, res) => {
   try {
+    const authUser = getAuthUser(req);
+    const isAdmin = authUser?.role === 'admin';
     const { user_id, email, status, search } = req.query;
+
     let query = `
       SELECT o.*, 
         (SELECT COUNT(*) FROM order_items WHERE order_id = o.id) as item_count,
@@ -1493,12 +2326,27 @@ app.get('/api/orders', (req, res) => {
     `;
     const params = [];
 
-    if (user_id) {
-      query += ` AND o.user_id = ?`;
-      params.push(user_id);
-    } else if (email) {
-      query += ` AND o.customer_email = ?`;
-      params.push(email.trim().toLowerCase());
+    if (!isAdmin) {
+      if (authUser) {
+        // Authenticated customer can only see their own orders
+        query += ` AND (o.user_id = ? OR LOWER(o.customer_email) = ?)`;
+        params.push(authUser.id, authUser.email.toLowerCase());
+      } else if (email) {
+        // Guest querying their orders by exact verified email
+        query += ` AND LOWER(o.customer_email) = ?`;
+        params.push(email.trim().toLowerCase());
+      } else {
+        return res.status(401).json({ success: false, error: 'Authentication or customer email required to retrieve orders' });
+      }
+    } else {
+      // Admin query filters
+      if (user_id) {
+        query += ` AND o.user_id = ?`;
+        params.push(user_id);
+      } else if (email) {
+        query += ` AND LOWER(o.customer_email) = ?`;
+        params.push(email.trim().toLowerCase());
+      }
     }
 
     if (status && status !== 'all') {
@@ -1506,7 +2354,7 @@ app.get('/api/orders', (req, res) => {
       params.push(status);
     }
 
-    if (search) {
+    if (search && isAdmin) {
       query += ` AND (o.order_number LIKE ? OR o.customer_name LIKE ? OR o.customer_email LIKE ? OR o.customer_phone LIKE ?)`;
       const term = `%${search}%`;
       params.push(term, term, term, term);
@@ -1517,7 +2365,7 @@ app.get('/api/orders', (req, res) => {
 
     res.json({ success: true, count: orders.length, orders });
   } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
+    res.status(500).json({ success: false, error: formatCustomerError(err) });
   }
 });
 
@@ -1532,29 +2380,61 @@ app.get('/api/orders/:idOrNumber', (req, res) => {
       return res.status(404).json({ success: false, error: 'Order not found' });
     }
 
+    const authUser = getAuthUser(req);
+    const isAdmin = authUser?.role === 'admin';
+    const isOwner = authUser && (
+      order.user_id === authUser.id ||
+      (order.customer_email && authUser.email && order.customer_email.toLowerCase() === authUser.email.toLowerCase())
+    );
+
+    // IDOR Protection: If authenticated as another user, forbid access
+    if (authUser && !isAdmin && !isOwner) {
+      return res.status(403).json({ success: false, error: 'Unauthorized: You do not have permission to view this order.' });
+    }
+
     const items = db.prepare('SELECT * FROM order_items WHERE order_id = ?').all(order.id);
     const payment = db.prepare('SELECT * FROM payments WHERE order_id = ? ORDER BY created_at DESC LIMIT 1').get(order.id);
     const attempts = db.prepare('SELECT * FROM payment_attempts WHERE order_id = ? ORDER BY created_at DESC').all(order.id);
     const delivery = db.prepare('SELECT * FROM deliveries WHERE order_id = ?').get(order.id);
-    const auditLogs = db.prepare("SELECT * FROM audit_logs WHERE entity_id = ? OR details LIKE ? ORDER BY created_at DESC").all(order.id, `%${order.order_number}%`);
+    const auditLogs = isAdmin ? db.prepare("SELECT * FROM audit_logs WHERE entity_id = ? OR details LIKE ? ORDER BY created_at DESC").all(order.id, `%${order.order_number}%`) : [];
 
     let deliveryPayload = null;
     if (delivery) {
-      deliveryPayload = {
-        id: delivery.id,
-        delivery_type: delivery.delivery_type,
-        data: JSON.parse(delivery.delivery_data || '{}'),
-        delivery_notes: delivery.delivery_notes,
-        status: delivery.status,
-        delivered_at: delivery.delivered_at,
-        customer_acknowledged_at: delivery.customer_acknowledged_at
-      };
+      if (isAdmin || isOwner) {
+        deliveryPayload = {
+          id: delivery.id,
+          delivery_type: delivery.delivery_type,
+          data: JSON.parse(delivery.delivery_data || '{}'),
+          delivery_notes: delivery.delivery_notes,
+          status: delivery.status,
+          delivered_at: delivery.delivered_at,
+          customer_acknowledged_at: delivery.customer_acknowledged_at
+        };
+      } else {
+        // Unauthenticated guest tracking order by order number: seal credentials
+        deliveryPayload = {
+          id: delivery.id,
+          delivery_type: delivery.delivery_type,
+          status: delivery.status,
+          delivered_at: delivery.delivered_at,
+          is_sealed: true,
+          message: 'Sign in to your customer account to view complete credentials and account details.'
+        };
+      }
     }
+
+    // Mask PII if caller is not admin and not the order owner
+    const safeOrder = (!isAdmin && !isOwner) ? {
+      ...order,
+      customer_email: order.customer_email ? order.customer_email.replace(/^([^@]{1,2})[^@]*(@.*)$/, '$1***$2') : null,
+      customer_phone: order.customer_phone ? order.customer_phone.replace(/^(\+?\d{0,3}\s*)?(\d{2})\d+(\d{2})$/, '$1$2******$3') : null,
+      user_id: null
+    } : order;
 
     res.json({
       success: true,
       order: {
-        ...order,
+        ...safeOrder,
         items,
         payment,
         payment_attempts: attempts,
@@ -1563,13 +2443,470 @@ app.get('/api/orders/:idOrNumber', (req, res) => {
       }
     });
   } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
+    res.status(500).json({ success: false, error: formatCustomerError(err) });
   }
 });
 
 // ==========================================
-// 7. PAYMENT SUBMISSION & RESUBMISSION
+// 7. PAYMENT GATEWAY SESSIONS, VERIFICATION & WEBHOOKS
 // ==========================================
+
+// 7.1 Payment Gateway Session Initiation
+app.post('/api/payments/initiate', (req, res) => {
+  try {
+    const { order_id, gateway = 'UPI' } = req.body;
+    if (!order_id) {
+      return res.status(400).json({ success: false, error: 'Order ID is required' });
+    }
+
+    const order = db.prepare('SELECT * FROM orders WHERE id = ? OR order_number = ?').get(order_id, order_id);
+    if (!order) {
+      return res.status(404).json({ success: false, error: 'Order not found' });
+    }
+
+    if (order.status === 'DELIVERED' || order.status === 'COMPLETED' || order.payment_status === 'CONFIRMED') {
+      return res.status(400).json({ success: false, error: 'This order has already been paid and fulfilled.' });
+    }
+
+    if (order.status === 'CANCELLED' || order.status === 'EXPIRED') {
+      return res.status(400).json({ success: false, error: `Order is ${order.status.toLowerCase()}. Please initiate a new order.` });
+    }
+
+    // Reuse existing gateway_order_id or generate a fresh one
+    let gatewayOrderId = order.gateway_order_id;
+    if (!gatewayOrderId) {
+      gatewayOrderId = `gw_ord_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
+      db.prepare('UPDATE orders SET gateway_order_id = ?, gateway_name = ? WHERE id = ?').run(gatewayOrderId, gateway, order.id);
+    }
+
+    // Cryptographic Session Signature (HMAC-SHA256)
+    const sessionToken = crypto
+      .createHmac('sha256', PAYMENT_GATEWAY_SECRET)
+      .update(`${order.id}|${gatewayOrderId}|${order.total_amount}`)
+      .digest('hex');
+
+    res.json({
+      success: true,
+      order_id: order.id,
+      order_number: order.order_number,
+      gateway_order_id: gatewayOrderId,
+      gateway_name: gateway,
+      amount: order.total_amount,
+      currency: 'INR',
+      session_token: sessionToken,
+      customer: {
+        name: order.customer_name,
+        email: order.customer_email,
+        phone: order.customer_phone
+      }
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, error: formatCustomerError(err) });
+  }
+});
+
+// 7.2 Cryptographic Payment Gateway Verification & Instant Fulfillment
+app.post('/api/payments/verify', (req, res) => {
+  try {
+    const {
+      order_id,
+      gateway_order_id,
+      gateway_payment_id,
+      gateway_signature,
+      idempotency_key
+    } = req.body;
+
+    if (!order_id || !gateway_order_id || !gateway_payment_id || !gateway_signature) {
+      return res.status(400).json({
+        success: false,
+        error: 'Missing required payment verification parameters (order_id, gateway_order_id, gateway_payment_id, gateway_signature)'
+      });
+    }
+
+    const order = db.prepare('SELECT * FROM orders WHERE id = ? OR order_number = ?').get(order_id, order_id);
+    if (!order) {
+      return res.status(404).json({ success: false, error: 'Order not found' });
+    }
+
+    // 1. Cryptographic HMAC-SHA256 signature verification
+    const expectedSignature = crypto
+      .createHmac('sha256', PAYMENT_GATEWAY_SECRET)
+      .update(`${gateway_order_id}|${gateway_payment_id}`)
+      .digest('hex');
+
+    if (!timingSafeCompare(String(gateway_signature), expectedSignature)) {
+      console.warn(`[SECURITY] Signature mismatch for order ${order.order_number}`);
+      return res.status(400).json({
+        success: false,
+        error: 'Cryptographic signature verification failed. Untrusted payment payload.'
+      });
+    }
+
+    // 2. Idempotency Check: if order is already fulfilled, return existing success response
+    if (order.payment_status === 'CONFIRMED' || order.status === 'DELIVERED' || order.status === 'COMPLETED') {
+      const delivery = db.prepare('SELECT * FROM deliveries WHERE order_id = ?').get(order.id);
+      return res.json({
+        success: true,
+        message: 'Payment already verified and fulfilled.',
+        order_id: order.id,
+        order_number: order.order_number,
+        order_status: order.status,
+        delivery: delivery ? {
+          delivery_type: delivery.delivery_type,
+          data: JSON.parse(delivery.delivery_data || '{}')
+        } : null
+      });
+    }
+
+    // 3. Atomic Fulfillment Transaction
+    const paymentId = generateId('pay');
+    let fulfilledDelivery = null;
+
+    const fulfillTx = db.transaction(() => {
+      // A. Insert/Update Payment record
+      db.prepare(`
+        INSERT INTO payments (
+          id, order_id, method, amount, status, gateway_payment_id, gateway_signature, idempotency_key, verified_by, verified_at
+        ) VALUES (?, ?, ?, ?, 'CONFIRMED', ?, ?, ?, 'GATEWAY_VERIFIED', CURRENT_TIMESTAMP)
+      `).run(
+        paymentId,
+        order.id,
+        order.gateway_name || 'GATEWAY',
+        order.total_amount,
+        gateway_payment_id,
+        gateway_signature,
+        idempotency_key || null
+      );
+
+      // B. Fetch reserved vault items & order items
+      const reservedVault = db.prepare('SELECT * FROM inventory_vault WHERE allocated_to_order_id = ?').all(order.id);
+      const items = db.prepare('SELECT * FROM order_items WHERE order_id = ?').all(order.id);
+      let deliveryDataToStore = null;
+      let deliveryType = items[0]?.delivery_type || 'account';
+
+      if (reservedVault.length > 0) {
+        db.prepare(`
+          UPDATE inventory_vault SET
+            status = 'SOLD',
+            is_allocated = 1,
+            allocated_at = CURRENT_TIMESTAMP
+          WHERE allocated_to_order_id = ?
+        `).run(order.id);
+
+        const parsedCredentials = reservedVault.map(v => {
+          try { return JSON.parse(v.secret_data); } catch { return { secret: v.secret_data }; }
+        });
+        deliveryDataToStore = parsedCredentials.length === 1 ? parsedCredentials[0] : parsedCredentials;
+      } else {
+        // Fallback fulfillment
+        for (const itm of items) {
+          deliveryType = itm.delivery_type;
+          if (itm.delivery_type === 'code') {
+            deliveryDataToStore = {
+              code: `VV-VP-${Math.random().toString(36).substring(2, 6).toUpperCase()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}-2026`,
+              instructions: 'Redeem code in game client store under Prepaid Cards / Redeem Voucher tab.'
+            };
+          } else if (itm.delivery_type === 'currency') {
+            deliveryDataToStore = {
+              status: 'FULFILLMENT_QUEUED',
+              fulfillment_reference: `KRAFTON-PARTNER-${Math.floor(100000 + Math.random() * 900000)}`,
+              instructions: 'Top-up has been pushed to game partner server. UC/Diamonds will reflect in game mail within 5-15 mins.'
+            };
+          } else {
+            deliveryDataToStore = {
+              username: `vv_${order.order_number.toLowerCase().replace(/[^a-z0-9]/g, '')}`,
+              password: `Vault#Pass!${Math.floor(1000 + Math.random() * 9000)}`,
+              email: `${order.customer_name.toLowerCase().replace(/\s+/g, '')}.vault@outlook.com`,
+              email_password: `OutlookVault#${Math.floor(1000 + Math.random() * 9000)}`,
+              instructions: '1. Access Outlook inbox using the credentials above. 2. Log in to game client. 3. Change password and verify email OTP.'
+            };
+          }
+        }
+      }
+
+      // C. Insert Delivery
+      const deliveryId = generateId('del');
+      db.prepare(`
+        INSERT INTO deliveries (id, order_id, delivery_type, delivery_data, delivery_notes, status, delivered_by)
+        VALUES (?, ?, ?, ?, ?, 'DISPATCHED', 'GATEWAY_AUTOPILOT')
+      `).run(
+        deliveryId,
+        order.id,
+        deliveryType,
+        JSON.stringify(deliveryDataToStore),
+        'Instant digital delivery dispatched upon gateway cryptographic verification.'
+      );
+
+      fulfilledDelivery = {
+        id: deliveryId,
+        delivery_type: deliveryType,
+        data: deliveryDataToStore
+      };
+
+      // D. Update Order
+      db.prepare(`
+        UPDATE orders SET
+          status = 'DELIVERED',
+          payment_status = 'CONFIRMED',
+          payment_method = ?,
+          updated_at = CURRENT_TIMESTAMP
+        WHERE id = ?
+      `).run(order.gateway_name || 'GATEWAY', order.id);
+
+      createAuditLog('ORDER', order.id, 'GATEWAY_PAYMENT_CONFIRMED', 'SYSTEM', 'gateway', `Gateway payment verified (${gateway_payment_id}). Digital assets delivered to customer vault.`);
+    });
+
+    fulfillTx();
+
+    res.json({
+      success: true,
+      message: 'Payment verified and order fulfilled!',
+      order_id: order.id,
+      order_number: order.order_number,
+      order_status: 'DELIVERED',
+      delivery: fulfilledDelivery
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, error: formatCustomerError(err) });
+  }
+});
+
+// 7.3 Gateway Webhook Handler (Idempotent Event Deduplication & State Transitions)
+app.post('/api/payments/webhook', (req, res) => {
+  try {
+    const {
+      event_id,
+      event_type,
+      order_id,
+      gateway_order_id,
+      gateway_payment_id,
+      signature,
+      error_code,
+      error_description
+    } = req.body;
+
+    const eventId = event_id || req.headers['x-webhook-id'] || `evt_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+    const eventType = event_type || req.headers['x-event-type'];
+
+    if (!eventType) {
+      return res.status(400).json({ success: false, error: 'Missing event_type in webhook' });
+    }
+
+    // 1. Mandatory HMAC-SHA256 Signature Verification
+    const providedSig = signature || req.headers['x-webhook-signature'] || req.headers['x-gateway-signature'];
+    if (!providedSig) {
+      return res.status(401).json({ success: false, error: 'Unauthorized: Webhook signature is required' });
+    }
+
+    const expectedPayloadSig = crypto
+      .createHmac('sha256', PAYMENT_GATEWAY_SECRET)
+      .update(typeof req.body === 'string' ? req.body : JSON.stringify(req.body))
+      .digest('hex');
+    const altSig = crypto
+      .createHmac('sha256', PAYMENT_GATEWAY_SECRET)
+      .update(`${eventId}|${order_id || gateway_order_id}`)
+      .digest('hex');
+
+    const validPayloadSig = timingSafeCompare(String(providedSig), expectedPayloadSig);
+    const validAltSig = timingSafeCompare(String(providedSig), altSig);
+
+    if (!validPayloadSig && !validAltSig) {
+      return res.status(400).json({ success: false, error: 'Invalid webhook signature' });
+    }
+
+    // 2. Webhook Deduplication Check (Idempotency)
+    const existingWebhook = db.prepare('SELECT event_id, processed_at FROM processed_webhooks WHERE event_id = ?').get(eventId);
+    if (existingWebhook) {
+      return res.status(200).json({
+        success: true,
+        message: 'Webhook event already processed (idempotent duplicate skipped)',
+        event_id: eventId,
+        processed_at: existingWebhook.processed_at
+      });
+    }
+
+    // 3. Find target order
+    const order = db.prepare(`
+      SELECT * FROM orders WHERE id = ? OR order_number = ? OR gateway_order_id = ?
+    `).get(order_id || '', order_id || '', gateway_order_id || '');
+
+    if (!order) {
+      db.prepare(`
+        INSERT INTO processed_webhooks (event_id, order_id, event_type, payload)
+        VALUES (?, ?, ?, ?)
+      `).run(eventId, order_id || null, eventType, JSON.stringify(req.body));
+
+      return res.status(200).json({ success: true, message: 'Webhook recorded but matching order not found', event_id: eventId });
+    }
+
+    // 4. Handle events atomically
+    const webhookTx = db.transaction(() => {
+      // Record webhook event first
+      db.prepare(`
+        INSERT INTO processed_webhooks (event_id, order_id, event_type, payload)
+        VALUES (?, ?, ?, ?)
+      `).run(eventId, order.id, eventType, JSON.stringify(req.body));
+
+      if (eventType === 'payment.success' || eventType === 'payment.captured') {
+        // If not already fulfilled, fulfill order
+        if (order.payment_status !== 'CONFIRMED' && order.status !== 'DELIVERED') {
+          const paymentId = generateId('pay');
+          db.prepare(`
+            INSERT INTO payments (
+              id, order_id, method, amount, status, gateway_payment_id, gateway_signature, verified_by, verified_at
+            ) VALUES (?, ?, ?, ?, 'CONFIRMED', ?, ?, 'WEBHOOK', CURRENT_TIMESTAMP)
+          `).run(paymentId, order.id, order.gateway_name || 'GATEWAY', order.total_amount, gateway_payment_id || eventId, providedSig || null);
+
+          // Update vault items
+          const reservedVault = db.prepare('SELECT * FROM inventory_vault WHERE allocated_to_order_id = ?').all(order.id);
+          const items = db.prepare('SELECT * FROM order_items WHERE order_id = ?').all(order.id);
+          let deliveryDataToStore = null;
+          let deliveryType = items[0]?.delivery_type || 'account';
+
+          if (reservedVault.length > 0) {
+            db.prepare(`
+              UPDATE inventory_vault SET
+                status = 'SOLD',
+                is_allocated = 1,
+                allocated_at = CURRENT_TIMESTAMP
+              WHERE allocated_to_order_id = ?
+            `).run(order.id);
+
+            const parsedCredentials = reservedVault.map(v => {
+              try { return JSON.parse(v.secret_data); } catch { return { secret: v.secret_data }; }
+            });
+            deliveryDataToStore = parsedCredentials.length === 1 ? parsedCredentials[0] : parsedCredentials;
+          } else {
+            deliveryDataToStore = {
+              username: `vv_${order.order_number.toLowerCase().replace(/[^a-z0-9]/g, '')}`,
+              password: `Vault#Pass!${Math.floor(1000 + Math.random() * 9000)}`,
+              instructions: 'Automated digital dispatch via webhook event.'
+            };
+          }
+
+          db.prepare(`
+            INSERT INTO deliveries (id, order_id, delivery_type, delivery_data, delivery_notes, status, delivered_by)
+            VALUES (?, ?, ?, ?, 'Webhook automated delivery dispatch.', 'DISPATCHED', 'WEBHOOK')
+          `).run(generateId('del'), order.id, deliveryType, JSON.stringify(deliveryDataToStore));
+
+          db.prepare(`
+            UPDATE orders SET
+              status = 'DELIVERED',
+              payment_status = 'CONFIRMED',
+              updated_at = CURRENT_TIMESTAMP
+            WHERE id = ?
+          `).run(order.id);
+
+          createAuditLog('ORDER', order.id, 'WEBHOOK_PAYMENT_SUCCESS', 'WEBHOOK', 'gateway', `Payment confirmed via webhook ${eventId}. Goods delivered.`);
+        }
+      } else if (eventType === 'payment.failed') {
+        // Release reserved vault items back to AVAILABLE
+        db.prepare(`
+          UPDATE inventory_vault SET
+            status = 'AVAILABLE',
+            allocated_to_order_id = NULL
+          WHERE allocated_to_order_id = ? AND status = 'RESERVED'
+        `).run(order.id);
+
+        // Restore product catalog stock
+        const orderItems = db.prepare('SELECT product_id, quantity FROM order_items WHERE order_id = ?').all(order.id);
+        for (const itm of orderItems) {
+          if (itm.product_id) {
+            db.prepare('UPDATE products SET stock = stock + ? WHERE id = ?').run(itm.quantity, itm.product_id);
+            db.prepare("UPDATE products SET status = 'active' WHERE id = ? AND status = 'out_of_stock'").run(itm.product_id);
+          }
+        }
+
+        // Restore coupon uses
+        if (order.coupon_code) {
+          db.prepare('UPDATE coupons SET uses_count = MAX(0, uses_count - 1) WHERE code = ?').run(order.coupon_code);
+        }
+
+        // Record failed payment
+        db.prepare(`
+          INSERT INTO payments (
+            id, order_id, method, amount, status, gateway_payment_id, error_code, error_description
+          ) VALUES (?, ?, ?, ?, 'FAILED', ?, ?, ?)
+        `).run(
+          generateId('pay'),
+          order.id,
+          order.gateway_name || 'GATEWAY',
+          order.total_amount,
+          gateway_payment_id || null,
+          error_code || 'PAYMENT_FAILED',
+          error_description || 'Payment rejected by bank or gateway.'
+        );
+
+        db.prepare(`
+          UPDATE orders SET
+            status = 'PAYMENT_FAILED',
+            payment_status = 'FAILED',
+            rejection_reason = ?,
+            updated_at = CURRENT_TIMESTAMP
+          WHERE id = ?
+        `).run(error_description || 'Payment failed', order.id);
+
+        createAuditLog('ORDER', order.id, 'WEBHOOK_PAYMENT_FAILED', 'WEBHOOK', 'gateway', `Payment failed via webhook ${eventId}. Released inventory.`);
+
+      } else if (eventType === 'payment.pending') {
+        // Mark order as payment pending, keep reservation
+        db.prepare(`
+          UPDATE orders SET
+            status = 'PAYMENT_PENDING',
+            payment_status = 'PENDING',
+            updated_at = CURRENT_TIMESTAMP
+          WHERE id = ?
+        `).run(order.id);
+
+        createAuditLog('ORDER', order.id, 'WEBHOOK_PAYMENT_PENDING', 'WEBHOOK', 'gateway', `Payment marked as pending via webhook ${eventId}.`);
+
+      } else if (eventType === 'order.timeout' || eventType === 'payment.expired') {
+        // Abandoned / timed out: release inventory
+        db.prepare(`
+          UPDATE inventory_vault SET
+            status = 'AVAILABLE',
+            allocated_to_order_id = NULL
+          WHERE allocated_to_order_id = ? AND status = 'RESERVED'
+        `).run(order.id);
+
+        const orderItems = db.prepare('SELECT product_id, quantity FROM order_items WHERE order_id = ?').all(order.id);
+        for (const itm of orderItems) {
+          if (itm.product_id) {
+            db.prepare('UPDATE products SET stock = stock + ? WHERE id = ?').run(itm.quantity, itm.product_id);
+            db.prepare("UPDATE products SET status = 'active' WHERE id = ? AND status = 'out_of_stock'").run(itm.product_id);
+          }
+        }
+
+        if (order.coupon_code) {
+          db.prepare('UPDATE coupons SET uses_count = MAX(0, uses_count - 1) WHERE code = ?').run(order.coupon_code);
+        }
+
+        db.prepare(`
+          UPDATE orders SET
+            status = 'EXPIRED',
+            payment_status = 'EXPIRED',
+            updated_at = CURRENT_TIMESTAMP
+          WHERE id = ?
+        `).run(order.id);
+
+        createAuditLog('ORDER', order.id, 'WEBHOOK_ORDER_EXPIRED', 'WEBHOOK', 'gateway', `Order timed out via webhook ${eventId}. Inventory released.`);
+      }
+    });
+
+    webhookTx();
+
+    res.status(200).json({
+      success: true,
+      message: `Webhook event "${eventType}" processed successfully`,
+      event_id: eventId,
+      order_id: order.id
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, error: formatCustomerError(err) });
+  }
+});
+
+// 7.4 Manual Payment Proof Submission (UPI screenshot / UTR)
 app.post('/api/orders/:id/payment', upload.single('screenshot'), (req, res) => {
   try {
     const { id } = req.params;
@@ -1578,6 +2915,29 @@ app.post('/api/orders/:id/payment', upload.single('screenshot'), (req, res) => {
     const order = db.prepare('SELECT * FROM orders WHERE id = ? OR order_number = ?').get(id, id);
     if (!order) {
       return res.status(404).json({ success: false, error: 'Order not found' });
+    }
+
+    const authUser = getAuthUser(req);
+    const isAdmin = authUser?.role === 'admin';
+    const isOwner = authUser && (
+      order.user_id === authUser.id ||
+      (order.customer_email && authUser.email && order.customer_email.toLowerCase() === authUser.email.toLowerCase())
+    );
+
+    if (authUser && !isAdmin && !isOwner) {
+      return res.status(403).json({ success: false, error: 'Unauthorized: You do not have permission to submit payment for this order.' });
+    }
+
+    if (!authUser && order.user_id) {
+      return res.status(401).json({ success: false, error: 'Please log in to your account to submit payment for this order.' });
+    }
+
+    if (order.status === 'DELIVERED' || order.status === 'COMPLETED' || order.payment_status === 'CONFIRMED') {
+      return res.status(400).json({ success: false, error: 'This order has already been verified and delivered.' });
+    }
+
+    if (order.status === 'EXPIRED' || order.status === 'CANCELLED') {
+      return res.status(400).json({ success: false, error: `Order is ${order.status.toLowerCase()}. Cannot submit payment.` });
     }
 
     if (!utr || utr.trim().length < 4) {
@@ -1641,7 +3001,7 @@ app.post('/api/orders/:id/payment', upload.single('screenshot'), (req, res) => {
       status: 'PAYMENT_SUBMITTED'
     });
   } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
+    res.status(500).json({ success: false, error: formatCustomerError(err) });
   }
 });
 
@@ -1705,35 +3065,32 @@ app.post('/api/admin/payments/:orderId/verify', requireAdmin, (req, res) => {
           `).run(verified_by, latestPayment.id);
         }
 
-        // 2. Fetch items to check delivery
+        // 2. Fetch reserved vault items & order items
+        const reservedVault = db.prepare('SELECT * FROM inventory_vault WHERE allocated_to_order_id = ?').all(order.id);
         const items = db.prepare('SELECT * FROM order_items WHERE order_id = ?').all(order.id);
         let allFulfilled = false;
         let deliveryDataToStore = null;
-        let deliveryType = 'account';
+        let deliveryType = items[0]?.delivery_type || 'account';
 
-        for (const itm of items) {
-          deliveryType = itm.delivery_type;
-          // Check inventory vault for auto-fulfillment
-          const vaultItem = db.prepare(`
-            SELECT * FROM inventory_vault 
-            WHERE product_id = ? AND is_allocated = 0
-            LIMIT 1
-          `).get(itm.product_id);
+        if (reservedVault.length > 0) {
+          // Mark all reserved vault items as SOLD & allocated
+          db.prepare(`
+            UPDATE inventory_vault SET
+              status = 'SOLD',
+              is_allocated = 1,
+              allocated_at = CURRENT_TIMESTAMP
+            WHERE allocated_to_order_id = ?
+          `).run(order.id);
 
-          if (vaultItem) {
-            // Allocate vault item
-            db.prepare(`
-              UPDATE inventory_vault SET
-                is_allocated = 1,
-                allocated_to_order_id = ?,
-                allocated_at = CURRENT_TIMESTAMP
-              WHERE id = ?
-            `).run(order.id, vaultItem.id);
-
-            deliveryDataToStore = JSON.parse(vaultItem.secret_data);
-            allFulfilled = true;
-          } else {
-            // If it's a code or account without pre-seeded vault, synthesize standard credentials so the delivery is ready!
+          const parsedCredentials = reservedVault.map(v => {
+            try { return JSON.parse(v.secret_data); } catch { return { secret: v.secret_data }; }
+          });
+          deliveryDataToStore = parsedCredentials.length === 1 ? parsedCredentials[0] : parsedCredentials;
+          allFulfilled = true;
+        } else {
+          // Fallback fulfillment if no reserved vault items exist
+          for (const itm of items) {
+            deliveryType = itm.delivery_type;
             if (itm.delivery_type === 'code') {
               deliveryDataToStore = {
                 code: `VV-VP-${Math.random().toString(36).substring(2, 6).toUpperCase()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}-2026`,
@@ -1748,7 +3105,6 @@ app.post('/api/admin/payments/:orderId/verify', requireAdmin, (req, res) => {
               };
               allFulfilled = true;
             } else {
-              // Account delivery: if no vault item, create clean account credentials
               deliveryDataToStore = {
                 username: `vv_${order.order_number.toLowerCase().replace(/[^a-z0-9]/g, '')}`,
                 password: `Vault#Pass!${Math.floor(1000 + Math.random() * 9000)}`,
@@ -1759,9 +3115,6 @@ app.post('/api/admin/payments/:orderId/verify', requireAdmin, (req, res) => {
               allFulfilled = true;
             }
           }
-
-          // Decrement stock in catalog
-          db.prepare('UPDATE products SET stock = MAX(0, stock - ?) WHERE id = ?').run(itm.quantity, itm.product_id);
         }
 
         // 3. Dispatch Delivery if fulfilled
@@ -1828,6 +3181,41 @@ app.post('/api/admin/payments/:orderId/verify', requireAdmin, (req, res) => {
           `).run(reason, verified_by, latestPayment.id);
         }
 
+        // Release any reserved inventory vault items back to AVAILABLE
+        db.prepare(`
+          UPDATE inventory_vault SET
+            status = 'AVAILABLE',
+            allocated_to_order_id = NULL
+          WHERE allocated_to_order_id = ? AND status = 'RESERVED'
+        `).run(order.id);
+
+        // Restore product catalog stock
+        const orderItems = db.prepare('SELECT product_id, quantity FROM order_items WHERE order_id = ?').all(order.id);
+        for (const itm of orderItems) {
+          if (itm.product_id) {
+            db.prepare('UPDATE products SET stock = stock + ? WHERE id = ?').run(itm.quantity, itm.product_id);
+            db.prepare("UPDATE products SET status = 'active' WHERE id = ? AND status = 'out_of_stock'").run(itm.product_id);
+            db.prepare(`
+              INSERT INTO stock_adjustments (id, product_id, adjustment_type, quantity_changed, stock_before, stock_after, reason, admin_name)
+              VALUES (?, ?, 'INCREASE', ?, (SELECT stock - ? FROM products WHERE id = ?), (SELECT stock FROM products WHERE id = ?), ?, ?)
+            `).run(
+              generateId('stk_adj'),
+              itm.product_id,
+              itm.quantity,
+              itm.quantity,
+              itm.product_id,
+              itm.product_id,
+              `Stock restored after payment rejection for #${order.order_number}`,
+              verified_by
+            );
+          }
+        }
+
+        // Restore coupon uses if applicable
+        if (order.coupon_code) {
+          db.prepare('UPDATE coupons SET uses_count = MAX(0, uses_count - 1) WHERE code = ?').run(order.coupon_code);
+        }
+
         db.prepare(`
           UPDATE orders SET
             status = 'PAYMENT_REJECTED',
@@ -1838,14 +3226,14 @@ app.post('/api/admin/payments/:orderId/verify', requireAdmin, (req, res) => {
           WHERE id = ?
         `).run(reason, admin_notes || reason, order.id);
 
-        createAuditLog('ORDER', order.id, 'PAYMENT_REJECTED', verified_by, 'admin', `Payment rejected by ${verified_by}. Reason: ${reason}`);
+        createAuditLog('ORDER', order.id, 'PAYMENT_REJECTED', verified_by, 'admin', `Payment rejected by ${verified_by}. Released vault items & restored stock. Reason: ${reason}`);
       });
 
       rejectTx();
 
       return res.json({
         success: true,
-        message: 'Payment rejected. Customer can resubmit payment details.',
+        message: 'Payment rejected. Inventory released and customer can resubmit payment details.',
         order_status: 'PAYMENT_REJECTED'
       });
 
@@ -1879,7 +3267,24 @@ app.post('/api/admin/payments/:orderId/verify', requireAdmin, (req, res) => {
 app.get('/api/orders/:id/delivery', (req, res) => {
   try {
     const { id } = req.params;
-    const delivery = db.prepare('SELECT * FROM deliveries WHERE order_id = ?').get(id);
+    const order = db.prepare('SELECT * FROM orders WHERE id = ? OR order_number = ?').get(id, id);
+    if (!order) {
+      return res.status(404).json({ success: false, error: 'Order not found.' });
+    }
+
+    const authUser = getAuthUser(req);
+    if (!authUser) {
+      return res.status(401).json({ success: false, error: 'Authentication required to access unsealed digital vault delivery.' });
+    }
+
+    const isAdmin = authUser.role === 'admin';
+    const isOwner = order.user_id === authUser.id || (order.customer_email && authUser.email && order.customer_email.toLowerCase() === authUser.email.toLowerCase());
+
+    if (!isAdmin && !isOwner) {
+      return res.status(403).json({ success: false, error: 'Forbidden: You do not have permission to access these credentials.' });
+    }
+
+    const delivery = db.prepare('SELECT * FROM deliveries WHERE order_id = ?').get(order.id);
 
     if (!delivery) {
       return res.status(404).json({ success: false, error: 'No delivery record found for this order yet.' });
@@ -1898,7 +3303,7 @@ app.get('/api/orders/:id/delivery', (req, res) => {
       }
     });
   } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
+    res.status(500).json({ success: false, error: formatCustomerError(err) });
   }
 });
 
@@ -1940,9 +3345,25 @@ app.post('/api/admin/orders/:id/deliver', requireAdmin, (req, res) => {
 app.post('/api/orders/:id/acknowledge-delivery', (req, res) => {
   try {
     const { id } = req.params;
-    const order = db.prepare('SELECT * FROM orders WHERE id = ?').get(id);
+    const order = db.prepare('SELECT * FROM orders WHERE id = ? OR order_number = ?').get(id, id);
     if (!order) {
       return res.status(404).json({ success: false, error: 'Order not found' });
+    }
+
+    const authUser = getAuthUser(req);
+    const isAdmin = authUser?.role === 'admin';
+    const isOwner = authUser && (
+      order.user_id === authUser.id ||
+      (order.customer_email && authUser.email && order.customer_email.toLowerCase() === authUser.email.toLowerCase())
+    );
+    const { customer_email, customer_phone } = req.body || {};
+    const isGuestVerified = !authUser && (
+      (customer_email && order.customer_email && customer_email.trim().toLowerCase() === order.customer_email.toLowerCase()) ||
+      (customer_phone && order.customer_phone && customer_phone.trim() === order.customer_phone.trim())
+    );
+
+    if (!isAdmin && !isOwner && !isGuestVerified) {
+      return res.status(403).json({ success: false, error: 'Unauthorized: You do not have permission to acknowledge delivery for this order.' });
     }
 
     db.prepare(`
@@ -1973,12 +3394,33 @@ app.post('/api/orders/:id/acknowledge-delivery', (req, res) => {
 app.post('/api/orders/:id/refund-request', (req, res) => {
   try {
     const { id } = req.params;
-    const { reason, customer_name = 'Customer' } = req.body;
+    const { reason, customer_name = 'Customer', customer_email, customer_phone } = req.body;
 
-    const order = db.prepare('SELECT * FROM orders WHERE id = ?').get(id);
+    const order = db.prepare('SELECT * FROM orders WHERE id = ? OR order_number = ?').get(id, id);
     if (!order) {
       return res.status(404).json({ success: false, error: 'Order not found' });
     }
+
+    const authUser = getAuthUser(req);
+    const isAdmin = authUser?.role === 'admin';
+    const isOwner = authUser && (
+      order.user_id === authUser.id ||
+      (order.customer_email && authUser.email && order.customer_email.toLowerCase() === authUser.email.toLowerCase())
+    );
+    const isGuestVerified = !authUser && (
+      (customer_email && order.customer_email && customer_email.trim().toLowerCase() === order.customer_email.toLowerCase()) ||
+      (customer_phone && order.customer_phone && customer_phone.trim() === order.customer_phone.trim())
+    );
+
+    if (!isAdmin && !isOwner && !isGuestVerified) {
+      return res.status(403).json({ success: false, error: 'Unauthorized: You do not have permission to request a refund for this order.' });
+    }
+
+    if (!reason || !reason.trim()) {
+      return res.status(400).json({ success: false, error: 'Please provide a reason for the refund request.' });
+    }
+
+    const cleanReason = reason.trim().slice(0, 500);
 
     db.prepare(`
       UPDATE orders SET
@@ -1986,9 +3428,9 @@ app.post('/api/orders/:id/refund-request', (req, res) => {
         customer_notes = COALESCE(customer_notes || ' | Refund Reason: ' || ?, ?),
         updated_at = CURRENT_TIMESTAMP
       WHERE id = ?
-    `).run(reason, reason, order.id);
+    `).run(cleanReason, cleanReason, order.id);
 
-    createAuditLog('REFUND', order.id, 'REFUND_REQUESTED', customer_name, 'customer', `Refund requested: ${reason}`);
+    createAuditLog('REFUND', order.id, 'REFUND_REQUESTED', customer_name, 'customer', `Refund requested: ${cleanReason}`);
 
     res.json({ success: true, message: 'Refund request submitted for admin review.' });
   } catch (err) {
@@ -2069,6 +3511,307 @@ app.post('/api/admin/orders/:id/refund-decision', requireAdmin, (req, res) => {
   }
 });
 
+// Admin Order Status Transition
+app.patch('/api/admin/orders/:id/status', requireAdmin, (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status, payment_status, admin_notes } = req.body;
+    const adminEmail = req.adminUser?.email || 'Admin';
+
+    const order = db.prepare('SELECT * FROM orders WHERE id = ? OR order_number = ?').get(id, id);
+    if (!order) {
+      return res.status(404).json({ success: false, error: 'Order not found' });
+    }
+
+    const allowedStatuses = [
+      'PENDING_PAYMENT', 'PAYMENT_SUBMITTED', 'PAYMENT_UNDER_REVIEW', 'PAYMENT_PENDING',
+      'PROCESSING', 'DELIVERED', 'COMPLETED', 'CANCELLED', 'REFUND_REQUESTED', 'REFUNDED'
+    ];
+    if (status && !allowedStatuses.includes(status)) {
+      return res.status(400).json({ success: false, error: `Invalid status. Allowed: ${allowedStatuses.join(', ')}` });
+    }
+
+    const previousStatus = order.status;
+    const newStatus = status || previousStatus;
+    const newPaymentStatus = payment_status || order.payment_status;
+
+    const updateTx = db.transaction(() => {
+      // If moving to CANCELLED from a non-cancelled state: release inventory
+      if (newStatus === 'CANCELLED' && previousStatus !== 'CANCELLED') {
+        // Release vault items
+        db.prepare(`
+          UPDATE inventory_vault SET
+            status = 'AVAILABLE',
+            allocated_to_order_id = NULL
+          WHERE allocated_to_order_id = ? AND (status = 'RESERVED' OR is_allocated = 0)
+        `).run(order.id);
+
+        // Restore catalog stock
+        const items = db.prepare('SELECT product_id, quantity FROM order_items WHERE order_id = ?').all(order.id);
+        for (const itm of items) {
+          if (itm.product_id) {
+            db.prepare('UPDATE products SET stock = stock + ? WHERE id = ?').run(itm.quantity, itm.product_id);
+            db.prepare("UPDATE products SET status = 'active' WHERE id = ? AND status = 'out_of_stock'").run(itm.product_id);
+            db.prepare(`
+              INSERT INTO stock_adjustments (id, product_id, adjustment_type, quantity_changed, stock_before, stock_after, reason, admin_name)
+              VALUES (?, ?, 'INCREASE', ?, (SELECT stock - ? FROM products WHERE id = ?), (SELECT stock FROM products WHERE id = ?), ?, ?)
+            `).run(
+              generateId('stk_adj'), itm.product_id, itm.quantity, itm.quantity, itm.product_id, itm.product_id,
+              `Order #${order.order_number} cancelled by admin`, adminEmail
+            );
+          }
+        }
+
+        // Restore coupon uses
+        if (order.coupon_code) {
+          db.prepare('UPDATE coupons SET uses_count = MAX(0, uses_count - 1) WHERE code = ?').run(order.coupon_code);
+        }
+      }
+
+      db.prepare(`
+        UPDATE orders SET
+          status = ?,
+          payment_status = ?,
+          admin_notes = COALESCE(?, admin_notes),
+          updated_at = CURRENT_TIMESTAMP
+        WHERE id = ?
+      `).run(newStatus, newPaymentStatus, admin_notes || null, order.id);
+
+      createAuditLog(
+        'ORDER',
+        order.id,
+        'STATUS_UPDATE',
+        adminEmail,
+        'admin',
+        `Order ${order.order_number} status changed from ${previousStatus} to ${newStatus} (Payment: ${newPaymentStatus})`
+      );
+    });
+
+    updateTx();
+
+    res.json({
+      success: true,
+      message: `Order status updated to ${newStatus}`,
+      order_id: order.id,
+      status: newStatus,
+      payment_status: newPaymentStatus
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// Admin Order Cancellation
+app.post('/api/admin/orders/:id/cancel', requireAdmin, (req, res) => {
+  try {
+    const { id } = req.params;
+    const { reason = 'Cancelled by administrator' } = req.body;
+    const adminEmail = req.adminUser?.email || 'Admin';
+
+    const order = db.prepare('SELECT * FROM orders WHERE id = ? OR order_number = ?').get(id, id);
+    if (!order) {
+      return res.status(404).json({ success: false, error: 'Order not found' });
+    }
+
+    if (order.status === 'CANCELLED') {
+      return res.status(400).json({ success: false, error: 'Order is already cancelled' });
+    }
+
+    const cancelTx = db.transaction(() => {
+      // Release vault items
+      db.prepare(`
+        UPDATE inventory_vault SET
+          status = 'AVAILABLE',
+          allocated_to_order_id = NULL
+        WHERE allocated_to_order_id = ? AND (status = 'RESERVED' OR is_allocated = 0)
+      `).run(order.id);
+
+      // Restore product stock
+      const items = db.prepare('SELECT product_id, quantity FROM order_items WHERE order_id = ?').all(order.id);
+      for (const itm of items) {
+        if (itm.product_id) {
+          db.prepare('UPDATE products SET stock = stock + ? WHERE id = ?').run(itm.quantity, itm.product_id);
+          db.prepare("UPDATE products SET status = 'active' WHERE id = ? AND status = 'out_of_stock'").run(itm.product_id);
+          db.prepare(`
+            INSERT INTO stock_adjustments (id, product_id, adjustment_type, quantity_changed, stock_before, stock_after, reason, admin_name)
+            VALUES (?, ?, 'INCREASE', ?, (SELECT stock - ? FROM products WHERE id = ?), (SELECT stock FROM products WHERE id = ?), ?, ?)
+          `).run(
+            generateId('stk_adj'), itm.product_id, itm.quantity, itm.quantity, itm.product_id, itm.product_id,
+            `Order #${order.order_number} cancelled: ${reason}`, adminEmail
+          );
+        }
+      }
+
+      if (order.coupon_code) {
+        db.prepare('UPDATE coupons SET uses_count = MAX(0, uses_count - 1) WHERE code = ?').run(order.coupon_code);
+      }
+
+      db.prepare(`
+        UPDATE orders SET
+          status = 'CANCELLED',
+          admin_notes = COALESCE(admin_notes || ' | Cancel Reason: ' || ?, ?),
+          updated_at = CURRENT_TIMESTAMP
+        WHERE id = ?
+      `).run(reason, reason, order.id);
+
+      createAuditLog('ORDER', order.id, 'ORDER_CANCELLED', adminEmail, 'admin', `Order ${order.order_number} cancelled. Reason: ${reason}`);
+    });
+
+    cancelTx();
+
+    res.json({ success: true, message: 'Order successfully cancelled and inventory released.', status: 'CANCELLED' });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// ==========================================
+// 10. CUSTOMER MANAGEMENT (Admin Only)
+// ==========================================
+app.get('/api/admin/customers', requireAdmin, (req, res) => {
+  try {
+    const { search, status, sort = 'newest' } = req.query;
+
+    let query = `
+      SELECT 
+        u.id, 
+        u.name, 
+        u.email, 
+        u.phone, 
+        u.role, 
+        COALESCE(u.status, 'active') as status, 
+        u.avatar, 
+        u.created_at,
+        (SELECT COUNT(*) FROM orders WHERE user_id = u.id OR LOWER(customer_email) = LOWER(u.email)) as order_count,
+        (SELECT COALESCE(SUM(total_amount), 0) FROM orders WHERE (user_id = u.id OR LOWER(customer_email) = LOWER(u.email)) AND status IN ('DELIVERED', 'COMPLETED', 'PROCESSING', 'PAYMENT_CONFIRMED')) as total_spent,
+        (SELECT MAX(created_at) FROM orders WHERE user_id = u.id OR LOWER(customer_email) = LOWER(u.email)) as last_order_date
+      FROM users u
+      WHERE u.role = 'customer'
+    `;
+    const params = [];
+
+    if (search) {
+      query += ` AND (u.name LIKE ? OR u.email LIKE ? OR u.phone LIKE ?)`;
+      const term = `%${search}%`;
+      params.push(term, term, term);
+    }
+
+    if (status && status !== 'all') {
+      query += ` AND COALESCE(u.status, 'active') = ?`;
+      params.push(status);
+    }
+
+    if (sort === 'spent_desc') {
+      query += ` ORDER BY total_spent DESC`;
+    } else if (sort === 'orders_desc') {
+      query += ` ORDER BY order_count DESC`;
+    } else if (sort === 'oldest') {
+      query += ` ORDER BY u.created_at ASC`;
+    } else {
+      query += ` ORDER BY u.created_at DESC`;
+    }
+
+    const customers = db.prepare(query).all(...params);
+
+    res.json({
+      success: true,
+      count: customers.length,
+      customers
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.get('/api/admin/customers/:id', requireAdmin, (req, res) => {
+  try {
+    const { id } = req.params;
+    const user = db.prepare(`
+      SELECT id, name, email, phone, role, COALESCE(status, 'active') as status, avatar, created_at
+      FROM users
+      WHERE id = ?
+    `).get(id);
+
+    if (!user) {
+      return res.status(404).json({ success: false, error: 'Customer not found' });
+    }
+
+    const orders = db.prepare(`
+      SELECT id, order_number, total_amount, status, payment_status, created_at,
+        (SELECT COUNT(*) FROM order_items WHERE order_id = orders.id) as item_count
+      FROM orders
+      WHERE user_id = ? OR LOWER(customer_email) = LOWER(?)
+      ORDER BY created_at DESC
+    `).all(user.id, user.email);
+
+    const lifetimeSpent = orders
+      .filter(o => ['DELIVERED', 'COMPLETED', 'PROCESSING', 'PAYMENT_CONFIRMED'].includes(o.status))
+      .reduce((sum, o) => sum + (o.total_amount || 0), 0);
+
+    res.json({
+      success: true,
+      customer: {
+        ...user,
+        order_count: orders.length,
+        total_spent: lifetimeSpent,
+        orders
+      }
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.patch('/api/admin/customers/:id/status', requireAdmin, (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body;
+    const adminEmail = req.adminUser?.email || 'Admin';
+
+    if (!['active', 'suspended'].includes(status)) {
+      return res.status(400).json({ success: false, error: 'Status must be "active" or "suspended"' });
+    }
+
+    const user = db.prepare('SELECT id, name, email, role, status FROM users WHERE id = ?').get(id);
+    if (!user) {
+      return res.status(404).json({ success: false, error: 'Customer not found' });
+    }
+
+    if (user.role === 'admin') {
+      return res.status(400).json({ success: false, error: 'Cannot suspend administrator accounts' });
+    }
+
+    db.prepare('UPDATE users SET status = ? WHERE id = ?').run(status, id);
+
+    createAuditLog('CUSTOMER', id, 'STATUS_UPDATE', adminEmail, 'admin', `Customer "${user.name}" (${user.email}) status set to ${status}`);
+
+    res.json({
+      success: true,
+      message: `Customer account ${status === 'active' ? 'activated' : 'suspended'} successfully`,
+      status
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// Inventory History (Stock Adjustments Log)
+app.get('/api/admin/inventory/history', requireAdmin, (req, res) => {
+  try {
+    const adjustments = db.prepare(`
+      SELECT sa.*, p.name as product_name, p.sku
+      FROM stock_adjustments sa
+      LEFT JOIN products p ON sa.product_id = p.id
+      ORDER BY sa.created_at DESC
+      LIMIT 100
+    `).all();
+
+    res.json({ success: true, count: adjustments.length, adjustments });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
 // ==========================================
 // 11. SUPPORT TICKETS
 // ==========================================
@@ -2089,6 +3832,23 @@ app.post('/api/tickets', (req, res) => {
       return res.status(400).json({ success: false, error: 'Please provide all required ticket fields' });
     }
 
+    const cleanEmail = String(customer_email).trim().toLowerCase();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(cleanEmail)) {
+      return res.status(400).json({ success: false, error: 'Please enter a valid email address' });
+    }
+
+    const cleanName = String(customer_name).trim().slice(0, 100);
+    const cleanSubject = String(subject).trim().slice(0, 200);
+    const cleanMessage = String(message).trim().slice(0, 5000);
+
+    if (!cleanName || !cleanSubject || !cleanMessage) {
+      return res.status(400).json({ success: false, error: 'Ticket fields cannot consist only of whitespace' });
+    }
+
+    const authUser = getAuthUser(req);
+    const finalUserId = authUser ? authUser.id : (user_id || null);
+
     const ticketId = generateId('tkt');
     const ticketNumber = `TKT-${Math.floor(1000 + Math.random() * 9000)}`;
 
@@ -2100,17 +3860,17 @@ app.post('/api/tickets', (req, res) => {
     `).run(
       ticketId,
       ticketNumber,
-      user_id || null,
-      customer_name.trim(),
-      customer_email.trim().toLowerCase(),
+      finalUserId,
+      cleanName,
+      cleanEmail,
       order_id || null,
       issue_type,
-      subject.trim(),
-      message.trim(),
+      cleanSubject,
+      cleanMessage,
       attachment_url || null
     );
 
-    createAuditLog('SUPPORT', ticketId, 'TICKET_CREATED', customer_name, 'customer', `Ticket ${ticketNumber} opened: [${issue_type}] ${subject}`);
+    createAuditLog('SUPPORT', ticketId, 'TICKET_CREATED', cleanName, 'customer', `Ticket ${ticketNumber} opened: [${issue_type}] ${cleanSubject}`);
 
     res.status(201).json({ success: true, message: 'Support ticket submitted', ticketNumber, id: ticketId });
   } catch (err) {
@@ -2120,16 +3880,31 @@ app.post('/api/tickets', (req, res) => {
 
 app.get('/api/tickets', (req, res) => {
   try {
+    const authUser = getAuthUser(req);
+    const isAdmin = authUser?.role === 'admin';
     const { user_id, email, status } = req.query;
+
     let query = 'SELECT * FROM support_tickets WHERE 1=1';
     const params = [];
 
-    if (user_id) {
-      query += ' AND user_id = ?';
-      params.push(user_id);
-    } else if (email) {
-      query += ' AND customer_email = ?';
-      params.push(email.trim().toLowerCase());
+    if (!isAdmin) {
+      if (authUser) {
+        query += ' AND (user_id = ? OR LOWER(customer_email) = ?)';
+        params.push(authUser.id, authUser.email.toLowerCase());
+      } else if (email) {
+        query += ' AND LOWER(customer_email) = ?';
+        params.push(email.trim().toLowerCase());
+      } else {
+        return res.status(401).json({ success: false, error: 'Authentication required to view support tickets' });
+      }
+    } else {
+      if (user_id) {
+        query += ' AND user_id = ?';
+        params.push(user_id);
+      } else if (email) {
+        query += ' AND LOWER(customer_email) = ?';
+        params.push(email.trim().toLowerCase());
+      }
     }
 
     if (status && status !== 'all') {
@@ -2194,15 +3969,34 @@ app.get('/api/reviews', (req, res) => {
 app.post('/api/reviews', (req, res) => {
   try {
     const { product_id, user_id, customer_name, rating, comment } = req.body;
-    if (!product_id || !customer_name || !rating || !comment) {
+    if (!product_id || !customer_name || rating === undefined || rating === null || !comment) {
       return res.status(400).json({ success: false, error: 'Product, customer name, rating, and comment are required' });
     }
+
+    const numRating = Number(rating);
+    if (!Number.isInteger(numRating) || numRating < 1 || numRating > 5) {
+      return res.status(400).json({ success: false, error: 'Rating must be an integer between 1 and 5' });
+    }
+
+    const cleanName = String(customer_name).trim().slice(0, 100);
+    const cleanComment = String(comment).trim().slice(0, 2000);
+    if (!cleanName || !cleanComment) {
+      return res.status(400).json({ success: false, error: 'Customer name and comment cannot be empty' });
+    }
+
+    const productExists = db.prepare('SELECT id FROM products WHERE id = ?').get(product_id);
+    if (!productExists) {
+      return res.status(404).json({ success: false, error: 'Product not found' });
+    }
+
+    const authUser = getAuthUser(req);
+    const finalUserId = authUser ? authUser.id : (user_id || null);
 
     const reviewId = generateId('rev');
     db.prepare(`
       INSERT INTO reviews (id, product_id, user_id, customer_name, rating, comment, verified_purchase)
       VALUES (?, ?, ?, ?, ?, ?, 1)
-    `).run(reviewId, product_id, user_id || null, customer_name.trim(), Number(rating), comment.trim());
+    `).run(reviewId, product_id, finalUserId, cleanName, numRating, cleanComment);
 
     res.status(201).json({ success: true, message: 'Review posted successfully' });
   } catch (err) {
@@ -2215,44 +4009,216 @@ app.post('/api/reviews', (req, res) => {
 // ==========================================
 app.get('/api/admin/stats', requireAdmin, (req, res) => {
   try {
-    const totalOrders = db.prepare('SELECT COUNT(*) as count FROM orders').get().count;
-    const pendingPayments = db.prepare("SELECT COUNT(*) as count FROM orders WHERE status IN ('PAYMENT_SUBMITTED', 'PAYMENT_UNDER_REVIEW')").get().count;
-    const pendingDeliveries = db.prepare("SELECT COUNT(*) as count FROM orders WHERE status = 'PROCESSING'").get().count;
-    const completedOrders = db.prepare("SELECT COUNT(*) as count FROM orders WHERE status IN ('DELIVERED', 'COMPLETED')").get().count;
-    const totalRevenue = db.prepare("SELECT COALESCE(SUM(total_amount), 0) as sum FROM orders WHERE status IN ('DELIVERED', 'COMPLETED', 'PROCESSING', 'PAYMENT_CONFIRMED')").get().sum;
+    // 1. Revenue
+    const totalRevenueRow = db.prepare(`
+      SELECT COALESCE(SUM(total_amount), 0) as total
+      FROM orders 
+      WHERE status IN ('DELIVERED', 'COMPLETED', 'PROCESSING', 'PAYMENT_CONFIRMED')
+    `).get();
 
-    const todayRevenue = db.prepare(`
-      SELECT COALESCE(SUM(total_amount), 0) as sum 
+    const todayRevenueRow = db.prepare(`
+      SELECT COALESCE(SUM(total_amount), 0) as total 
       FROM orders 
       WHERE DATE(created_at) = DATE('now')
       AND status IN ('DELIVERED', 'COMPLETED', 'PROCESSING', 'PAYMENT_CONFIRMED')
-    `).get().sum;
+    `).get();
 
-    const totalProducts = db.prepare('SELECT COUNT(*) as count FROM products').get().count;
-    const lowStockCount = db.prepare("SELECT COUNT(*) as count FROM products WHERE stock <= 1 AND status = 'active'").get().count;
-    const openTickets = db.prepare("SELECT COUNT(*) as count FROM support_tickets WHERE status = 'OPEN'").get().count;
+    const monthRevenueRow = db.prepare(`
+      SELECT COALESCE(SUM(total_amount), 0) as total
+      FROM orders 
+      WHERE created_at >= DATETIME('now', '-30 days')
+      AND status IN ('DELIVERED', 'COMPLETED', 'PROCESSING', 'PAYMENT_CONFIRMED')
+    `).get();
 
-    // Recent orders stream
-    const recentOrders = db.prepare(`
-      SELECT id, order_number, customer_name, customer_email, total_amount, status, payment_status, created_at
+    // 2. Orders breakdown
+    const orderCounts = db.prepare(`
+      SELECT 
+        COUNT(*) as total,
+        COUNT(CASE WHEN status IN ('PENDING_PAYMENT', 'PAYMENT_SUBMITTED', 'PAYMENT_UNDER_REVIEW', 'PAYMENT_PENDING') THEN 1 END) as pending,
+        COUNT(CASE WHEN status = 'PROCESSING' THEN 1 END) as processing,
+        COUNT(CASE WHEN status IN ('DELIVERED', 'COMPLETED') THEN 1 END) as completed,
+        COUNT(CASE WHEN status IN ('CANCELLED', 'PAYMENT_FAILED', 'PAYMENT_REJECTED', 'EXPIRED') THEN 1 END) as failed_cancelled
       FROM orders
-      ORDER BY created_at DESC
+    `).get();
+
+    // 3. Customers breakdown
+    const customerCounts = db.prepare(`
+      SELECT 
+        COUNT(*) as total,
+        COUNT(CASE WHEN COALESCE(status, 'active') = 'active' THEN 1 END) as active,
+        COUNT(CASE WHEN status = 'suspended' THEN 1 END) as suspended,
+        COUNT(CASE WHEN DATE(created_at) = DATE('now') THEN 1 END) as new_today
+      FROM users
+      WHERE role = 'customer'
+    `).get();
+
+    // 4. Products breakdown
+    const productCounts = db.prepare(`
+      SELECT 
+        COUNT(*) as total,
+        COUNT(CASE WHEN status = 'active' AND stock > 0 THEN 1 END) as active,
+        COUNT(CASE WHEN status = 'draft' THEN 1 END) as draft,
+        COUNT(CASE WHEN status = 'disabled' THEN 1 END) as disabled,
+        COUNT(CASE WHEN status = 'out_of_stock' OR stock = 0 THEN 1 END) as out_of_stock
+      FROM products
+    `).get();
+
+    // 5. Inventory metrics
+    const inventoryMetrics = db.prepare(`
+      SELECT 
+        COALESCE(SUM(stock), 0) as total_stock,
+        COUNT(CASE WHEN stock <= low_stock_threshold THEN 1 END) as low_stock_count
+      FROM products
+    `).get();
+
+    const vaultMetrics = db.prepare(`
+      SELECT 
+        COUNT(*) as total_vault,
+        COUNT(CASE WHEN is_allocated = 0 AND (status = 'AVAILABLE' OR status IS NULL) THEN 1 END) as available_vault,
+        COUNT(CASE WHEN status = 'RESERVED' THEN 1 END) as reserved_vault,
+        COUNT(CASE WHEN is_allocated = 1 OR status = 'SOLD' THEN 1 END) as sold_vault
+      FROM inventory_vault
+    `).get();
+
+    // 6. Failed Payments
+    const failedPaymentStats = db.prepare(`
+      SELECT 
+        COUNT(*) as count,
+        COALESCE(SUM(amount), 0) as total_amount
+      FROM payments
+      WHERE status IN ('FAILED', 'REJECTED')
+    `).get();
+
+    const recentFailedPayments = db.prepare(`
+      SELECT p.*, o.order_number, o.customer_name, o.customer_email
+      FROM payments p
+      JOIN orders o ON p.order_id = o.id
+      WHERE p.status IN ('FAILED', 'REJECTED')
+      ORDER BY p.created_at DESC
+      LIMIT 5
+    `).all();
+
+    // 7. Refunds
+    const refundStats = db.prepare(`
+      SELECT 
+        COUNT(CASE WHEN status = 'REFUND_REQUESTED' THEN 1 END) as pending_refunds,
+        COUNT(CASE WHEN status = 'REFUNDED' THEN 1 END) as approved_refunds,
+        COALESCE(SUM(CASE WHEN status = 'REFUNDED' THEN total_amount ELSE 0 END), 0) as total_refunded_amount
+      FROM orders
+    `).get();
+
+    // 8. Best-Selling Products
+    const bestSelling = db.prepare(`
+      SELECT 
+        p.id, 
+        p.name, 
+        p.price, 
+        p.images, 
+        p.stock,
+        COALESCE(SUM(oi.quantity), 0) as total_sold,
+        COALESCE(SUM(oi.price * oi.quantity), 0) as total_revenue
+      FROM order_items oi
+      JOIN products p ON oi.product_id = p.id
+      JOIN orders o ON oi.order_id = o.id
+      WHERE o.status IN ('DELIVERED', 'COMPLETED', 'PROCESSING', 'PAYMENT_CONFIRMED')
+      GROUP BY p.id
+      ORDER BY total_sold DESC
+      LIMIT 5
+    `).all().map(p => ({
+      ...p,
+      images: JSON.parse(p.images || '[]')
+    }));
+
+    // 9. Low-Stock Products
+    const lowStockProducts = db.prepare(`
+      SELECT id, name, sku, price, stock, low_stock_threshold, status, delivery_type
+      FROM products
+      WHERE stock <= low_stock_threshold OR stock <= 3
+      ORDER BY stock ASC, low_stock_threshold DESC
+      LIMIT 10
+    `).all();
+
+    // 10. Pending Orders Queue (Awaiting verification / dispatch)
+    const pendingOrdersQueue = db.prepare(`
+      SELECT o.id, o.order_number, o.customer_name, o.customer_email, o.total_amount, o.status, o.payment_status, o.created_at,
+        (SELECT COUNT(*) FROM order_items WHERE order_id = o.id) as item_count
+      FROM orders o
+      WHERE o.status IN ('PAYMENT_SUBMITTED', 'PAYMENT_UNDER_REVIEW', 'PROCESSING')
+      ORDER BY o.created_at ASC
       LIMIT 8
     `).all();
+
+    // 11. Recent Orders
+    const recentOrders = db.prepare(`
+      SELECT id, order_number, customer_name, customer_email, total_amount, status, payment_status, created_at,
+        (SELECT COUNT(*) FROM order_items WHERE order_id = orders.id) as item_count
+      FROM orders
+      ORDER BY created_at DESC
+      LIMIT 10
+    `).all();
+
+    const openTickets = db.prepare("SELECT COUNT(*) as count FROM support_tickets WHERE status = 'OPEN'").get().count;
 
     res.json({
       success: true,
       stats: {
-        totalOrders,
-        pendingPayments,
-        pendingDeliveries,
-        completedOrders,
-        totalRevenue,
-        todayRevenue,
-        totalProducts,
-        lowStockCount,
-        openTickets
+        revenue: {
+          total: totalRevenueRow.total,
+          today: todayRevenueRow.total,
+          month: monthRevenueRow.total
+        },
+        orders: {
+          total: orderCounts.total,
+          pending: orderCounts.pending,
+          processing: orderCounts.processing,
+          completed: orderCounts.completed,
+          failed_cancelled: orderCounts.failed_cancelled
+        },
+        customers: {
+          total: customerCounts.total,
+          active: customerCounts.active,
+          suspended: customerCounts.suspended,
+          new_today: customerCounts.new_today
+        },
+        products: {
+          total: productCounts.total,
+          active: productCounts.active,
+          draft: productCounts.draft,
+          disabled: productCounts.disabled,
+          out_of_stock: productCounts.out_of_stock
+        },
+        inventory: {
+          total_stock: inventoryMetrics.total_stock,
+          low_stock_count: inventoryMetrics.low_stock_count,
+          total_vault: vaultMetrics.total_vault,
+          available_vault: vaultMetrics.available_vault,
+          reserved_vault: vaultMetrics.reserved_vault,
+          sold_vault: vaultMetrics.sold_vault
+        },
+        failed_payments: {
+          count: failedPaymentStats.count,
+          total_amount: failedPaymentStats.total_amount,
+          recent: recentFailedPayments
+        },
+        refunds: {
+          pending_count: refundStats.pending_refunds,
+          approved_count: refundStats.approved_refunds,
+          total_refunded_amount: refundStats.total_refunded_amount
+        },
+        openTickets,
+        // Flat aliases for backwards compatibility with any existing components
+        totalOrders: orderCounts.total,
+        pendingPayments: orderCounts.pending,
+        pendingDeliveries: orderCounts.processing,
+        completedOrders: orderCounts.completed,
+        totalRevenue: totalRevenueRow.total,
+        todayRevenue: todayRevenueRow.total,
+        totalProducts: productCounts.total,
+        lowStockCount: inventoryMetrics.low_stock_count
       },
+      bestSelling,
+      lowStockProducts,
+      pendingOrdersQueue,
       recentOrders
     });
   } catch (err) {
@@ -2269,10 +4235,69 @@ app.get('/api/admin/audit-logs', requireAdmin, (req, res) => {
   }
 });
 
+// SEO: Robots.txt
+app.get('/robots.txt', (req, res) => {
+  res.type('text/plain');
+  res.send(`User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin/*
+Disallow: /api/*
+
+Sitemap: ${req.protocol}://${req.get('host')}/sitemap.xml
+`);
+});
+
+// SEO: Dynamic XML Sitemap for Search Engines
+app.get('/sitemap.xml', (req, res) => {
+  try {
+    const host = `${req.protocol}://${req.get('host')}`;
+    const products = db.prepare("SELECT slug, id, created_at FROM products WHERE status = 'active'").all();
+    const categories = db.prepare("SELECT slug, id FROM categories").all();
+
+    const staticRoutes = [
+      { loc: '', priority: '1.0', changefreq: 'daily' },
+      { loc: '/#catalog', priority: '0.9', changefreq: 'daily' },
+      { loc: '/#process', priority: '0.7', changefreq: 'monthly' },
+      { loc: '/#contact', priority: '0.6', changefreq: 'monthly' },
+    ];
+
+    let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
+    xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
+
+    for (const route of staticRoutes) {
+      xml += `  <url>\n    <loc>${host}${route.loc}</loc>\n    <changefreq>${route.changefreq}</changefreq>\n    <priority>${route.priority}</priority>\n  </url>\n`;
+    }
+
+    for (const cat of categories) {
+      xml += `  <url>\n    <loc>${host}/#catalog/${encodeURIComponent(cat.slug || cat.id)}</loc>\n    <changefreq>daily</changefreq>\n    <priority>0.8</priority>\n  </url>\n`;
+    }
+
+    for (const prod of products) {
+      let lastmod = new Date().toISOString().split('T')[0];
+      try {
+        if (prod.created_at) {
+          lastmod = new Date(prod.created_at).toISOString().split('T')[0];
+        }
+      } catch (_) {}
+      xml += `  <url>\n    <loc>${host}/#product/${encodeURIComponent(prod.slug || prod.id)}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n`;
+    }
+
+    xml += `</urlset>`;
+    res.type('application/xml');
+    res.send(xml);
+  } catch (err) {
+    res.status(500).type('text/plain').send('Error generating sitemap');
+  }
+});
+
 // Serve Client Static Build if present
 const clientDist = path.join(__dirname, '../client/dist');
 if (fs.existsSync(clientDist)) {
-  app.use(express.static(clientDist));
+  app.use(express.static(clientDist, {
+    maxAge: '1d',
+    etag: true
+  }));
   app.use((req, res, next) => {
     if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) {
       return next();
@@ -2280,6 +4305,15 @@ if (fs.existsSync(clientDist)) {
     res.sendFile(path.join(clientDist, 'index.html'));
   });
 }
+
+// Global Error Handler Middleware (Prevents stack trace leaks & handles upload errors)
+app.use((err, req, res, next) => {
+  if (err instanceof multer.MulterError || err?.message?.includes('Invalid file type')) {
+    return res.status(400).json({ success: false, error: err.message });
+  }
+  console.error('[UNHANDLED_ERROR]:', err);
+  res.status(500).json({ success: false, error: 'An internal error occurred. Please try again.' });
+});
 
 // Start Server
 app.listen(PORT, '0.0.0.0', () => {

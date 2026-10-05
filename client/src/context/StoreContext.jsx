@@ -55,6 +55,16 @@ export function StoreProvider({ children }) {
     }
   });
 
+  // Wishlist state persisted in localStorage
+  const [wishlist, setWishlist] = useState(() => {
+    try {
+      const savedWishlist = localStorage.getItem('vv_wishlist');
+      return savedWishlist ? JSON.parse(savedWishlist) : [];
+    } catch {
+      return [];
+    }
+  });
+
   // Public Settings (UPI, Bank, etc.)
   const [settings, setSettings] = useState({
     upi_id: 'valorvault@upi',
@@ -86,6 +96,11 @@ export function StoreProvider({ children }) {
   useEffect(() => {
     localStorage.setItem('vv_cart', JSON.stringify(cart));
   }, [cart]);
+
+  // Sync wishlist to localStorage
+  useEffect(() => {
+    localStorage.setItem('vv_wishlist', JSON.stringify(wishlist));
+  }, [wishlist]);
 
   // Sync user to localStorage
   useEffect(() => {
@@ -204,6 +219,88 @@ export function StoreProvider({ children }) {
   const cartTotal = cart.reduce((sum, item) => sum + (Number(item.product.price) * item.quantity), 0);
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
+  // Authoritative Server-side Cart Validation
+  const validateCartWithServer = async () => {
+    if (!cart || cart.length === 0) return { success: true, cart: [] };
+    try {
+      const itemsPayload = cart.map(i => ({
+        product_id: i.product.id,
+        quantity: i.quantity,
+        price: i.product.price
+      }));
+      const res = await api.validateCart(itemsPayload);
+      if (res.success) {
+        if (res.has_changes) {
+          const updatedCart = (res.items || []).map(i => ({
+            product: i.product,
+            quantity: i.quantity
+          }));
+          setCart(updatedCart);
+          if (res.warnings && res.warnings.length > 0) {
+            res.warnings.slice(0, 2).forEach(w => {
+              addToast(w.message, 'warning');
+            });
+          }
+        }
+        return res;
+      }
+    } catch (e) {
+      console.warn('Cart validation error:', e);
+    }
+    return { success: false };
+  };
+
+  // Validate cart on startup and on drawer open
+  useEffect(() => {
+    if (cart.length > 0) {
+      validateCartWithServer();
+    }
+  }, []);
+
+  // Wishlist Operations with Authenticated Sync
+  const toggleWishlist = async (product) => {
+    if (!product) return;
+    const exists = wishlist.some(item => item.id === product.id);
+    const title = product.name || product.title || 'Item';
+
+    if (exists) {
+      setWishlist(prev => prev.filter(item => item.id !== product.id));
+      addToast(`Removed "${title.slice(0, 24)}..." from wishlist`, 'info');
+      if (currentUser?.token) {
+        try { await api.removeFromWishlist(product.id); } catch {}
+      }
+    } else {
+      setWishlist(prev => [...prev, product]);
+      addToast(`Added "${title.slice(0, 24)}..." to wishlist`, 'success');
+      if (currentUser?.token) {
+        try { await api.addToWishlist(product.id); } catch {}
+      }
+    }
+  };
+
+  const isWishlisted = (productId) => {
+    return wishlist.some(item => item.id === productId);
+  };
+
+  const removeFromWishlist = async (productId) => {
+    setWishlist(prev => prev.filter(item => item.id !== productId));
+    addToast('Item removed from wishlist', 'info');
+    if (currentUser?.token) {
+      try { await api.removeFromWishlist(productId); } catch {}
+    }
+  };
+
+  const moveToCart = (product) => {
+    if (!product) return;
+    removeFromWishlist(product.id);
+    addToCart(product, 1, false);
+    const title = product.name || product.title || 'Product';
+    addToast(`Moved "${title.slice(0, 24)}..." to cart`, 'success');
+  };
+
+  const clearWishlist = () => setWishlist([]);
+  const wishlistCount = wishlist.length;
+
   // Navigation Helper
   const navigate = (page, params = {}) => {
     setCurrentRoute({ page, params });
@@ -251,6 +348,18 @@ export function StoreProvider({ children }) {
     setAuthModalOpen(false);
     addToast(`Welcome back, ${userData.name || userData.username}!`, 'success');
 
+    // Automatically synchronize guest wishlist with user account
+    if (userData?.token) {
+      const currentWishlistIds = wishlist.map(w => w.id);
+      api.syncWishlist(currentWishlistIds).then(res => {
+        if (res?.success && Array.isArray(res.wishlist)) {
+          setWishlist(res.wishlist);
+        }
+      }).catch(err => {
+        console.warn('Wishlist sync warning:', err);
+      });
+    }
+
     if (authRedirectAction) {
       if (typeof authRedirectAction === 'function') {
         authRedirectAction();
@@ -296,6 +405,14 @@ export function StoreProvider({ children }) {
       clearCart,
       cartTotal,
       cartCount,
+      validateCartWithServer,
+      wishlist,
+      toggleWishlist,
+      isWishlisted,
+      removeFromWishlist,
+      moveToCart,
+      clearWishlist,
+      wishlistCount,
       isCartOpen,
       setIsCartOpen,
       settings,

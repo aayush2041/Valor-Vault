@@ -42,7 +42,7 @@ export default function CartPage() {
 
   const handleProceedToCheckout = () => {
     requireAuth(() => {
-      navigate('checkout');
+      navigate('checkout', { coupon: appliedDiscount > 0 ? couponCode.trim().toUpperCase() : '' });
     });
   };
 
@@ -138,6 +138,7 @@ export default function CartPage() {
                     <div className="flex items-center border border-[#E4E4E7] rounded-xl bg-white overflow-hidden">
                       <button
                         onClick={() => updateQuantity(product.id, quantity - 1)}
+                        aria-label={`Decrease quantity of ${product.title || product.name}`}
                         className="w-8 h-8 flex items-center justify-center hover:bg-neutral-100 text-[#09090B] cursor-pointer"
                       >
                         <Minus className="w-3.5 h-3.5" />
@@ -147,6 +148,7 @@ export default function CartPage() {
                       </span>
                       <button
                         onClick={() => updateQuantity(product.id, quantity + 1)}
+                        aria-label={`Increase quantity of ${product.title || product.name}`}
                         className="w-8 h-8 flex items-center justify-center hover:bg-neutral-100 text-[#09090B] cursor-pointer"
                       >
                         <Plus className="w-3.5 h-3.5" />

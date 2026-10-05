@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useStore } from '../context/StoreContext';
 import { api } from '../api';
 import ProductCard from '../components/ProductCard';
@@ -9,8 +9,13 @@ import {
   ChevronDown,
   RotateCcw,
   ShieldCheck,
-  Check
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  PackageX
 } from 'lucide-react';
+
+const ITEMS_PER_PAGE = 12;
 
 export default function CatalogPage() {
   const { currentRoute, navigate } = useStore();
@@ -24,10 +29,12 @@ export default function CatalogPage() {
   const [searchQuery, setSearchQuery] = useState(currentRoute.params?.search || '');
   const [sortBy, setSortBy] = useState('featured');
   const [inStockOnly, setInStockOnly] = useState(false);
-  const [maxPrice, setMaxPrice] = useState(50000);
+  const [selectedDeliveryType, setSelectedDeliveryType] = useState('all');
+  const [maxPrice, setMaxPrice] = useState(100000);
+  const [currentPage, setCurrentPage] = useState(1);
 
   const categories = [
-    { label: 'All', value: 'all' },
+    { label: 'All Products', value: 'all' },
     { label: 'Valorant', value: 'valorant' },
     { label: 'BGMI', value: 'bgmi' },
     { label: 'YouTube', value: 'youtube' },
@@ -35,12 +42,22 @@ export default function CatalogPage() {
     { label: 'Free Fire', value: 'freefire' }
   ];
 
+  const deliveryTypes = [
+    { label: 'All Types', value: 'all' },
+    { label: 'Game Account', value: 'account' },
+    { label: 'Instant Code / Key', value: 'code' },
+    { label: 'Manual Escrow Transfer', value: 'manual' },
+    { label: 'In-Game Currency', value: 'currency' }
+  ];
+
   useEffect(() => {
     if (currentRoute.params?.category) {
       setSelectedCategory(currentRoute.params.category.toLowerCase());
+      setCurrentPage(1);
     }
     if (currentRoute.params?.search) {
       setSearchQuery(currentRoute.params.search);
+      setCurrentPage(1);
     }
   }, [currentRoute.params]);
 
@@ -66,91 +83,125 @@ export default function CatalogPage() {
   }, []);
 
   // Filter & Sort Logic
-  const filteredProducts = products.filter((p) => {
-    // Category match
-    if (selectedCategory !== 'all') {
-      const cat = (p.category || p.category_name || p.category_slug || '').toLowerCase();
-      if (!cat.includes(selectedCategory.toLowerCase())) {
+  const filteredProducts = useMemo(() => {
+    return products.filter((p) => {
+      // Category match
+      if (selectedCategory !== 'all') {
+        const cat = (p.category || p.category_name || p.category_slug || '').toLowerCase();
+        if (!cat.includes(selectedCategory.toLowerCase())) {
+          return false;
+        }
+      }
+
+      // Search query match
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        const matchTitle = (p.title || p.name || '').toLowerCase().includes(q);
+        const matchCat = (p.category || p.category_name || '').toLowerCase().includes(q);
+        const matchDesc = (p.description || p.short_desc || '').toLowerCase().includes(q);
+        const matchSku = (p.sku || '').toLowerCase().includes(q);
+        if (!matchTitle && !matchCat && !matchDesc && !matchSku) return false;
+      }
+
+      // Delivery Type
+      if (selectedDeliveryType !== 'all') {
+        if (p.delivery_type !== selectedDeliveryType) return false;
+      }
+
+      // In Stock filter
+      if (inStockOnly && Number(p.stock ?? 1) <= 0) {
         return false;
       }
-    }
 
-    // Search query match
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      const matchTitle = (p.title || p.name || '').toLowerCase().includes(q);
-      const matchCat = (p.category || p.category_name || '').toLowerCase().includes(q);
-      const matchDesc = (p.description || p.short_desc || '').toLowerCase().includes(q);
-      if (!matchTitle && !matchCat && !matchDesc) return false;
-    }
+      // Max Price
+      if (p.price && Number(p.price) > maxPrice) {
+        return false;
+      }
 
-    // In Stock filter
-    if (inStockOnly && p.stock !== undefined && p.stock <= 0) {
-      return false;
-    }
-
-    // Max Price
-    if (p.price && Number(p.price) > maxPrice) {
-      return false;
-    }
-
-    return true;
-  });
+      return true;
+    });
+  }, [products, selectedCategory, searchQuery, selectedDeliveryType, inStockOnly, maxPrice]);
 
   // Sort
-  const sortedProducts = [...filteredProducts].sort((a, b) => {
-    if (sortBy === 'price-low') {
-      return Number(a.price) - Number(b.price);
-    } else if (sortBy === 'price-high') {
-      return Number(b.price) - Number(a.price);
-    } else if (sortBy === 'title-asc') {
-      return (a.title || a.name || '').localeCompare(b.title || b.name || '');
-    } else if (sortBy === 'title-desc') {
-      return (b.title || b.name || '').localeCompare(a.title || a.name || '');
-    }
-    return 0; // 'featured'
-  });
+  const sortedProducts = useMemo(() => {
+    return [...filteredProducts].sort((a, b) => {
+      if (sortBy === 'price-low') {
+        return Number(a.price) - Number(b.price);
+      } else if (sortBy === 'price-high') {
+        return Number(b.price) - Number(a.price);
+      } else if (sortBy === 'newest') {
+        return new Date(b.created_at || 0) - new Date(a.created_at || 0);
+      } else if (sortBy === 'title-asc') {
+        return (a.title || a.name || '').localeCompare(b.title || b.name || '');
+      } else if (sortBy === 'title-desc') {
+        return (b.title || b.name || '').localeCompare(a.title || a.name || '');
+      }
+      return (b.is_featured || 0) - (a.is_featured || 0); // 'featured'
+    });
+  }, [filteredProducts, sortBy]);
+
+  // Pagination
+  const totalPages = Math.ceil(sortedProducts.length / ITEMS_PER_PAGE);
+  const paginatedProducts = useMemo(() => {
+    const start = (currentPage - 1) * ITEMS_PER_PAGE;
+    return sortedProducts.slice(start, start + ITEMS_PER_PAGE);
+  }, [sortedProducts, currentPage]);
 
   const clearFilters = () => {
     setSelectedCategory('all');
     setSearchQuery('');
     setSortBy('featured');
     setInStockOnly(false);
-    setMaxPrice(50000);
+    setSelectedDeliveryType('all');
+    setMaxPrice(100000);
+    setCurrentPage(1);
   };
 
-  const hasActiveFilters = selectedCategory !== 'all' || searchQuery.trim() !== '' || inStockOnly || maxPrice < 50000;
+  const hasActiveFilters = 
+    selectedCategory !== 'all' || 
+    searchQuery.trim() !== '' || 
+    inStockOnly || 
+    selectedDeliveryType !== 'all' || 
+    maxPrice < 100000;
 
   return (
-    <div className="w-full bg-white text-[#09090B] min-h-screen py-10 lg:py-16">
-      {/* Global container max-w-[1240px] px-6 */}
-      <div className="max-w-[1240px] mx-auto px-6">
+    <div className="w-full bg-white text-[#09090B] min-h-screen py-8 lg:py-12">
+      <div className="max-w-[1240px] mx-auto px-4 sm:px-6">
         
-        {/* Title Bar */}
-        <div className="border-b border-[#E4E4E7] pb-6 mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        {/* Title Bar & Search */}
+        <div className="border-b border-[#E4E4E7] pb-6 mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <h1 className="font-heading font-extrabold text-3xl sm:text-4xl uppercase tracking-[-0.025em] text-[#09090B] leading-[1.1]">
-              Games & Inventory
+            <span className="text-xs font-extrabold uppercase tracking-widest text-[#7C4DFF]">
+              Official Catalog
+            </span>
+            <h1 className="font-heading font-extrabold text-2xl sm:text-3xl lg:text-4xl uppercase tracking-tight text-[#09090B] mt-1">
+              Verified Gaming Inventory
             </h1>
-            <p className="text-[15px] text-[#52525B] mt-2">
-              {sortedProducts.length} {sortedProducts.length === 1 ? 'verified item' : 'verified items'} available with instant escrow protection
+            <p className="text-xs sm:text-sm text-[#52525B] mt-1">
+              Showing {sortedProducts.length} {sortedProducts.length === 1 ? 'verified listing' : 'verified listings'} with instant digital escrow release
             </p>
           </div>
 
-          {/* Search inside catalog */}
-          <div className="relative w-full sm:w-80">
-            <Search className="w-4 h-4 absolute left-3.5 top-3.5 text-[#71717A]" />
+          {/* Search Box */}
+          <div className="relative w-full md:w-80">
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#71717A]" />
             <input
               type="text"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by title, skin, rank..."
-              className="w-full pl-10 pr-9 py-2.5 text-xs text-[#09090B] border border-[#E4E4E7] focus:border-[#7C4DFF] rounded-xl outline-none font-sans bg-white"
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setCurrentPage(1);
+              }}
+              placeholder="Search by title, skin, rank, SKU..."
+              className="input-field pl-10 pr-9 text-xs"
             />
             {searchQuery && (
               <button
-                onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-3 text-[#71717A] hover:text-[#09090B] cursor-pointer"
+                onClick={() => {
+                  setSearchQuery('');
+                  setCurrentPage(1);
+                }}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#71717A] hover:text-[#09090B] cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -161,13 +212,16 @@ export default function CatalogPage() {
         {/* Filters and Sort Controls Toolbar */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 mb-8 border-b border-[#F4F4F5]">
           
-          {/* Game Category Pill Buttons */}
-          <div className="flex flex-wrap items-center gap-2">
+          {/* Category Pill Buttons */}
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap">
             {categories.map((cat) => (
               <button
                 key={cat.value}
-                onClick={() => setSelectedCategory(cat.value)}
-                className={`text-xs font-bold uppercase tracking-wider px-4 py-2 rounded-xl transition-all duration-150 cursor-pointer ${
+                onClick={() => {
+                  setSelectedCategory(cat.value);
+                  setCurrentPage(1);
+                }}
+                className={`text-xs font-bold uppercase tracking-wider px-3.5 py-2 rounded-xl transition-all duration-150 cursor-pointer shrink-0 ${
                   selectedCategory === cat.value
                     ? 'bg-[#7C4DFF] text-white shadow-xs'
                     : 'bg-white text-[#52525B] border border-[#E4E4E7] hover:border-[#09090B] hover:text-[#09090B]'
@@ -180,33 +234,41 @@ export default function CatalogPage() {
             {hasActiveFilters && (
               <button
                 onClick={clearFilters}
-                className="text-xs text-[#7C4DFF] hover:underline font-semibold ml-2 cursor-pointer"
+                className="text-xs text-[#7C4DFF] hover:underline font-bold ml-2 cursor-pointer shrink-0"
               >
                 Clear all
               </button>
             )}
           </div>
 
-          {/* Sort Dropdown & More Filters */}
-          <div className="flex items-center gap-3">
+          {/* Sort Dropdown & Filter Drawer Toggle */}
+          <div className="flex items-center gap-2.5 self-end md:self-auto">
             <div className="flex items-center gap-2 text-xs font-semibold">
               <span className="text-[#71717A] uppercase tracking-wider text-[11px]">Sort:</span>
               <select
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
+                onChange={(e) => {
+                  setSortBy(e.target.value);
+                  setCurrentPage(1);
+                }}
                 className="px-3.5 py-2 border border-[#E4E4E7] focus:border-[#7C4DFF] rounded-xl text-xs font-bold uppercase bg-white text-[#09090B] outline-none cursor-pointer"
               >
                 <option value="featured">Featured</option>
+                <option value="newest">Newest First</option>
                 <option value="price-low">Price: Low to High</option>
                 <option value="price-high">Price: High to Low</option>
-                <option value="title-asc">Alphabetically, A-Z</option>
-                <option value="title-desc">Alphabetically, Z-A</option>
+                <option value="title-asc">A to Z</option>
+                <option value="title-desc">Z to A</option>
               </select>
             </div>
 
             <button
               onClick={() => setFilterDrawerOpen(!filterDrawerOpen)}
-              className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3.5 py-2 border border-[#E4E4E7] hover:border-[#09090B] rounded-xl transition cursor-pointer bg-white"
+              className={`flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3.5 py-2 border rounded-xl transition cursor-pointer ${
+                filterDrawerOpen
+                  ? 'bg-[#F1ECFF] text-[#7C4DFF] border-[#7C4DFF]/40'
+                  : 'bg-white text-[#09090B] border-[#E4E4E7] hover:border-[#09090B]'
+              }`}
             >
               <Filter className="w-3.5 h-3.5 text-[#7C4DFF]" />
               <span>Filters</span>
@@ -217,19 +279,28 @@ export default function CatalogPage() {
         {/* Collapsible Filter Drawer */}
         {filterDrawerOpen && (
           <div className="p-5 sm:p-6 bg-white border border-[#E4E4E7] rounded-2xl mb-8 shadow-xs animate-in fade-in duration-150">
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-              {/* Max Price Filter */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-end">
+              
+              {/* Max Price Slider */}
               <div>
-                <label className="block text-xs uppercase font-bold tracking-wider mb-2 text-[#09090B]">
-                  Max Price: ₹{maxPrice.toLocaleString('en-IN')}
-                </label>
+                <div className="flex justify-between items-center mb-2">
+                  <label className="text-xs uppercase font-bold tracking-wider text-[#09090B]">
+                    Max Price
+                  </label>
+                  <span className="text-xs font-bold text-[#7C4DFF] font-mono">
+                    ₹{maxPrice.toLocaleString('en-IN')}
+                  </span>
+                </div>
                 <input
                   type="range"
                   min="500"
                   max="100000"
                   step="500"
                   value={maxPrice}
-                  onChange={(e) => setMaxPrice(Number(e.target.value))}
+                  onChange={(e) => {
+                    setMaxPrice(Number(e.target.value));
+                    setCurrentPage(1);
+                  }}
                   className="w-full accent-[#7C4DFF] cursor-pointer"
                 />
                 <div className="flex justify-between text-[11px] text-[#71717A] mt-1 font-mono">
@@ -238,60 +309,161 @@ export default function CatalogPage() {
                 </div>
               </div>
 
+              {/* Delivery Type */}
+              <div>
+                <label className="block text-xs uppercase font-bold tracking-wider text-[#09090B] mb-2">
+                  Delivery Method
+                </label>
+                <select
+                  value={selectedDeliveryType}
+                  onChange={(e) => {
+                    setSelectedDeliveryType(e.target.value);
+                    setCurrentPage(1);
+                  }}
+                  className="w-full px-3 py-2 border border-[#E4E4E7] focus:border-[#7C4DFF] rounded-xl text-xs font-semibold bg-white text-[#09090B] outline-none cursor-pointer"
+                >
+                  {deliveryTypes.map(d => (
+                    <option key={d.value} value={d.value}>{d.label}</option>
+                  ))}
+                </select>
+              </div>
+
               {/* In Stock Toggle */}
-              <div className="flex items-center">
-                <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider cursor-pointer text-[#09090B]">
+              <div className="flex items-center h-10">
+                <label className="flex items-center gap-2.5 text-xs font-bold uppercase tracking-wider cursor-pointer text-[#09090B]">
                   <input
                     type="checkbox"
                     checked={inStockOnly}
-                    onChange={(e) => setInStockOnly(e.target.checked)}
-                    className="w-4 h-4 accent-[#7C4DFF] rounded"
+                    onChange={(e) => {
+                      setInStockOnly(e.target.checked);
+                      setCurrentPage(1);
+                    }}
+                    className="w-4 h-4 accent-[#7C4DFF] rounded cursor-pointer"
                   />
                   <span>In Stock Only</span>
                 </label>
               </div>
 
-              {/* Reset */}
-              <div className="flex items-center">
+              {/* Reset Button */}
+              <div className="flex items-center justify-end">
                 <button
                   onClick={clearFilters}
-                  className="text-xs uppercase font-bold tracking-wider text-[#09090B] border border-[#E4E4E7] hover:border-[#09090B] px-4 py-2 rounded-xl hover:bg-neutral-100 transition cursor-pointer"
+                  className="btn-secondary w-full text-xs font-bold uppercase tracking-wider py-2"
                 >
-                  Reset All Filters
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Reset Filters</span>
                 </button>
               </div>
+
             </div>
           </div>
         )}
 
-        {/* Products Grid: 4 cards per row, 20px gap */}
+        {/* Product Grid / Loading / Empty States */}
         {loading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {[...Array(8)].map((_, i) => (
-              <div key={i} className="aspect-[16/10] bg-neutral-100 animate-pulse border border-[#E4E4E7] rounded-2xl" />
+              <div key={i} className="bg-white border border-[#E4E4E7] rounded-2xl overflow-hidden p-4 space-y-3 animate-pulse">
+                <div className="w-full aspect-[16/10] bg-neutral-200 rounded-xl" />
+                <div className="h-4 bg-neutral-200 rounded w-1/3" />
+                <div className="h-5 bg-neutral-200 rounded w-4/5" />
+                <div className="h-4 bg-neutral-200 rounded w-1/2" />
+                <div className="h-8 bg-neutral-200 rounded mt-4" />
+              </div>
             ))}
           </div>
         ) : sortedProducts.length === 0 ? (
-          <div className="py-20 text-center border border-dashed border-[#E4E4E7] rounded-2xl p-8">
-            <h3 className="font-heading font-bold text-xl uppercase text-[#09090B] mb-2">
-              No products found
+          <div className="py-20 text-center border border-dashed border-[#E4E4E7] rounded-3xl p-8 max-w-lg mx-auto space-y-4">
+            <div className="w-14 h-14 rounded-2xl bg-[#F1ECFF] text-[#7C4DFF] flex items-center justify-center mx-auto">
+              <PackageX className="w-7 h-7" />
+            </div>
+            <h3 className="font-heading font-extrabold text-xl uppercase text-[#09090B]">
+              No matching listings found
             </h3>
-            <p className="text-xs text-[#52525B] mb-6">
-              We couldn't find any products matching your current filters.
+            <p className="text-xs text-[#52525B] leading-relaxed">
+              We couldn't find any products matching your current search or filters. Try clearing your filters or searching with different keywords.
             </p>
-            <button
-              onClick={clearFilters}
-              className="px-6 py-2.5 bg-[#7C4DFF] hover:bg-[#6D3DF5] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition cursor-pointer"
-            >
-              Clear Filters
-            </button>
+            <div className="pt-2">
+              <button
+                onClick={clearFilters}
+                className="btn-primary text-xs font-bold uppercase tracking-wider px-6 py-2.5"
+              >
+                Clear All Filters
+              </button>
+            </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {sortedProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+          <>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {paginatedProducts.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+
+            {/* Responsive Pagination Controls */}
+            {totalPages > 1 && (
+              <div className="mt-12 pt-6 border-t border-[#F4F4F5] flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div className="text-xs text-[#71717A] font-medium order-2 sm:order-1">
+                  Showing {Math.min((currentPage - 1) * ITEMS_PER_PAGE + 1, sortedProducts.length)}–{Math.min(currentPage * ITEMS_PER_PAGE, sortedProducts.length)} of {sortedProducts.length} items
+                </div>
+
+                <div className="flex items-center gap-2 order-1 sm:order-2 w-full sm:w-auto justify-between sm:justify-end">
+                  <button
+                    disabled={currentPage === 1}
+                    onClick={() => {
+                      setCurrentPage(prev => Math.max(1, prev - 1));
+                      window.scrollTo({ top: 150, behavior: 'smooth' });
+                    }}
+                    aria-label="Previous page"
+                    className="btn-secondary px-3 py-2 text-xs font-bold uppercase tracking-wider disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                    <span>Prev</span>
+                  </button>
+
+                  <div className="hidden sm:flex items-center gap-1 text-xs font-bold">
+                    {[...Array(totalPages)].map((_, idx) => {
+                      const pageNum = idx + 1;
+                      return (
+                        <button
+                          key={pageNum}
+                          onClick={() => {
+                            setCurrentPage(pageNum);
+                            window.scrollTo({ top: 150, behavior: 'smooth' });
+                          }}
+                          aria-label={`Page ${pageNum}`}
+                          className={`w-8 h-8 rounded-xl flex items-center justify-center transition cursor-pointer ${
+                            currentPage === pageNum
+                              ? 'bg-[#7C4DFF] text-white shadow-xs'
+                              : 'bg-white text-[#52525B] border border-[#E4E4E7] hover:border-[#09090B] hover:text-[#09090B]'
+                          }`}
+                        >
+                          {pageNum}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <span className="sm:hidden text-xs font-bold text-[#09090B] px-2">
+                    Page {currentPage} of {totalPages}
+                  </span>
+
+                  <button
+                    disabled={currentPage === totalPages}
+                    onClick={() => {
+                      setCurrentPage(prev => Math.min(totalPages, prev + 1));
+                      window.scrollTo({ top: 150, behavior: 'smooth' });
+                    }}
+                    aria-label="Next page"
+                    className="btn-secondary px-3 py-2 text-xs font-bold uppercase tracking-wider disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1"
+                  >
+                    <span>Next</span>
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            )}
+          </>
         )}
 
       </div>

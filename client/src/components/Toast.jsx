@@ -10,15 +10,15 @@ export default function Toast() {
   return (
     <div className="fixed bottom-5 right-5 z-50 flex flex-col space-y-2 pointer-events-none max-w-sm w-full px-4 sm:px-0">
       {toasts.map((toast) => {
-        let icon = <Info className="w-5 h-5 text-[#5B45F5] shrink-0" />;
-        let borderClass = 'border-[#5B45F5]/30 bg-white/98 text-[#111426]';
+        let icon = <Info className="w-5 h-5 text-[#7C4DFF] shrink-0" />;
+        let borderClass = 'border-[#7C4DFF]/30 bg-white/98 text-[#09090B]';
 
         if (toast.type === 'success') {
           icon = <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />;
-          borderClass = 'border-emerald-200 bg-white/98 text-[#111426]';
+          borderClass = 'border-emerald-200 bg-white/98 text-[#09090B]';
         } else if (toast.type === 'error') {
           icon = <AlertCircle className="w-5 h-5 text-rose-500 shrink-0" />;
-          borderClass = 'border-rose-200 bg-white/98 text-[#111426]';
+          borderClass = 'border-rose-200 bg-white/98 text-[#09090B]';
         }
 
         return (

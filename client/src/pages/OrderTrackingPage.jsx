@@ -8,7 +8,9 @@ import {
   Key,
   Search,
   CheckCircle2,
-  AlertTriangle
+  AlertTriangle,
+  ShieldCheck,
+  Receipt
 } from 'lucide-react';
 
 export default function OrderTrackingPage() {
@@ -28,19 +30,19 @@ export default function OrderTrackingPage() {
           if (res.success && res.order) {
             setOrder(res.order);
           } else {
-            const fb = await api.getOrderByIdOrNumber('VV-10248');
-            if (fb.success && fb.order) setOrder(fb.order);
+            setOrder(null);
           }
-        } else {
-          const email = currentUser?.email || '';
-          const listRes = await api.getOrders({ email });
-          if (listRes.success && listRes.orders.length > 0) {
+        } else if (currentUser?.email) {
+          const listRes = await api.getOrders({ email: currentUser.email });
+          if (listRes.success && listRes.orders?.length > 0) {
             const first = await api.getOrderByIdOrNumber(listRes.orders[0].id);
             if (first.success && first.order) setOrder(first.order);
+            else setOrder(null);
           } else {
-            const fb = await api.getOrderByIdOrNumber('VV-10248');
-            if (fb.success && fb.order) setOrder(fb.order);
+            setOrder(null);
           }
+        } else {
+          setOrder(null);
         }
       } catch (err) {
         console.error(err);
@@ -82,8 +84,8 @@ export default function OrderTrackingPage() {
   if (loading) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-24 text-center">
-        <div className="w-8 h-8 border-2 border-black border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-        <p className="text-neutral-500 text-xs font-semibold">Tracking order status...</p>
+        <div className="w-8 h-8 border-2 border-[#7C4DFF] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+        <p className="text-[#71717A] text-xs font-semibold">Tracking escrow status...</p>
       </div>
     );
   }
@@ -91,15 +93,17 @@ export default function OrderTrackingPage() {
   if (!order) {
     return (
       <div className="bg-white min-h-[70vh] flex items-center justify-center py-16 px-4">
-        <div className="max-w-md w-full text-center bg-white p-8 border border-black space-y-4">
-          <h2 className="text-xl font-heading font-black uppercase text-black">No Orders Found</h2>
-          <p className="text-xs text-neutral-600">
-            Search by order reference number or browse verified games.
+        <div className="max-w-md w-full text-center bg-white p-8 border border-[#E4E4E7] rounded-3xl shadow-xs space-y-4">
+          <div className="w-14 h-14 rounded-2xl bg-[#F1ECFF] text-[#7C4DFF] flex items-center justify-center mx-auto">
+            <Receipt className="w-7 h-7" />
+          </div>
+          <h2 className="text-xl font-heading font-extrabold uppercase text-[#09090B]">No Orders Found</h2>
+          <p className="text-xs text-[#52525B]">
+            Search by order reference number or browse our verified games catalog.
           </p>
           <button
             onClick={() => navigate('games')}
-            className="px-6 py-3 bg-black text-white text-xs font-bold uppercase tracking-wider"
-            style={{ borderRadius: '0px' }}
+            className="btn-primary w-full text-xs font-bold uppercase tracking-wider py-3"
           >
             Explore Games
           </button>
@@ -113,55 +117,57 @@ export default function OrderTrackingPage() {
   if (['PAYMENT_SUBMITTED', 'PAYMENT_UNDER_REVIEW'].includes(order.status)) stepIndex = 1;
   if (['PAYMENT_CONFIRMED', 'PROCESSING'].includes(order.status)) stepIndex = 2;
   if (['DELIVERED', 'COMPLETED'].includes(order.status)) stepIndex = 3;
-  if (order.status === 'PAYMENT_REJECTED') stepIndex = -1;
+  if (order.status === 'PAYMENT_REJECTED' || order.status === 'REJECTED') stepIndex = -1;
 
   const steps = [
-    { title: 'Order Placed', desc: 'Awaiting manual payment' },
-    { title: 'Payment Submitted', desc: 'Bank statement reconciliation' },
-    { title: 'Admin Confirmed', desc: 'Escrow verification complete' },
-    { title: 'Delivered', desc: 'Unlocked in digital vault' }
+    { title: 'Order Placed', desc: 'Awaiting payment submission' },
+    { title: 'UTR Submitted', desc: 'Escrow reconciliation in progress' },
+    { title: 'Verified by Desk', desc: 'Escrow lock confirmed' },
+    { title: 'Digital Unsealed', desc: 'Unlocked in customer vault' }
   ];
 
   return (
-    <div className="bg-white min-h-screen py-10 lg:py-16 text-black">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <div className="bg-[#FAFAFA] min-h-screen py-8 lg:py-12 text-[#09090B]">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         
         {/* Top Search Bar */}
-        <div className="border border-black p-4 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="bg-white border border-[#E4E4E7] rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xs">
           <div>
-            <h1 className="text-xl font-heading font-black uppercase tracking-tight text-black">
-              Order Tracking
+            <span className="text-xs font-extrabold uppercase tracking-widest text-[#7C4DFF]">
+              Escrow Desk
+            </span>
+            <h1 className="text-xl sm:text-2xl font-heading font-extrabold uppercase tracking-tight text-[#09090B] mt-0.5">
+              Live Order Tracker
             </h1>
-            <p className="text-xs text-neutral-500 font-sans">
-              Real-time manual UTR reconciliation status
+            <p className="text-xs text-[#71717A] mt-0.5">
+              Real-time banking reconciliation and vault fulfillment status
             </p>
           </div>
 
           <form onSubmit={handleSearchOrder} className="relative w-full sm:w-72">
-            <Search className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#71717A] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search Order Number (e.g. VV-10248)..."
-              className="w-full bg-white border border-black text-xs font-semibold text-black pl-9 pr-3 py-2.5 outline-none font-mono"
-              style={{ borderRadius: '0px' }}
+              placeholder="Search Order (e.g. VV-10248)..."
+              className="input-field pl-10 pr-3 py-2 text-xs font-mono"
             />
           </form>
         </div>
 
         {/* Order Details Banner */}
-        <div className="border border-black p-6 sm:p-8 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-neutral-200 gap-4">
+        <div className="bg-white border border-[#E4E4E7] rounded-2xl p-6 sm:p-8 space-y-6 shadow-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-[#F4F4F5] gap-4">
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">
-                Order Reference
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#71717A]">
+                Order Reference Number
               </span>
-              <h2 className="text-2xl font-heading font-black text-black tracking-tight">
+              <h2 className="text-2xl font-heading font-extrabold text-[#09090B] tracking-tight">
                 {order.order_number}
               </h2>
-              <p className="text-xs text-neutral-600 mt-0.5">
-                Recipient: <span className="font-bold text-black">{order.customer_name}</span> ({order.customer_phone})
+              <p className="text-xs text-[#52525B] mt-0.5">
+                Buyer: <span className="font-bold text-[#09090B]">{order.customer_name}</span> ({order.customer_phone})
               </p>
             </div>
 
@@ -169,8 +175,7 @@ export default function OrderTrackingPage() {
               {['DELIVERED', 'COMPLETED'].includes(order.status) ? (
                 <button
                   onClick={() => navigate('delivery', { id: order.order_number })}
-                  className="px-6 py-3 bg-black hover:bg-neutral-800 text-white font-bold text-xs uppercase tracking-wider transition flex items-center gap-2 cursor-pointer"
-                  style={{ borderRadius: '0px' }}
+                  className="btn-primary text-xs font-bold uppercase tracking-wider px-5 py-2.5"
                 >
                   <Key className="w-4 h-4" />
                   <span>Open Digital Vault</span>
@@ -178,10 +183,9 @@ export default function OrderTrackingPage() {
               ) : order.status === 'PENDING_PAYMENT' ? (
                 <button
                   onClick={() => navigate('payment', { orderId: order.id, orderNumber: order.order_number, total: order.total_amount })}
-                  className="px-6 py-3 bg-black hover:bg-neutral-800 text-white font-bold text-xs uppercase tracking-wider transition flex items-center gap-2 cursor-pointer"
-                  style={{ borderRadius: '0px' }}
+                  className="btn-primary text-xs font-bold uppercase tracking-wider px-5 py-2.5"
                 >
-                  <span>Pay Now (Rs. {Number(order.total_amount).toFixed(2)})</span>
+                  <span>Pay Now (₹{Number(order.total_amount).toLocaleString('en-IN')})</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               ) : null}
@@ -189,19 +193,25 @@ export default function OrderTrackingPage() {
           </div>
 
           {/* Stepper */}
-          {order.status === 'PAYMENT_REJECTED' ? (
-            <div className="p-4 bg-red-50 border border-red-300 text-red-900 space-y-2">
+          {stepIndex === -1 ? (
+            <div className="p-4 bg-rose-50 border border-rose-200 rounded-xl text-rose-900 space-y-2">
               <div className="flex items-center gap-2 font-bold text-sm uppercase">
-                <AlertTriangle className="w-5 h-5 text-red-600" />
+                <AlertTriangle className="w-5 h-5 text-rose-600" />
                 <span>Payment Verification Rejected</span>
               </div>
-              <p className="text-xs">
-                {order.admin_notes || 'UTR reference could not be matched against current bank statements.'}
+              <p className="text-xs text-rose-700 leading-relaxed">
+                {order.rejection_reason || order.admin_notes || 'The submitted UTR number could not be reconciled in the bank statement. Please resubmit a valid payment screenshot.'}
               </p>
+              <button
+                onClick={() => navigate('payment', { orderId: order.id, orderNumber: order.order_number, total: order.total_amount })}
+                className="mt-2 btn-primary text-xs font-bold uppercase tracking-wider px-4 py-2"
+              >
+                Resubmit Payment Details
+              </button>
             </div>
           ) : (
-            <div className="py-4">
-              <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <div className="py-2">
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                 {steps.map((st, idx) => {
                   const isDone = stepIndex >= idx;
                   const isCurrent = stepIndex === idx;
@@ -209,27 +219,31 @@ export default function OrderTrackingPage() {
                   return (
                     <div
                       key={idx}
-                      className={`p-4 border ${
+                      className={`p-4 rounded-xl border transition-all ${
                         isCurrent
-                          ? 'border-2 border-black bg-neutral-50'
+                          ? 'border-2 border-[#7C4DFF] bg-[#F1ECFF]/40 shadow-xs'
                           : isDone
-                          ? 'border-neutral-300 bg-white'
-                          : 'border-neutral-200 bg-neutral-50/50 opacity-60'
+                          ? 'border-emerald-200 bg-emerald-50/40'
+                          : 'border-[#E4E4E7] bg-neutral-50/50 opacity-60'
                       }`}
                     >
                       <div className="flex items-center gap-2 mb-2">
                         <div
-                          className={`w-6 h-6 flex items-center justify-center text-xs font-bold ${
-                            isDone ? 'bg-black text-white' : 'border border-neutral-300 text-neutral-400'
+                          className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
+                            isDone
+                              ? 'bg-emerald-600 text-white'
+                              : isCurrent
+                              ? 'bg-[#7C4DFF] text-white'
+                              : 'border border-[#E4E4E7] text-[#71717A]'
                           }`}
                         >
                           {isDone ? '✓' : idx + 1}
                         </div>
-                        <span className="font-heading font-bold text-xs uppercase text-black">
+                        <span className="font-heading font-bold text-xs uppercase text-[#09090B]">
                           {st.title}
                         </span>
                       </div>
-                      <p className="text-[11px] text-neutral-500 font-sans">
+                      <p className="text-[11px] text-[#52525B] font-sans leading-relaxed">
                         {st.desc}
                       </p>
                     </div>
@@ -240,22 +254,22 @@ export default function OrderTrackingPage() {
           )}
 
           {/* Order Summary & UTR info */}
-          <div className="p-4 bg-neutral-50 border border-neutral-200 text-xs space-y-2">
-            <div className="flex justify-between">
-              <span className="text-neutral-500">Total Amount:</span>
-              <span className="font-heading font-bold text-black text-sm">
-                Rs. {Number(order.total_amount).toFixed(2)}
+          <div className="p-4 bg-[#FAFAFA] border border-[#E4E4E7] rounded-xl text-xs space-y-2.5">
+            <div className="flex justify-between items-center">
+              <span className="text-[#71717A]">Total Amount:</span>
+              <span className="font-heading font-extrabold text-[#09090B] text-sm">
+                ₹{Number(order.total_amount).toLocaleString('en-IN')}
               </span>
             </div>
-            {order.payment_reference && (
-              <div className="flex justify-between">
-                <span className="text-neutral-500">Submitted UTR Reference:</span>
-                <span className="font-mono font-bold text-black">{order.payment_reference}</span>
+            {order.payment_method && (
+              <div className="flex justify-between items-center">
+                <span className="text-[#71717A]">Payment Method:</span>
+                <span className="font-semibold text-[#09090B]">{order.payment_method}</span>
               </div>
             )}
-            <div className="flex justify-between">
-              <span className="text-neutral-500">Current Status:</span>
-              <span className="font-bold uppercase tracking-wider text-black bg-white px-2 py-0.5 border border-neutral-300">
+            <div className="flex justify-between items-center">
+              <span className="text-[#71717A]">Escrow Status:</span>
+              <span className="font-bold uppercase tracking-wider text-[11px] bg-white px-2.5 py-0.5 rounded border border-[#E4E4E7] text-[#7C4DFF]">
                 {order.status}
               </span>
             </div>
