@@ -22,7 +22,7 @@ export default function ProductCard({
   } catch {
     images = [];
   }
-  const coverImage = product.image || images[0] || '/shopify_assets/hero.png';
+  const coverImage = product.cover_image || product.image || images[0] || '/shopify_assets/hero.png';
 
   const priceNum = Number(product.price) || 0;
   const originalPriceNum = Number(product.original_price || product.compareAtPrice) || 0;

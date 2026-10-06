@@ -146,10 +146,18 @@ export default function ProductDetailPage() {
 
   // Safe image array derivation
   const rawImages = product ? parseProductImages(product.images) : [];
-  const images = rawImages.length > 0
-    ? rawImages
+  let orderedImages = [...rawImages];
+  if (product?.cover_image) {
+    if (orderedImages.includes(product.cover_image)) {
+      orderedImages = [product.cover_image, ...orderedImages.filter(img => img !== product.cover_image)];
+    } else {
+      orderedImages = [product.cover_image, ...orderedImages];
+    }
+  }
+  const images = orderedImages.length > 0
+    ? orderedImages
     : (product
-        ? [product.image || '/shopify_assets/hero.png', '/shopify_assets/valorant.jpg', '/shopify_assets/bgmi.jpg']
+        ? [product.cover_image || product.image || '/shopify_assets/hero.png']
         : ['/shopify_assets/hero.png']);
   const imagesCount = images.length;
 
@@ -444,7 +452,18 @@ export default function ProductDetailPage() {
   }
 
   const isFavorited = isWishlisted ? isWishlisted(product.id) : false;
-  const highlights = extractHighlights(product.description, product.short_desc, parsedSpecs);
+  
+  let directHighlights = [];
+  if (Array.isArray(product.highlights) && product.highlights.length > 0) {
+    directHighlights = product.highlights;
+  } else if (Array.isArray(product.features) && product.features.length > 0) {
+    directHighlights = product.features;
+  } else if (typeof product.features === 'string' && product.features.startsWith('[')) {
+    try { directHighlights = JSON.parse(product.features); } catch { directHighlights = []; }
+  }
+  const highlights = directHighlights && directHighlights.length > 0
+    ? directHighlights
+    : extractHighlights(product.description, product.short_desc, parsedSpecs);
 
   const averageRating = reviews.length > 0
     ? (reviews.reduce((acc, r) => acc + (Number(r.rating) || 5), 0) / reviews.length).toFixed(1)

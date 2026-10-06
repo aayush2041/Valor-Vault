@@ -729,11 +729,25 @@ app.get('/api/products', (req, res) => {
       try { whats_included = typeof r.whats_included === 'string' ? JSON.parse(r.whats_included) : (r.whats_included || []); } catch { whats_included = []; }
       let tags = [];
       try { tags = typeof r.tags === 'string' ? JSON.parse(r.tags) : (Array.isArray(r.tags) ? r.tags : []); } catch { tags = []; }
+      let features = [];
+      try { features = typeof r.features === 'string' ? JSON.parse(r.features) : (Array.isArray(r.features) ? r.features : []); } catch { features = []; }
+
+      // Deterministic cover image logic:
+      // 1. Explicit persisted cover_image if valid
+      // 2. First image in images gallery
+      // 3. Fallback placeholder
+      const coverImage = (r.cover_image && typeof r.cover_image === 'string' && r.cover_image.trim())
+        ? r.cover_image.trim()
+        : (images[0] || '/shopify_assets/hero.png');
 
       return {
         ...r,
+        cover_image: coverImage,
+        image: coverImage,
         images,
         specs,
+        features,
+        highlights: features,
         whats_included,
         tags,
         sku: r.sku || `VV-${(r.name || 'ITM').slice(0, 3).toUpperCase()}-${r.id.slice(-3).toUpperCase()}`,
@@ -830,13 +844,23 @@ app.get('/api/products/:idOrSlug', (req, res) => {
     try { whats_included = JSON.parse(product.whats_included || '[]'); } catch { whats_included = []; }
     let tags = [];
     try { tags = JSON.parse(product.tags || '[]'); } catch { tags = []; }
+    let features = [];
+    try { features = JSON.parse(product.features || '[]'); } catch { features = []; }
+
+    const coverImage = (product.cover_image && typeof product.cover_image === 'string' && product.cover_image.trim())
+      ? product.cover_image.trim()
+      : (images[0] || '/shopify_assets/hero.png');
 
     res.json({
       success: true,
       product: {
         ...product,
+        cover_image: coverImage,
+        image: coverImage,
         images,
         specs,
+        features,
+        highlights: features,
         whats_included,
         tags,
         sku: product.sku || `VV-${product.id.slice(-4).toUpperCase()}`,
@@ -875,8 +899,11 @@ app.post('/api/products', requireAdmin, (req, res) => {
       stock = 1,
       low_stock_threshold = 5,
       delivery_type = 'account',
+      cover_image,
       images = [],
       specs = {},
+      features = [],
+      highlights = [],
       whats_included = [],
       terms,
       refund_policy,
@@ -911,13 +938,27 @@ app.post('/api/products', requireAdmin, (req, res) => {
 
     const tagsArr = Array.isArray(tags) ? tags : (typeof tags === 'string' ? tags.split(',').map(t => t.trim()).filter(Boolean) : []);
 
+    const imagesArr = Array.isArray(images)
+      ? images.filter(Boolean)
+      : (typeof images === 'string' ? (images.startsWith('[') ? JSON.parse(images) : [images].filter(Boolean)) : []);
+
+    let finalCover = (cover_image && typeof cover_image === 'string' && cover_image.trim()) ? cover_image.trim() : '';
+    if (!finalCover && imagesArr.length > 0) {
+      finalCover = imagesArr[0];
+    }
+
+    const rawHighlights = highlights && highlights.length ? highlights : features;
+    const highlightsArr = Array.isArray(rawHighlights)
+      ? rawHighlights.filter(Boolean)
+      : (typeof rawHighlights === 'string' ? JSON.parse(rawHighlights || '[]') : []);
+
     db.prepare(`
       INSERT INTO products (
         id, category_id, name, sku, slug, product_type, description, short_desc, sub_label,
         price, original_price, discount_price, discount_percent, stock, low_stock_threshold,
-        delivery_type, images, specs, whats_included, terms, refund_policy, video_url,
+        delivery_type, cover_image, images, specs, features, whats_included, terms, refund_policy, video_url,
         status, is_featured, is_deal, tags
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
       productId,
       category_id,
@@ -935,8 +976,10 @@ app.post('/api/products', requireAdmin, (req, res) => {
       numStock,
       Number(low_stock_threshold || 5),
       delivery_type,
-      typeof images === 'string' ? images : JSON.stringify(images || []),
+      finalCover,
+      JSON.stringify(imagesArr),
       typeof specs === 'string' ? specs : JSON.stringify(specs || {}),
+      JSON.stringify(highlightsArr),
       typeof whats_included === 'string' ? whats_included : JSON.stringify(whats_included || []),
       terms || 'Standard ValorVault terms apply.',
       refund_policy || 'Full refund if login credentials fail initial verification.',
@@ -971,7 +1014,20 @@ app.post('/api/products', requireAdmin, (req, res) => {
 
     createAuditLog('PRODUCT', productId, 'CREATE', admin_name, 'admin', `Product "${name}" created (SKU: ${productSku})`);
     const createdProduct = db.prepare('SELECT * FROM products WHERE id = ?').get(productId);
-    res.status(201).json({ success: true, message: 'Product created successfully', id: productId, product: createdProduct });
+    res.status(201).json({
+      success: true,
+      message: 'Product created successfully',
+      id: productId,
+      product: {
+        ...createdProduct,
+        cover_image: finalCover,
+        image: finalCover,
+        images: imagesArr,
+        specs: typeof specs === 'string' ? JSON.parse(specs || '{}') : (specs || {}),
+        highlights: highlightsArr,
+        features: highlightsArr
+      }
+    });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
@@ -989,8 +1045,9 @@ app.put('/api/products/:id', requireAdmin, (req, res) => {
     const {
       name, category_id, sku, product_type, price, original_price, discount_price,
       discount_percent, stock, low_stock_threshold, delivery_type, description,
-      short_desc, sub_label, status, is_featured, is_deal, specs, whats_included,
-      images, terms, refund_policy, video_url, tags, admin_name = 'Admin'
+      short_desc, sub_label, status, is_featured, is_deal, cover_image, images,
+      specs, features, highlights, whats_included, terms, refund_policy, video_url, tags,
+      admin_name = 'Admin'
     } = req.body;
 
     if (name !== undefined && !name.trim()) {
@@ -1025,9 +1082,36 @@ app.put('/api/products/:id', requireAdmin, (req, res) => {
       ? (Array.isArray(tags) ? JSON.stringify(tags) : (typeof tags === 'string' ? JSON.stringify(tags.split(',').map(t => t.trim()).filter(Boolean)) : '[]'))
       : oldProduct.tags;
 
-    const imagesVal = images !== undefined
-      ? (typeof images === 'string' ? images : JSON.stringify(images))
-      : oldProduct.images;
+    let imagesArr;
+    if (images !== undefined) {
+      imagesArr = Array.isArray(images) ? images.filter(Boolean) : (typeof images === 'string' ? JSON.parse(images || '[]') : []);
+    } else {
+      try { imagesArr = JSON.parse(oldProduct.images || '[]'); } catch { imagesArr = []; }
+    }
+
+    let finalCover = cover_image !== undefined
+      ? (cover_image ? cover_image.trim() : '')
+      : (oldProduct.cover_image || '');
+
+    // Auto-promote first remaining image if cover is removed or missing from array
+    if (imagesArr.length > 0) {
+      if (!finalCover || !imagesArr.includes(finalCover)) {
+        finalCover = imagesArr[0];
+      }
+    } else {
+      finalCover = '';
+    }
+
+    const specsVal = specs !== undefined
+      ? (typeof specs === 'string' ? specs : JSON.stringify(specs || {}))
+      : oldProduct.specs;
+
+    let featuresVal = oldProduct.features;
+    if (highlights !== undefined || features !== undefined) {
+      const rawH = highlights !== undefined ? highlights : features;
+      const featArr = Array.isArray(rawH) ? rawH.filter(Boolean) : (typeof rawH === 'string' ? JSON.parse(rawH || '[]') : []);
+      featuresVal = JSON.stringify(featArr);
+    }
 
     db.prepare(`
       UPDATE products SET
@@ -1048,8 +1132,10 @@ app.put('/api/products/:id', requireAdmin, (req, res) => {
         status = COALESCE(?, status),
         is_featured = COALESCE(?, is_featured),
         is_deal = COALESCE(?, is_deal),
+        cover_image = ?,
         images = ?,
-        specs = COALESCE(?, specs),
+        specs = ?,
+        features = ?,
         whats_included = COALESCE(?, whats_included),
         terms = COALESCE(?, terms),
         refund_policy = COALESCE(?, refund_policy),
@@ -1074,8 +1160,10 @@ app.put('/api/products/:id', requireAdmin, (req, res) => {
       status || null,
       is_featured !== undefined ? (is_featured ? 1 : 0) : null,
       is_deal !== undefined ? (is_deal ? 1 : 0) : null,
-      imagesVal,
-      specs ? (typeof specs === 'string' ? specs : JSON.stringify(specs)) : null,
+      finalCover,
+      JSON.stringify(imagesArr),
+      specsVal,
+      featuresVal,
       whats_included ? (typeof whats_included === 'string' ? whats_included : JSON.stringify(whats_included)) : null,
       terms || null,
       refund_policy || null,
@@ -1085,7 +1173,27 @@ app.put('/api/products/:id', requireAdmin, (req, res) => {
     );
 
     createAuditLog('PRODUCT', id, 'UPDATE', admin_name, 'admin', `Product "${oldProduct.name}" modified`);
-    res.json({ success: true, message: 'Product updated successfully' });
+    const updated = db.prepare('SELECT * FROM products WHERE id = ?').get(id);
+    let updatedImages = [];
+    try { updatedImages = JSON.parse(updated.images || '[]'); } catch { updatedImages = []; }
+    let updatedSpecs = {};
+    try { updatedSpecs = JSON.parse(updated.specs || '{}'); } catch { updatedSpecs = {}; }
+    let updatedFeatures = [];
+    try { updatedFeatures = JSON.parse(updated.features || '[]'); } catch { updatedFeatures = []; }
+
+    res.json({
+      success: true,
+      message: 'Product updated successfully',
+      product: {
+        ...updated,
+        cover_image: updated.cover_image || (updatedImages[0] || ''),
+        image: updated.cover_image || (updatedImages[0] || ''),
+        images: updatedImages,
+        specs: updatedSpecs,
+        features: updatedFeatures,
+        highlights: updatedFeatures
+      }
+    });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }

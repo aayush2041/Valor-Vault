@@ -300,6 +300,22 @@ export function initDatabase() {
   safeAddCol('products', 'low_stock_threshold', 'INTEGER DEFAULT 5');
   safeAddCol('products', 'discount_price', 'REAL');
   safeAddCol('products', 'video_url', 'TEXT');
+  safeAddCol('products', 'cover_image', 'TEXT');
+
+  // Ensure default cover_image is populated for any existing products missing one
+  try {
+    const unseededCover = db.prepare("SELECT id, images FROM products WHERE cover_image IS NULL OR cover_image = ''").all();
+    const updateCover = db.prepare('UPDATE products SET cover_image = ? WHERE id = ?');
+    unseededCover.forEach(p => {
+      let imgs = [];
+      try { imgs = JSON.parse(p.images || '[]'); } catch { imgs = []; }
+      if (imgs.length > 0 && imgs[0]) {
+        updateCover.run(imgs[0], p.id);
+      }
+    });
+  } catch (e) {
+    console.error('Error populating default cover images:', e);
+  }
 
   safeAddCol('inventory_vault', 'title', 'TEXT');
   safeAddCol('inventory_vault', 'status', "TEXT DEFAULT 'AVAILABLE'");
