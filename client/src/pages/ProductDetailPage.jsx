@@ -32,6 +32,7 @@ import {
   HelpCircle
 } from 'lucide-react';
 import { getYouTubeEmbedUrl, isDirectVideoUrl, parseProductImages, getYouTubeThumbnailUrl } from '../utils/mediaUtils';
+import ProductDescriptionRenderer from '../components/ProductDescriptionRenderer';
 
 /**
  * Intelligent presentation helper to format raw product descriptions / uppercase text
@@ -39,7 +40,14 @@ import { getYouTubeEmbedUrl, isDirectVideoUrl, parseProductImages, getYouTubeThu
  */
 function cleanFeatureText(str) {
   if (!str || typeof str !== 'string') return '';
-  let s = str.replace(/^[-•*–—\s]+/, '').trim();
+  let s = str
+    .replace(/^#+\s*/, '') // Remove markdown heading hashes
+    .replace(/^[-•*+–—\s]+/, '') // Remove bullet symbols
+    .replace(/\*\*(.*?)\*\*/g, '$1') // Strip bold asterisks
+    .replace(/\*(.*?)\*/g, '$1') // Strip italic asterisks
+    .replace(/__(.*?)__/g, '$1') // Strip bold underscores
+    .replace(/_(.*?)_/g, '$1') // Strip italic underscores
+    .trim();
   s = s.replace(/\s*[-–—]\s*/g, ' — ');
   
   // If the string is primarily UPPERCASE, convert to neat Title Case while preserving key acronyms
@@ -63,11 +71,17 @@ function extractHighlights(description, shortDesc, specs) {
   const items = [];
   const descText = (description || '').trim();
 
-  // 1. If description has line breaks or bullet points
+  // 1. If description has line breaks
   if (descText) {
-    const rawLines = descText.split(/\r?\n|•|\*/).map(l => l.trim()).filter(Boolean);
+    const rawLines = descText
+      .split(/\r?\n/)
+      .map(l => l.trim())
+      .filter(l => l && !l.match(/^#+\s/)) // Filter out heading lines like "### Account Highlights"
+      .map(cleanFeatureText)
+      .filter(Boolean);
+
     if (rawLines.length >= 2) {
-      return rawLines.map(cleanFeatureText).slice(0, 8);
+      return rawLines.slice(0, 8);
     }
   }
 
@@ -89,9 +103,11 @@ function extractHighlights(description, shortDesc, specs) {
 
   // 4. If description has multiple sentences
   if (descText) {
-    const sentences = descText.match(/[^.!?]+[.!?]+/g);
-    if (sentences && sentences.length >= 2) {
-      return sentences.map(s => cleanFeatureText(s.trim())).slice(0, 6);
+    const cleanSentences = descText
+      .replace(/^#+.*$/gm, '')
+      .match(/[^.!?]+[.!?]+/g);
+    if (cleanSentences && cleanSentences.length >= 2) {
+      return cleanSentences.map(s => cleanFeatureText(s.trim())).filter(Boolean).slice(0, 6);
     }
   }
 
@@ -999,9 +1015,9 @@ export default function ProductDetailPage() {
                   <h3 className="font-heading font-extrabold text-lg text-[#09090B] uppercase tracking-tight">
                     Product Overview
                   </h3>
-                  <p className="text-sm sm:text-base leading-relaxed text-[#27272A]">
-                    {product.description || product.short_desc || 'Verified digital gaming item with encrypted credentials release.'}
-                  </p>
+                  <ProductDescriptionRenderer
+                    content={product.description || product.short_desc}
+                  />
                 </div>
 
                 {/* What's Included */}

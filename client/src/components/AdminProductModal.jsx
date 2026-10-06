@@ -28,6 +28,7 @@ import {
   ListPlus
 } from 'lucide-react';
 import { getYouTubeEmbedUrl, isDirectVideoUrl, parseProductImages } from '../utils/mediaUtils';
+import ProductDescriptionRenderer from './ProductDescriptionRenderer';
 
 // Common spec key presets by game/category
 const SPEC_PRESETS = [
@@ -104,6 +105,7 @@ export default function AdminProductModal({
   const [shortDesc, setShortDesc] = useState('');
   const [description, setDescription] = useState('');
   const [whatsIncluded, setWhatsIncluded] = useState('');
+  const [descPreviewMode, setDescPreviewMode] = useState('edit'); // 'edit' | 'preview'
 
   // Advanced / Technical (Collapsed by default)
   const [advancedOpen, setAdvancedOpen] = useState(false);
@@ -1156,20 +1158,67 @@ export default function AdminProductModal({
               </div>
 
               {/* Detailed Description */}
-              <div>
-                <label className="block text-xs font-bold text-[#09090B] mb-1.5">
-                  Detailed Description & Account Information
-                </label>
-                <textarea
-                  rows={4}
-                  placeholder="Describe account history, inventory skins, battle pass unlocks, delivery instructions, warranty details..."
-                  value={description}
-                  onChange={(e) => {
-                    setDescription(e.target.value);
-                    markDirty();
-                  }}
-                  className="w-full bg-[#F8F9FC] border border-[#E4E4E7] focus:border-[#7C4DFF] text-[#09090B] rounded-xl p-3 text-xs outline-none leading-relaxed"
-                />
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <label className="block text-xs font-bold text-[#09090B]">
+                      Detailed Description & Account Information
+                    </label>
+                    <p className="text-[11px] text-[#71717A]">
+                      Plain text, bullet items, and line breaks are formatted automatically for storefront customers.
+                    </p>
+                  </div>
+                  <div className="flex items-center bg-[#F4F4F5] p-0.5 rounded-xl border border-[#E4E4E7] text-[11px]">
+                    <button
+                      type="button"
+                      onClick={() => setDescPreviewMode('edit')}
+                      className={`px-2.5 py-1 rounded-lg font-bold transition cursor-pointer ${
+                        descPreviewMode === 'edit'
+                          ? 'bg-white text-[#7C4DFF] shadow-2xs'
+                          : 'text-[#71717A] hover:text-[#09090B]'
+                      }`}
+                    >
+                      Edit Text
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDescPreviewMode('preview')}
+                      className={`px-2.5 py-1 rounded-lg font-bold transition cursor-pointer ${
+                        descPreviewMode === 'preview'
+                          ? 'bg-white text-[#7C4DFF] shadow-2xs'
+                          : 'text-[#71717A] hover:text-[#09090B]'
+                      }`}
+                    >
+                      Storefront Preview
+                    </button>
+                  </div>
+                </div>
+
+                {descPreviewMode === 'edit' ? (
+                  <div className="space-y-1.5">
+                    <textarea
+                      rows={6}
+                      placeholder="Enter normal plain text, list of skins, account features, or details...&#10;Line breaks and paragraphs will be displayed cleanly on the product page."
+                      value={description}
+                      onChange={(e) => {
+                        setDescription(e.target.value);
+                        markDirty();
+                      }}
+                      className="w-full bg-[#F8F9FC] border border-[#E4E4E7] focus:border-[#7C4DFF] text-[#09090B] rounded-xl p-3 text-xs outline-none leading-relaxed"
+                    />
+                    <div className="flex items-center justify-between text-[11px] text-[#71717A]">
+                      <span>💡 You can write normal text with line breaks — no coding or Markdown required.</span>
+                      <span>{description.length} characters</span>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="p-4 rounded-xl bg-white border border-[#E4E4E7] min-h-[140px] max-h-[320px] overflow-y-auto space-y-2">
+                    <div className="text-[10px] uppercase font-bold text-[#7C4DFF] tracking-wider mb-2 border-b border-[#F4F4F5] pb-1">
+                      Customer View Preview
+                    </div>
+                    <ProductDescriptionRenderer content={description} />
+                  </div>
+                )}
               </div>
 
               {/* What's Included */}
