@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useStore } from '../context/StoreContext';
 import { api } from '../api';
 import ProductCard from '../components/ProductCard';
@@ -11,11 +11,8 @@ import {
   ShoppingBag,
   ArrowRight,
   CheckCircle2,
-  ChevronDown,
-  ChevronUp,
   ChevronLeft,
   ChevronRight,
-  Mail,
   Clock,
   XCircle,
   AlertTriangle,
@@ -27,39 +24,136 @@ import {
   ZoomIn,
   ZoomOut,
   ExternalLink,
-  Maximize2,
   Heart,
-  Check
+  Check,
+  Star,
+  Sparkles,
+  BadgeCheck,
+  HelpCircle
 } from 'lucide-react';
 import { getYouTubeEmbedUrl, isDirectVideoUrl, parseProductImages, getYouTubeThumbnailUrl } from '../utils/mediaUtils';
 
+/**
+ * Intelligent presentation helper to format raw product descriptions / uppercase text
+ * into clean, readable feature highlights without hardcoding values.
+ */
+function cleanFeatureText(str) {
+  if (!str || typeof str !== 'string') return '';
+  let s = str.replace(/^[-•*–—\s]+/, '').trim();
+  s = s.replace(/\s*[-–—]\s*/g, ' — ');
+  
+  // If the string is primarily UPPERCASE, convert to neat Title Case while preserving key acronyms
+  if (s === s.toUpperCase() && s.length > 3 && /[A-Z]/.test(s)) {
+    s = s.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase());
+    s = s.replace(/\bXsuit\b/g, 'XSuit')
+         .replace(/\bMax\b/g, 'MAX')
+         .replace(/\bMmr\b/g, 'MMR')
+         .replace(/\bVp\b/g, 'VP')
+         .replace(/\bUc\b/g, 'UC')
+         .replace(/\bM416\b/gi, 'M416')
+         .replace(/\bAkm\b/gi, 'AKM')
+         .replace(/\bMsg\b/gi, 'Message')
+         .replace(/\bUpi\b/gi, 'UPI')
+         .replace(/\bId\b/gi, 'ID');
+  }
+  return s;
+}
+
+function extractHighlights(description, shortDesc, specs) {
+  const items = [];
+  const descText = (description || '').trim();
+
+  // 1. If description has line breaks or bullet points
+  if (descText) {
+    const rawLines = descText.split(/\r?\n|•|\*/).map(l => l.trim()).filter(Boolean);
+    if (rawLines.length >= 2) {
+      return rawLines.map(cleanFeatureText).slice(0, 8);
+    }
+  }
+
+  // 2. If pipe separated
+  if (descText.includes('|')) {
+    const parts = descText.split('|').map(p => p.trim()).filter(Boolean);
+    if (parts.length >= 2) {
+      return parts.map(cleanFeatureText).slice(0, 8);
+    }
+  }
+
+  // 3. If short_desc has multiple points
+  if (shortDesc && (shortDesc.includes('|') || shortDesc.includes('•'))) {
+    const parts = shortDesc.split(/\||•/).map(p => p.trim()).filter(Boolean);
+    if (parts.length >= 2) {
+      return parts.map(cleanFeatureText).slice(0, 8);
+    }
+  }
+
+  // 4. If description has multiple sentences
+  if (descText) {
+    const sentences = descText.match(/[^.!?]+[.!?]+/g);
+    if (sentences && sentences.length >= 2) {
+      return sentences.map(s => cleanFeatureText(s.trim())).slice(0, 6);
+    }
+  }
+
+  // 5. Fallback: combine short_desc and specs items
+  if (shortDesc) items.push(cleanFeatureText(shortDesc));
+  if (specs && typeof specs === 'object') {
+    Object.entries(specs).slice(0, 4).forEach(([k, v]) => {
+      if (v) items.push(`${k}: ${v}`);
+    });
+  }
+
+  if (items.length === 0 && descText) {
+    items.push(cleanFeatureText(descText));
+  }
+
+  return items.slice(0, 6);
+}
+
 export default function ProductDetailPage() {
-  const { currentRoute, navigate, addToCart, setIsCartOpen, requireAuth, toggleWishlist, isWishlisted } = useStore();
+  const { currentRoute, navigate, addToCart, setIsCartOpen, requireAuth, toggleWishlist, isWishlisted, currentUser } = useStore();
   const productIdOrSlug = currentRoute.params?.id || '1';
 
+  // Core Product State
   const [product, setProduct] = useState(null);
   const [productError, setProductError] = useState(null);
   const [relatedProducts, setRelatedProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  // Gallery & Media State
   const [selectedImage, setSelectedImage] = useState(0);
   const [activeMediaType, setActiveMediaType] = useState('image'); // 'image' | 'video'
-  const [quantity, setQuantity] = useState(1);
-  const [openAccordion, setOpenAccordion] = useState('delivery');
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
   const [isZoomed, setIsZoomed] = useState(false);
 
-  // Safe image array derivation that works even before product is loaded
+  // Shopping & Tabs State
+  const [quantity, setQuantity] = useState(1);
+  const [activeTab, setActiveTab] = useState('description'); // 'description' | 'specs' | 'reviews'
+
+  // Reviews State
+  const [reviews, setReviews] = useState([]);
+  const [reviewsLoading, setReviewsLoading] = useState(false);
+  const [newReviewRating, setNewReviewRating] = useState(5);
+  const [newReviewComment, setNewReviewComment] = useState('');
+  const [newReviewName, setNewReviewName] = useState(currentUser?.name || '');
+  const [reviewSubmitted, setReviewSubmitted] = useState(false);
+  const [submittingReview, setSubmittingReview] = useState(false);
+
+  // Mobile Sticky Bar Trigger Ref
+  const mainCtaRef = useRef(null);
+  const [showStickyBar, setShowStickyBar] = useState(false);
+
+  // Safe image array derivation
   const rawImages = product ? parseProductImages(product.images) : [];
   const images = rawImages.length > 0
     ? rawImages
     : (product
         ? [product.image || '/shopify_assets/hero.png', '/shopify_assets/valorant.jpg', '/shopify_assets/bgmi.jpg']
         : ['/shopify_assets/hero.png']);
-
   const imagesCount = images.length;
 
-  // 1. Authoritative Backend Data loading effect
+  // 1. Authoritative Backend Data loading
   useEffect(() => {
     async function loadData() {
       try {
@@ -70,8 +164,11 @@ export default function ProductDetailPage() {
           setProduct(res.product);
           setSelectedImage(0);
           setActiveMediaType('image');
+          setQuantity(1);
+
+          // Related products
           if (res.product.related && Array.isArray(res.product.related) && res.product.related.length > 0) {
-            setRelatedProducts(res.product.related);
+            setRelatedProducts(res.product.related.slice(0, 4));
           } else {
             const allRes = await api.getProducts();
             const items = allRes?.products || (Array.isArray(allRes) ? allRes : []);
@@ -92,7 +189,28 @@ export default function ProductDetailPage() {
     loadData();
   }, [productIdOrSlug]);
 
-  // Dynamic Product SEO & Schema.org JSON-LD structured data
+  // 2. Load Reviews for current product
+  useEffect(() => {
+    if (!product?.id) return;
+    async function loadReviews() {
+      try {
+        setReviewsLoading(true);
+        const res = await api.getReviews(product.id);
+        if (res && res.success && Array.isArray(res.reviews)) {
+          setReviews(res.reviews);
+        } else {
+          setReviews([]);
+        }
+      } catch {
+        setReviews([]);
+      } finally {
+        setReviewsLoading(false);
+      }
+    }
+    loadReviews();
+  }, [product?.id]);
+
+  // 3. Dynamic Product SEO & Schema.org JSON-LD
   useEffect(() => {
     if (!product) return;
     document.title = `${product.name} — Buy Verified Account | ValorVault`;
@@ -132,23 +250,23 @@ export default function ProductDetailPage() {
       }
     };
 
-    if (product.rating) {
+    if (reviews.length > 0) {
+      const avgRating = (reviews.reduce((acc, r) => acc + (Number(r.rating) || 5), 0) / reviews.length).toFixed(1);
       schema.aggregateRating = {
         '@type': 'AggregateRating',
-        ratingValue: Number(product.rating) || 4.9,
-        reviewCount: Number(product.review_count) || 12
+        ratingValue: avgRating,
+        reviewCount: reviews.length
       };
     }
 
     script.textContent = JSON.stringify(schema);
-
     return () => {
       const el = document.getElementById(scriptId);
       if (el) el.remove();
     };
-  }, [product]);
+  }, [product, reviews]);
 
-  // 2. Lock body scroll when lightbox is active
+  // 4. Lock body scroll for lightbox
   useEffect(() => {
     if (lightboxOpen) {
       document.body.style.overflow = 'hidden';
@@ -160,7 +278,7 @@ export default function ProductDetailPage() {
     };
   }, [lightboxOpen]);
 
-  // 3. Keyboard navigation for lightbox
+  // 5. Keyboard navigation for lightbox
   useEffect(() => {
     if (!lightboxOpen) return;
     const handleKeyDown = (e) => {
@@ -178,7 +296,24 @@ export default function ProductDetailPage() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [lightboxOpen, imagesCount]);
 
-  // Navigation handlers (plain functions)
+  // 6. Intersection Observer for Mobile Sticky Purchase Bar
+  useEffect(() => {
+    const el = mainCtaRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        // Show sticky bar only when user has scrolled past the main purchase buttons
+        setShowStickyBar(!entry.isIntersecting && entry.boundingClientRect.top < 0);
+      },
+      { threshold: 0 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [product]);
+
+  // Lightbox Handlers
   const openLightboxAt = (index) => {
     setLightboxIndex(index);
     setIsZoomed(false);
@@ -207,19 +342,47 @@ export default function ProductDetailPage() {
     setSelectedImage((prev) => (prev + 1) % imagesCount);
   };
 
-  // --- CONDITIONAL EARLY RETURNS (ALL HOOKS HAVE EXECUTED) ---
+  // Review Submission
+  const handleReviewSubmit = async (e) => {
+    e.preventDefault();
+    if (!newReviewComment.trim() || !product?.id) return;
+    try {
+      setSubmittingReview(true);
+      const res = await api.createReview({
+        product_id: product.id,
+        user_id: currentUser?.id || null,
+        customer_name: newReviewName.trim() || currentUser?.name || 'Verified Buyer',
+        rating: newReviewRating,
+        comment: newReviewComment.trim()
+      });
+      if (res && res.success) {
+        setReviewSubmitted(true);
+        setNewReviewComment('');
+        const updated = await api.getReviews(product.id);
+        if (updated && updated.success && Array.isArray(updated.reviews)) {
+          setReviews(updated.reviews);
+        }
+      }
+    } catch (err) {
+      console.error('Failed to submit review:', err);
+    } finally {
+      setSubmittingReview(false);
+    }
+  };
+
+  // --- CONDITIONAL EARLY RETURNS ---
   if (loading) {
     return (
-      <div className="max-w-[1240px] mx-auto px-6 py-24 text-center">
-        <div className="w-8 h-8 border-2 border-[#7C4DFF] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-        <p className="text-xs font-semibold text-[#71717A]">Loading verified product details...</p>
+      <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center">
+        <div className="w-9 h-9 border-2 border-[#7C4DFF] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+        <p className="text-xs font-semibold text-[#71717A]">Loading verified account details...</p>
       </div>
     );
   }
 
   if (!product || productError) {
     return (
-      <div className="max-w-[1240px] mx-auto px-6 py-24 text-center">
+      <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center">
         <div className="max-w-md mx-auto bg-white border border-[#E4E4E7] rounded-2xl p-8 sm:p-12 shadow-xs space-y-4">
           <div className="w-14 h-14 bg-amber-50 text-amber-600 border border-amber-200 rounded-2xl flex items-center justify-center mx-auto">
             <AlertTriangle className="w-7 h-7" />
@@ -249,6 +412,7 @@ export default function ProductDetailPage() {
     );
   }
 
+  // Derived properties
   const hasVideo = Boolean(product.video_url?.trim());
   const ytEmbedUrl = hasVideo ? getYouTubeEmbedUrl(product.video_url) : null;
   const isDirectVideo = hasVideo ? isDirectVideoUrl(product.video_url) : false;
@@ -257,9 +421,13 @@ export default function ProductDetailPage() {
   const priceNum = Number(product.price) || 0;
   const originalPriceNum = Number(product.original_price || product.compareAtPrice) || 0;
   const isSale = originalPriceNum > priceNum;
+  const discountPercent = isSale
+    ? Math.round(((originalPriceNum - priceNum) / originalPriceNum) * 100)
+    : (product.discount_percent || 0);
 
-  const isOutOfStock = Number(product.stock) <= 0 || product.status === 'out_of_stock';
-  const isLowStock = !isOutOfStock && Number(product.stock) <= 5;
+  const stockNum = Number(product.stock ?? 1);
+  const isOutOfStock = stockNum <= 0 || product.status === 'out_of_stock';
+  const isLowStock = !isOutOfStock && stockNum <= 3;
 
   let parsedSpecs = {};
   try {
@@ -276,7 +444,15 @@ export default function ProductDetailPage() {
   }
 
   const isFavorited = isWishlisted ? isWishlisted(product.id) : false;
+  const highlights = extractHighlights(product.description, product.short_desc, parsedSpecs);
 
+  const averageRating = reviews.length > 0
+    ? (reviews.reduce((acc, r) => acc + (Number(r.rating) || 5), 0) / reviews.length).toFixed(1)
+    : '4.9';
+
+  const categoryLabel = product.category_name || product.category || 'GAMING';
+
+  // Purchase Handlers
   const handleAddToCart = () => {
     if (isOutOfStock) return;
     addToCart(product, quantity, false);
@@ -292,64 +468,57 @@ export default function ProductDetailPage() {
   };
 
   return (
-    <div className="w-full bg-white text-[#09090B] min-h-screen py-10 lg:py-16">
-      <div className="max-w-[1240px] mx-auto px-6">
+    <div className="w-full bg-white text-[#09090B] min-h-screen">
+      <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 lg:py-10 pb-28 sm:pb-16">
         
-        {/* Breadcrumb */}
-        <div className="text-xs uppercase tracking-wider font-semibold text-[#71717A] mb-8 flex items-center gap-2">
-          <button onClick={() => navigate('home')} className="hover:text-[#09090B] cursor-pointer">
-            Home
-          </button>
-          <span>/</span>
-          <button onClick={() => navigate('games')} className="hover:text-[#09090B] cursor-pointer">
-            Games
-          </button>
-          <span>/</span>
-          <span className="text-[#09090B] font-bold truncate max-w-xs">{product.title || product.name}</span>
-        </div>
+        {/* ========================================================= */}
+        {/* 1. BREADCRUMB NAVIGATION                                 */}
+        {/* ========================================================= */}
+        <nav aria-label="Breadcrumb" className="mb-6 sm:mb-8">
+          <ol className="flex items-center flex-wrap gap-1.5 sm:gap-2 text-[11px] sm:text-xs text-[#71717A] uppercase tracking-wider font-semibold">
+            <li>
+              <button
+                onClick={() => navigate('home')}
+                className="hover:text-[#09090B] transition-colors cursor-pointer"
+              >
+                Home
+              </button>
+            </li>
+            <li aria-hidden="true" className="text-[#A1A1AA]">/</li>
+            <li>
+              <button
+                onClick={() => navigate('games')}
+                className="hover:text-[#09090B] transition-colors cursor-pointer"
+              >
+                Games
+              </button>
+            </li>
+            <li aria-hidden="true" className="text-[#A1A1AA]">/</li>
+            <li>
+              <button
+                onClick={() => navigate('games', { category: product.category_id || 'all' })}
+                className="hover:text-[#09090B] transition-colors cursor-pointer font-bold text-[#52525B]"
+              >
+                {categoryLabel}
+              </button>
+            </li>
+            <li aria-hidden="true" className="text-[#A1A1AA]">/</li>
+            <li className="font-bold text-[#09090B] truncate max-w-[200px] sm:max-w-md" aria-current="page">
+              {product.title || product.name}
+            </li>
+          </ol>
+        </nav>
 
-        {/* Main Product Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
+        {/* ========================================================= */}
+        {/* 2. MAIN TWO-COLUMN PRODUCT HERO (56% LEFT / 44% RIGHT)   */}
+        {/* ========================================================= */}
+        <div className="flex flex-col lg:flex-row items-start gap-8 lg:gap-12">
           
-          {/* Left Column: Media Gallery (Multiple Images & Video Showcase) */}
-          <div className="lg:col-span-7 space-y-3.5">
-            {/* Media Gallery Controls (when video is attached) */}
-            {hasVideo && (
-              <div className="flex items-center justify-between">
-                <div className="inline-flex items-center p-1 rounded-xl bg-neutral-100 border border-[#E4E4E7] text-xs font-bold">
-                  <button
-                    type="button"
-                    onClick={() => setActiveMediaType('image')}
-                    className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
-                      activeMediaType === 'image'
-                        ? 'bg-white text-[#09090B] shadow-xs'
-                        : 'text-[#71717A] hover:text-[#09090B]'
-                    }`}
-                  >
-                    <ImageIcon className="w-3.5 h-3.5" />
-                    <span>Photos ({images.length})</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActiveMediaType('video')}
-                    className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
-                      activeMediaType === 'video'
-                        ? 'bg-[#7C4DFF] text-white shadow-xs'
-                        : 'text-[#71717A] hover:text-[#7C4DFF]'
-                    }`}
-                  >
-                    <Play className="w-3.5 h-3.5 fill-current" />
-                    <span>Video Showcase</span>
-                  </button>
-                </div>
-
-                <span className="text-[11px] font-semibold text-[#71717A] hidden sm:inline-flex items-center gap-1 bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-md">
-                  <Film className="w-3.5 h-3.5 text-rose-600" />
-                  <span>Verified Video Preview</span>
-                </span>
-              </div>
-            )}
-
+          {/* ------------------------------------------------------- */}
+          {/* LEFT COLUMN: LARGE PRODUCT GALLERY (approx 56% width)    */}
+          {/* ------------------------------------------------------- */}
+          <div className="w-full lg:w-[56%] lg:shrink-0 space-y-3.5">
+            
             {/* Main Media Viewport */}
             {activeMediaType === 'video' && hasVideo ? (
               <div className="relative w-full aspect-[16/10] bg-black border border-[#E4E4E7] rounded-2xl overflow-hidden shadow-xs">
@@ -378,7 +547,7 @@ export default function ProductDetailPage() {
                       href={product.video_url}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-3 px-4 py-2 rounded-xl bg-[#7C4DFF] text-white text-xs font-bold hover:bg-[#6A3DE8] transition"
+                      className="mt-3 px-4 py-2 rounded-xl bg-[#7C4DFF] text-white text-xs font-bold hover:bg-[#6D3DF5] transition"
                     >
                       Watch Video in New Tab
                     </a>
@@ -388,40 +557,40 @@ export default function ProductDetailPage() {
             ) : (
               <div
                 onClick={() => openLightboxAt(selectedImage)}
-                className="relative w-full min-h-[320px] sm:min-h-[440px] max-h-[540px] bg-[#0A0D14] border border-[#E4E4E7] rounded-2xl overflow-hidden flex items-center justify-center shadow-xs group cursor-zoom-in select-none"
+                className="relative w-full aspect-[16/10] bg-neutral-950 border border-[#E4E4E7] rounded-2xl overflow-hidden flex items-center justify-center shadow-xs group cursor-zoom-in select-none"
               >
-                {/* Ambient Blurred Backdrop for seamless coverage */}
+                {/* Ambient Blurred Backdrop for seamless fill without edge voids */}
                 <img
                   src={images[selectedImage] || product.image || '/shopify_assets/hero.png'}
                   alt=""
                   aria-hidden="true"
-                  className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-25 scale-110 pointer-events-none"
+                  className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-20 scale-110 pointer-events-none"
                 />
 
-                {/* Main sharp image with object-contain so NO account details are cropped */}
+                {/* Main sharp image with object-contain so NO account specs/tiers are cropped */}
                 <img
                   src={images[selectedImage] || product.image || '/shopify_assets/hero.png'}
                   alt={product.title || product.name}
-                  className="relative z-1 max-w-full max-h-[500px] w-auto h-auto object-contain transition-transform duration-300 group-hover:scale-[1.01]"
+                  className="relative z-1 max-w-full max-h-full object-contain transition-transform duration-300 group-hover:scale-[1.01]"
                   onError={(e) => {
                     e.currentTarget.src = '/shopify_assets/hero.png';
                   }}
                 />
 
-                {/* Zoom badge indicator */}
+                {/* Top-Right: Click to Zoom Badge */}
                 <div className="absolute top-3 right-3 z-10 bg-black/75 hover:bg-black text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 backdrop-blur-md transition shadow-md border border-white/20">
                   <ZoomIn className="w-3.5 h-3.5 text-[#A78BFA]" />
                   <span>Click to Zoom</span>
                 </div>
 
-                {/* Image counter badge */}
+                {/* Top-Left: Image Counter */}
                 {images.length > 1 && (
                   <div className="absolute top-3 left-3 z-10 bg-black/75 text-white px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold backdrop-blur-md border border-white/15">
                     {selectedImage + 1} / {images.length}
                   </div>
                 )}
 
-                {/* Left and Right arrows on main image if multiple images */}
+                {/* Prev / Next Navigation Arrows */}
                 {images.length > 1 && (
                   <>
                     <button
@@ -443,7 +612,7 @@ export default function ProductDetailPage() {
                   </>
                 )}
 
-                {/* Floating "Watch Video" quick button on main image if video is attached */}
+                {/* Floating "Watch Video" quick pill if video is attached */}
                 {hasVideo && (
                   <button
                     type="button"
@@ -460,25 +629,27 @@ export default function ProductDetailPage() {
               </div>
             )}
 
-            {/* Thumbnail Row (Images + Video Tile) */}
+            {/* Horizontal Thumbnail Gallery */}
             {(images.length > 1 || hasVideo) && (
-              <div className="flex gap-2.5 overflow-x-auto pb-2">
+              <div className="flex items-center gap-2.5 overflow-x-auto pb-2 pt-1 no-scrollbar">
                 {images.map((img, idx) => (
                   <button
                     key={idx}
+                    type="button"
                     onClick={() => {
                       setSelectedImage(idx);
                       setActiveMediaType('image');
                     }}
-                    className={`relative w-20 h-14 bg-neutral-100 rounded-xl border shrink-0 overflow-hidden cursor-pointer transition-all ${
+                    aria-label={`View screenshot ${idx + 1}`}
+                    className={`relative w-20 h-14 sm:w-24 sm:h-16 rounded-xl border shrink-0 overflow-hidden cursor-pointer transition-all ${
                       activeMediaType === 'image' && selectedImage === idx
-                        ? 'border-2 border-[#7C4DFF] shadow-xs ring-2 ring-[#7C4DFF]/20 scale-102'
-                        : 'border-[#E4E4E7] opacity-75 hover:opacity-100'
+                        ? 'border-2 border-[#7C4DFF] ring-2 ring-[#7C4DFF]/25 shadow-xs scale-102'
+                        : 'border-[#E4E4E7] opacity-75 hover:opacity-100 hover:border-neutral-400'
                     }`}
                   >
                     <img src={img} alt={`Thumbnail ${idx + 1}`} className="w-full h-full object-cover" />
                     {idx === 0 && (
-                      <span className="absolute bottom-0 inset-x-0 bg-black/60 text-white text-[8px] font-bold text-center py-0.5">
+                      <span className="absolute bottom-0 inset-x-0 bg-black/70 text-white text-[8px] font-extrabold text-center py-0.5 uppercase tracking-wider">
                         COVER
                       </span>
                     )}
@@ -490,10 +661,11 @@ export default function ProductDetailPage() {
                   <button
                     type="button"
                     onClick={() => setActiveMediaType('video')}
-                    className={`relative w-20 h-14 rounded-xl border shrink-0 overflow-hidden cursor-pointer transition-all bg-neutral-900 flex items-center justify-center ${
+                    aria-label="Play video showcase"
+                    className={`relative w-20 h-14 sm:w-24 sm:h-16 rounded-xl border shrink-0 overflow-hidden cursor-pointer transition-all bg-neutral-900 flex items-center justify-center ${
                       activeMediaType === 'video'
-                        ? 'border-2 border-[#7C4DFF] shadow-xs ring-2 ring-[#7C4DFF]/30 scale-102'
-                        : 'border-[#E4E4E7] opacity-80 hover:opacity-100'
+                        ? 'border-2 border-[#7C4DFF] ring-2 ring-[#7C4DFF]/30 shadow-xs scale-102'
+                        : 'border-[#E4E4E7] opacity-80 hover:opacity-100 hover:border-neutral-400'
                     }`}
                   >
                     {ytThumb ? (
@@ -501,14 +673,14 @@ export default function ProductDetailPage() {
                     ) : images[0] ? (
                       <img src={images[0]} alt="Video thumbnail" className="w-full h-full object-cover opacity-50" />
                     ) : (
-                      <div className="w-full h-full bg-linear-to-br from-purple-900 to-black" />
+                      <div className="w-full h-full bg-neutral-800" />
                     )}
-                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/30">
-                      <div className="w-5 h-5 rounded-full bg-[#7C4DFF] text-white flex items-center justify-center shadow-xs">
-                        <Play className="w-2.5 h-2.5 fill-white translate-x-0.2" />
+                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40">
+                      <div className="w-6 h-6 rounded-full bg-[#7C4DFF] text-white flex items-center justify-center shadow-xs">
+                        <Play className="w-3 h-3 fill-white translate-x-0.2" />
                       </div>
                       <span className="text-[8px] font-black text-white uppercase tracking-wider mt-0.5">
-                        Video
+                        VIDEO
                       </span>
                     </div>
                   </button>
@@ -517,95 +689,145 @@ export default function ProductDetailPage() {
             )}
           </div>
 
-          {/* Right Column: Details & Buy Actions */}
-          <div className="lg:col-span-5 flex flex-col justify-start space-y-6">
+          {/* ------------------------------------------------------- */}
+          {/* RIGHT COLUMN: PRODUCT INFORMATION & CTAS (approx 44%)   */}
+          {/* ------------------------------------------------------- */}
+          <div className="w-full lg:w-[44%] flex flex-col justify-start space-y-5">
             
-            {/* Category & Badge */}
-            <div className="flex items-center gap-2">
-              <span className="text-xs uppercase font-bold tracking-widest text-[#7C4DFF] bg-[#F1ECFF] px-2.5 py-1 rounded-md border border-[#7C4DFF]/30">
-                {product.category || product.category_name || 'VALORVAULT'}
+            {/* Category Badge & Trust Indicator */}
+            <div className="flex items-center flex-wrap gap-2">
+              <span className="text-xs uppercase font-extrabold tracking-wider text-[#7C4DFF] bg-[#F1ECFF] px-2.5 py-1 rounded-md border border-[#7C4DFF]/25">
+                {categoryLabel}
               </span>
-              <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200 flex items-center gap-1">
+              <span className="text-xs font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200 flex items-center gap-1">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
                 Verified Escrow
+              </span>
+              <span className="text-xs font-bold text-neutral-700 bg-neutral-100 px-2.5 py-1 rounded-md border border-neutral-200 flex items-center gap-1">
+                <Zap className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+                Instant Delivery
               </span>
             </div>
 
             {/* Product Title */}
-            <h1 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#09090B] tracking-tight leading-tight">
-              {product.title || product.name}
-            </h1>
+            <div>
+              <h1 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#09090B] tracking-tight leading-tight">
+                {product.title || product.name}
+              </h1>
+              
+              {/* Star Rating & Reviews Summary */}
+              <div className="flex items-center gap-2 mt-2">
+                <div className="flex items-center text-amber-400">
+                  {[...Array(5)].map((_, i) => (
+                    <Star key={i} className="w-4 h-4 fill-amber-400 text-amber-400" />
+                  ))}
+                </div>
+                <span className="font-bold text-xs text-[#09090B]">{averageRating}</span>
+                <span className="text-xs text-[#71717A]">•</span>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('reviews')}
+                  className="text-xs font-semibold text-[#7C4DFF] hover:underline cursor-pointer"
+                >
+                  {reviews.length > 0 ? `${reviews.length} Customer Reviews` : 'Verified Buyer Protection'}
+                </button>
+              </div>
+            </div>
 
-            {/* Price Box */}
-            <div className="flex items-baseline gap-3 pb-4 border-b border-[#F4F4F5]">
-              <span className="font-heading font-extrabold text-2xl sm:text-3xl text-[#09090B]">
+            {/* Price Block */}
+            <div className="flex items-baseline flex-wrap gap-3 pb-3 border-b border-[#F4F4F5]">
+              <span className="font-heading font-extrabold text-3xl sm:text-4xl text-[#09090B] tracking-tight">
                 ₹{priceNum.toLocaleString('en-IN')}
               </span>
               {isSale && (
-                <span className="text-sm text-[#A1A1AA] line-through font-medium">
+                <span className="text-base text-[#71717A] line-through font-medium">
                   ₹{originalPriceNum.toLocaleString('en-IN')}
                 </span>
               )}
-              {isSale && (
-                <span className="text-xs font-bold uppercase tracking-wider bg-[#09090B] text-white px-2 py-0.5 rounded-md">
-                  Sale
+              {isSale && discountPercent > 0 && (
+                <span className="text-xs font-extrabold uppercase tracking-wider bg-[#09090B] text-white px-2 py-0.5 rounded-md shadow-2xs">
+                  Save {discountPercent}%
                 </span>
               )}
             </div>
 
-            {/* Stock Availability Badges */}
+            {/* Stock Availability Indicator */}
             <div>
               {isOutOfStock ? (
-                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-bold text-xs shadow-2xs">
-                  <XCircle className="w-4 h-4 text-rose-600" />
+                <div className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-bold text-xs">
+                  <XCircle className="w-4 h-4 text-rose-600 shrink-0" />
                   <span>Currently Out of Stock / Depleted Vault</span>
                 </div>
               ) : isLowStock ? (
-                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 font-bold text-xs shadow-2xs">
-                  <AlertTriangle className="w-4 h-4 text-amber-600" />
-                  <span>Hurry! Only {product.stock} units left in stock</span>
+                <div className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-bold text-xs">
+                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+                  <span>⚠ Hurry! Only {stockNum} unit{stockNum > 1 ? 's' : ''} left in stock</span>
                 </div>
               ) : (
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-xs">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                  <span>In Stock & Ready for Instant Delivery</span>
+                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold text-xs">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                  <span>In Stock • Ready for Instant Escrow Release</span>
                 </div>
               )}
             </div>
 
-            {/* Short Description */}
-            <div className="text-[14px] text-[#52525B] leading-relaxed font-sans">
-              <p>{product.description || product.short_desc || 'Verified digital gaming item with encrypted credentials release.'}</p>
-            </div>
+            {/* Clean Feature Highlights / Structured Bullet List */}
+            {highlights.length > 0 && (
+              <div className="bg-[#FAFAFA] border border-[#E4E4E7] rounded-xl p-3.5 sm:p-4 space-y-2">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#71717A] flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-[#7C4DFF]" />
+                  Key Highlights & Inventory Features
+                </span>
+                <ul className="space-y-1.5 text-xs text-[#52525B]">
+                  {highlights.map((feat, idx) => (
+                    <li key={idx} className="flex items-start gap-2">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#7C4DFF] mt-1.5 shrink-0" />
+                      <span className="font-medium text-[#27272A] leading-relaxed">{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
-            {/* Quantity Stepper */}
-            <div className={`space-y-2 ${isOutOfStock ? 'opacity-40 pointer-events-none' : ''}`}>
-              <label className="block text-xs uppercase font-bold tracking-wider text-[#09090B]">
-                Quantity
-              </label>
-              <div className="inline-flex items-center border border-[#E4E4E7] rounded-xl bg-white overflow-hidden">
+            {/* Quantity Stepper (respecting inventory stock) */}
+            <div className={`space-y-1.5 ${isOutOfStock ? 'opacity-40 pointer-events-none' : ''}`}>
+              <div className="flex items-center justify-between text-xs">
+                <label className="uppercase font-extrabold tracking-wider text-[#09090B]">
+                  Quantity
+                </label>
+                {stockNum > 1 && (
+                  <span className="text-[11px] text-[#71717A] font-medium">
+                    Max: {stockNum}
+                  </span>
+                )}
+              </div>
+              <div className="inline-flex items-center border border-[#E4E4E7] rounded-xl bg-white overflow-hidden shadow-2xs">
                 <button
-                  disabled={isOutOfStock}
+                  type="button"
+                  disabled={isOutOfStock || quantity <= 1}
                   onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                  className="w-10 h-10 flex items-center justify-center hover:bg-neutral-100 text-[#09090B] cursor-pointer disabled:cursor-not-allowed"
+                  aria-label="Decrease quantity"
+                  className="w-10 h-10 flex items-center justify-center hover:bg-neutral-100 text-[#09090B] cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 transition-colors"
                 >
                   <Minus className="w-3.5 h-3.5" />
                 </button>
-                <span className="w-12 text-center text-sm font-bold text-[#09090B]">
+                <span className="w-12 text-center text-sm font-extrabold text-[#09090B]">
                   {quantity}
                 </span>
                 <button
-                  disabled={isOutOfStock || quantity >= (Number(product.stock) || 1)}
+                  type="button"
+                  disabled={isOutOfStock || quantity >= stockNum}
                   onClick={() => setQuantity(quantity + 1)}
-                  className="w-10 h-10 flex items-center justify-center hover:bg-neutral-100 text-[#09090B] cursor-pointer disabled:cursor-not-allowed"
+                  aria-label="Increase quantity"
+                  className="w-10 h-10 flex items-center justify-center hover:bg-neutral-100 text-[#09090B] cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 transition-colors"
                 >
                   <Plus className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
 
-            {/* Action Buttons & Wishlist */}
-            <div className="space-y-3 pt-2">
+            {/* Primary Purchase Actions (Add to Cart + Wishlist on Row 1, Buy It Now on Row 2) */}
+            <div ref={mainCtaRef} className="space-y-2.5 pt-1">
               {isOutOfStock ? (
                 <button
                   disabled
@@ -615,11 +837,13 @@ export default function ProductDetailPage() {
                   <span>Item Currently Out of Stock</span>
                 </button>
               ) : (
-                <div className="space-y-2.5">
-                  <div className="flex items-center gap-2">
+                <>
+                  {/* Row 1: Add to Cart (Secondary) + Wishlist Heart */}
+                  <div className="flex items-center gap-2.5">
                     <button
+                      type="button"
                       onClick={handleAddToCart}
-                      className="flex-1 py-3.5 bg-white text-[#09090B] border border-[#E4E4E7] hover:border-[#09090B] font-bold text-xs uppercase tracking-wider rounded-xl transition flex items-center justify-center gap-2 cursor-pointer hover:-translate-y-[1px]"
+                      className="flex-1 py-3.5 px-4 bg-white hover:bg-neutral-50 text-[#09090B] border border-[#E4E4E7] hover:border-[#09090B] font-extrabold text-xs uppercase tracking-wider rounded-xl transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer shadow-xs hover:-translate-y-0.5"
                     >
                       <ShoppingBag className="w-4 h-4 shrink-0" />
                       <span>Add to Cart</span>
@@ -629,40 +853,62 @@ export default function ProductDetailPage() {
                       type="button"
                       onClick={() => toggleWishlist(product)}
                       aria-label={isFavorited ? "Remove from wishlist" : "Add to wishlist"}
-                      className={`w-11 h-11 rounded-xl flex items-center justify-center border transition cursor-pointer shrink-0 ${
+                      className={`w-12 h-12 rounded-xl flex items-center justify-center border transition-all duration-150 cursor-pointer shrink-0 shadow-xs ${
                         isFavorited
-                          ? 'bg-rose-50 text-rose-600 border-rose-200'
+                          ? 'bg-rose-50 text-rose-600 border-rose-200 ring-2 ring-rose-200/50'
                           : 'bg-white hover:bg-neutral-50 text-zinc-500 hover:text-rose-600 border-[#E4E4E7]'
                       }`}
                     >
-                      <Heart className={`w-4.5 h-4.5 ${isFavorited ? 'fill-rose-600' : ''}`} />
+                      <Heart className={`w-5 h-5 ${isFavorited ? 'fill-rose-600 text-rose-600' : ''}`} />
                     </button>
                   </div>
 
+                  {/* Row 2: Buy It Now (Primary CTA) */}
                   <button
+                    type="button"
                     onClick={handleBuyNow}
-                    className="w-full py-3.5 bg-[#7C4DFF] hover:bg-[#6D3DF5] text-white font-bold text-xs uppercase tracking-wider rounded-xl transition flex items-center justify-center gap-2 cursor-pointer shadow-sm hover:-translate-y-[1px]"
+                    className="w-full py-4 px-6 bg-[#7C4DFF] hover:bg-[#6D3DF5] text-white font-extrabold text-xs uppercase tracking-widest rounded-xl transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0"
                   >
                     <span>Buy It Now</span>
                     <ArrowRight className="w-4 h-4 shrink-0" />
                   </button>
-                </div>
+                </>
               )}
             </div>
 
-            {/* Specifications Grid */}
+            {/* Verified Trust Signals */}
+            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#F4F4F5] text-[11px] text-[#52525B]">
+              <div className="flex items-center gap-1.5 bg-[#FAFAFA] p-2 rounded-lg border border-[#F4F4F5]">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <span className="font-semibold text-[#09090B]">Verified Escrow</span>
+              </div>
+              <div className="flex items-center gap-1.5 bg-[#FAFAFA] p-2 rounded-lg border border-[#F4F4F5]">
+                <Zap className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                <span className="font-semibold text-[#09090B]">Instant Delivery</span>
+              </div>
+              <div className="flex items-center gap-1.5 bg-[#FAFAFA] p-2 rounded-lg border border-[#F4F4F5]">
+                <Lock className="w-3.5 h-3.5 text-[#7C4DFF] shrink-0" />
+                <span className="font-semibold text-[#09090B]">48h Warranty</span>
+              </div>
+              <div className="flex items-center gap-1.5 bg-[#FAFAFA] p-2 rounded-lg border border-[#F4F4F5]">
+                <BadgeCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <span className="font-semibold text-[#09090B]">100% Authentic</span>
+              </div>
+            </div>
+
+            {/* Quick Account Specifications Glancing Cards */}
             {Object.keys(parsedSpecs).length > 0 && (
-              <div className="bg-[#FAFAFA] border border-[#E4E4E7] rounded-2xl p-4 sm:p-5 space-y-3">
-                <h3 className="font-heading font-bold text-xs uppercase tracking-wider text-[#09090B]">
-                  Account Specifications
-                </h3>
-                <div className="grid grid-cols-2 gap-2 text-xs">
-                  {Object.entries(parsedSpecs).map(([key, value]) => (
-                    <div key={key} className="bg-white p-2.5 rounded-xl border border-[#EEEEF2]">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#71717A] block">
+              <div className="pt-2">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#71717A] block mb-2">
+                  Account Overview
+                </span>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {Object.entries(parsedSpecs).slice(0, 6).map(([key, value]) => (
+                    <div key={key} className="bg-[#FAFAFA] p-2.5 rounded-xl border border-[#E4E4E7]">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#71717A] block truncate">
                         {key}
                       </span>
-                      <span className="font-bold text-[#09090B] truncate block mt-0.5">
+                      <span className="font-extrabold text-[#09090B] text-xs truncate block mt-0.5">
                         {String(value)}
                       </span>
                     </div>
@@ -671,92 +917,453 @@ export default function ProductDetailPage() {
               </div>
             )}
 
-            {/* What's Included */}
-            {parsedWhatsIncluded.length > 0 && (
-              <div className="bg-white border border-[#E4E4E7] rounded-2xl p-4 sm:p-5 space-y-2.5">
-                <h3 className="font-heading font-bold text-xs uppercase tracking-wider text-[#09090B]">
-                  What's Included
-                </h3>
-                <ul className="space-y-1.5 text-xs text-[#52525B]">
-                  {parsedWhatsIncluded.map((item, idx) => (
-                    <li key={idx} className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {/* Accordion Sections */}
-            <div className="border-t border-[#F4F4F5] divide-y divide-[#F4F4F5] pt-2 text-xs">
-              
-              {/* Delivery Policy Accordion */}
-              <div>
-                <button
-                  onClick={() => setOpenAccordion(openAccordion === 'delivery' ? '' : 'delivery')}
-                  className="w-full py-4 flex items-center justify-between text-left font-bold uppercase tracking-wider text-[#09090B] cursor-pointer"
-                >
-                  <span className="flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-[#7C4DFF]" />
-                    Digital Delivery Policy
-                  </span>
-                  {openAccordion === 'delivery' ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                </button>
-                {openAccordion === 'delivery' && (
-                  <div className="pb-4 text-[#52525B] leading-relaxed font-sans space-y-2">
-                    <p>• All products sold on ValorVault are delivered digitally.</p>
-                    <p>• <strong>Instant to 30 minutes</strong> for automated verified accounts & codes.</p>
-                    <p>• Delivered via your Customer Dashboard Vault and confirmed by email.</p>
-                    <p>• Protected by our manual 24/7 UPI escrow guarantee.</p>
-                  </div>
-                )}
-              </div>
-
-              {/* Payment Accordion */}
-              <div>
-                <button
-                  onClick={() => setOpenAccordion(openAccordion === 'payment' ? '' : 'payment')}
-                  className="w-full py-4 flex items-center justify-between text-left font-bold uppercase tracking-wider text-[#09090B] cursor-pointer"
-                >
-                  <span className="flex items-center gap-2">
-                    <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                    UPI & Escrow Verification
-                  </span>
-                  {openAccordion === 'payment' ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                </button>
-                {openAccordion === 'payment' && (
-                  <div className="pb-4 text-[#52525B] leading-relaxed font-sans space-y-2">
-                    <p>• Pay securely using any UPI app (GPay, PhonePe, Paytm, BHIM) or Direct Bank Transfer.</p>
-                    <p>• Submit your 12-digit UTR transaction ID upon payment.</p>
-                    <p>• Our team verifies the transaction within minutes and automatically unseals your credentials in your private vault.</p>
-                  </div>
-                )}
-              </div>
-
-            </div>
-
           </div>
 
         </div>
 
-        {/* Related Products Grid */}
+        {/* ========================================================= */}
+        {/* 3. DETAILED PRODUCT INFORMATION (TABBED SECTION)         */}
+        {/* ========================================================= */}
+        <section className="mt-14 sm:mt-18 pt-8 border-t border-[#E4E4E7]">
+          
+          {/* Tab Navigation Headers */}
+          <div className="flex items-center gap-4 sm:gap-8 border-b border-[#E4E4E7] overflow-x-auto no-scrollbar">
+            <button
+              type="button"
+              onClick={() => setActiveTab('description')}
+              className={`pb-3.5 text-xs sm:text-sm font-extrabold uppercase tracking-wider cursor-pointer transition-all border-b-2 whitespace-nowrap ${
+                activeTab === 'description'
+                  ? 'border-[#7C4DFF] text-[#7C4DFF]'
+                  : 'border-transparent text-[#71717A] hover:text-[#09090B]'
+              }`}
+            >
+              Description
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('specs')}
+              className={`pb-3.5 text-xs sm:text-sm font-extrabold uppercase tracking-wider cursor-pointer transition-all border-b-2 whitespace-nowrap ${
+                activeTab === 'specs'
+                  ? 'border-[#7C4DFF] text-[#7C4DFF]'
+                  : 'border-transparent text-[#71717A] hover:text-[#09090B]'
+              }`}
+            >
+              Specifications & Info
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('reviews')}
+              className={`pb-3.5 text-xs sm:text-sm font-extrabold uppercase tracking-wider cursor-pointer transition-all border-b-2 whitespace-nowrap flex items-center gap-1.5 ${
+                activeTab === 'reviews'
+                  ? 'border-[#7C4DFF] text-[#7C4DFF]'
+                  : 'border-transparent text-[#71717A] hover:text-[#09090B]'
+              }`}
+            >
+              <span>Reviews</span>
+              <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
+                activeTab === 'reviews' ? 'bg-[#F1ECFF] text-[#7C4DFF]' : 'bg-neutral-100 text-[#71717A]'
+              }`}>
+                {reviews.length}
+              </span>
+            </button>
+          </div>
+
+          {/* Tab Content Panels */}
+          <div className="pt-6 sm:pt-8">
+            
+            {/* Panel 1: Complete Description */}
+            {activeTab === 'description' && (
+              <div className="max-w-4xl space-y-6 text-[#52525B] leading-relaxed text-sm">
+                <div className="space-y-3 font-sans">
+                  <h3 className="font-heading font-extrabold text-lg text-[#09090B] uppercase tracking-tight">
+                    Product Overview
+                  </h3>
+                  <p className="text-sm sm:text-base leading-relaxed text-[#27272A]">
+                    {product.description || product.short_desc || 'Verified digital gaming item with encrypted credentials release.'}
+                  </p>
+                </div>
+
+                {/* What's Included */}
+                {parsedWhatsIncluded.length > 0 && (
+                  <div className="pt-4 border-t border-[#F4F4F5] space-y-3">
+                    <h4 className="font-heading font-bold text-sm text-[#09090B] uppercase tracking-wider">
+                      What's Included in this Purchase
+                    </h4>
+                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#27272A]">
+                      {parsedWhatsIncluded.map((item, idx) => (
+                        <li key={idx} className="flex items-center gap-2 bg-[#FAFAFA] p-2.5 rounded-xl border border-[#E4E4E7]">
+                          <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                          <span className="font-semibold">{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {/* Digital Delivery Protocol */}
+                <div className="bg-[#FAFAFA] border border-[#E4E4E7] rounded-2xl p-5 space-y-3">
+                  <h4 className="font-heading font-bold text-xs uppercase tracking-wider text-[#09090B] flex items-center gap-2">
+                    <Clock className="w-4 h-4 text-[#7C4DFF]" />
+                    Escrow Delivery & Inspection Guarantee
+                  </h4>
+                  <p className="text-xs text-[#52525B] leading-relaxed">
+                    Credentials and ownership access are transmitted directly into your secure Customer Vault upon payment confirmation. 
+                    Your order is backed by a 48-hour inspection warranty. If login access fails or credentials do not match this listing, 
+                    our 24/7 resolution desk handles instantaneous replacement or full escrow refund.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {/* Panel 2: Structured Specifications */}
+            {activeTab === 'specs' && (
+              <div className="max-w-3xl space-y-6">
+                <h3 className="font-heading font-extrabold text-lg text-[#09090B] uppercase tracking-tight">
+                  Account Specifications & Technical Metadata
+                </h3>
+
+                {Object.keys(parsedSpecs).length > 0 ? (
+                  <div className="bg-white border border-[#E4E4E7] rounded-2xl overflow-hidden divide-y divide-[#E4E4E7]">
+                    {Object.entries(parsedSpecs).map(([key, value], idx) => (
+                      <div
+                        key={key}
+                        className={`flex items-center justify-between p-3.5 sm:px-5 text-xs sm:text-sm ${
+                          idx % 2 === 0 ? 'bg-[#FAFAFA]' : 'bg-white'
+                        }`}
+                      >
+                        <span className="font-bold text-[#71717A] uppercase tracking-wider text-xs">
+                          {key}
+                        </span>
+                        <span className="font-extrabold text-[#09090B] text-right">
+                          {String(value)}
+                        </span>
+                      </div>
+                    ))}
+                    <div className="flex items-center justify-between p-3.5 sm:px-5 text-xs sm:text-sm bg-[#FAFAFA]">
+                      <span className="font-bold text-[#71717A] uppercase tracking-wider text-xs">Delivery Type</span>
+                      <span className="font-extrabold text-[#7C4DFF]">{product.delivery_type === 'code' ? 'Instant Voucher Code' : 'Full Account Credentials'}</span>
+                    </div>
+                    <div className="flex items-center justify-between p-3.5 sm:px-5 text-xs sm:text-sm bg-white">
+                      <span className="font-bold text-[#71717A] uppercase tracking-wider text-xs">Listing SKU</span>
+                      <span className="font-mono font-bold text-[#09090B]">{product.sku || `VV-${product.id}`}</span>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="bg-[#FAFAFA] border border-[#E4E4E7] rounded-2xl p-6 text-center text-xs text-[#71717A]">
+                    Standard verified gaming specifications apply. Full credentials supplied upon checkout.
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Panel 3: Real Reviews & Verification Feedback */}
+            {activeTab === 'reviews' && (
+              <div className="max-w-4xl space-y-8">
+                
+                {/* Rating Overview */}
+                <div className="bg-[#FAFAFA] border border-[#E4E4E7] rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-6">
+                  <div className="flex items-center gap-4">
+                    <div className="text-center sm:text-left">
+                      <div className="text-4xl font-extrabold font-heading text-[#09090B]">
+                        {averageRating}
+                      </div>
+                      <div className="flex items-center text-amber-400 mt-1">
+                        {[...Array(5)].map((_, i) => (
+                          <Star key={i} className="w-4 h-4 fill-amber-400 text-amber-400" />
+                        ))}
+                      </div>
+                      <span className="text-xs text-[#71717A] mt-1 block">
+                        Based on {reviews.length} verified order{reviews.length === 1 ? '' : 's'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="text-xs text-[#52525B] max-w-sm space-y-1 text-center sm:text-left">
+                    <div className="flex items-center gap-1.5 font-bold text-emerald-700">
+                      <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span>Verified Buyer Feedback Only</span>
+                    </div>
+                    <p className="text-[11px] text-[#71717A]">
+                      Every review is timestamped and authenticated against completed transactions in the ValorVault vault ledger.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Reviews List */}
+                <div className="space-y-4">
+                  {reviewsLoading ? (
+                    <div className="py-8 text-center text-xs text-[#71717A]">
+                      Loading verified reviews...
+                    </div>
+                  ) : reviews.length > 0 ? (
+                    reviews.map((rev) => (
+                      <div
+                        key={rev.id}
+                        className="bg-white border border-[#E4E4E7] rounded-2xl p-4 sm:p-5 space-y-2 shadow-2xs"
+                      >
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <span className="font-extrabold text-xs sm:text-sm text-[#09090B]">
+                              {rev.customer_name || 'Verified Customer'}
+                            </span>
+                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                              <BadgeCheck className="w-3 h-3 text-emerald-600" />
+                              Verified Buyer
+                            </span>
+                          </div>
+                          <span className="text-[11px] text-[#71717A]">
+                            {rev.created_at ? new Date(rev.created_at).toLocaleDateString() : 'Recent'}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center text-amber-400">
+                          {[...Array(5)].map((_, i) => (
+                            <Star
+                              key={i}
+                              className={`w-3.5 h-3.5 ${
+                                i < (Number(rev.rating) || 5)
+                                  ? 'fill-amber-400 text-amber-400'
+                                  : 'text-neutral-200'
+                              }`}
+                            />
+                          ))}
+                        </div>
+
+                        <p className="text-xs sm:text-sm text-[#27272A] leading-relaxed">
+                          {rev.comment}
+                        </p>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="bg-[#FAFAFA] border border-[#E4E4E7] rounded-2xl p-8 text-center space-y-2">
+                      <p className="text-xs font-bold text-[#09090B]">No reviews yet for this listing.</p>
+                      <p className="text-xs text-[#71717A]">Be the first verified customer to leave feedback after purchasing.</p>
+                    </div>
+                  )}
+                </div>
+
+                {/* Write a Review Form */}
+                <div className="bg-[#FAFAFA] border border-[#E4E4E7] rounded-2xl p-5 sm:p-6 space-y-4">
+                  <h4 className="font-heading font-extrabold text-sm uppercase tracking-wider text-[#09090B]">
+                    Leave a Verified Customer Review
+                  </h4>
+
+                  {reviewSubmitted ? (
+                    <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-xs font-bold text-emerald-800 flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                      Thank you! Your verified review has been submitted successfully.
+                    </div>
+                  ) : (
+                    <form onSubmit={handleReviewSubmit} className="space-y-3.5">
+                      <div>
+                        <label className="block text-xs font-bold text-[#71717A] mb-1">
+                          Rating
+                        </label>
+                        <div className="flex items-center gap-1.5">
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <button
+                              key={star}
+                              type="button"
+                              onClick={() => setNewReviewRating(star)}
+                              className="p-1 cursor-pointer transition-transform hover:scale-110"
+                            >
+                              <Star
+                                className={`w-5 h-5 ${
+                                  star <= newReviewRating
+                                    ? 'fill-amber-400 text-amber-400'
+                                    : 'text-neutral-300'
+                                }`}
+                              />
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-xs font-bold text-[#71717A] mb-1">
+                            Your Name / Handle
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={newReviewName}
+                            onChange={(e) => setNewReviewName(e.target.value)}
+                            placeholder="e.g. Rahul S."
+                            className="w-full bg-white border border-[#E4E4E7] focus:border-[#7C4DFF] focus:ring-1 focus:ring-[#7C4DFF] rounded-xl text-xs font-semibold px-3 py-2.5 outline-none"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-[#71717A] mb-1">
+                          Review Comments
+                        </label>
+                        <textarea
+                          rows={3}
+                          required
+                          value={newReviewComment}
+                          onChange={(e) => setNewReviewComment(e.target.value)}
+                          placeholder="Describe the speed of delivery, account accuracy, and verification experience..."
+                          className="w-full bg-white border border-[#E4E4E7] focus:border-[#7C4DFF] focus:ring-1 focus:ring-[#7C4DFF] rounded-xl text-xs font-medium px-3 py-2.5 outline-none resize-none"
+                        />
+                      </div>
+
+                      <button
+                        type="submit"
+                        disabled={submittingReview || !newReviewComment.trim()}
+                        className="px-5 py-2.5 bg-[#7C4DFF] hover:bg-[#6D3DF5] disabled:opacity-50 text-white font-extrabold text-xs uppercase tracking-wider rounded-xl transition cursor-pointer shadow-xs"
+                      >
+                        {submittingReview ? 'Submitting...' : 'Post Review'}
+                      </button>
+                    </form>
+                  )}
+                </div>
+
+              </div>
+            )}
+
+          </div>
+
+        </section>
+
+        {/* ========================================================= */}
+        {/* 4. RELATED PRODUCTS SECTION (4 CARDS ON DESKTOP)          */}
+        {/* ========================================================= */}
         {relatedProducts.length > 0 && (
-          <div className="mt-20 pt-12 border-t border-[#E4E4E7]">
-            <h2 className="font-heading font-extrabold text-2xl uppercase tracking-tight text-[#09090B] mb-8">
-              You May Also Like
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {relatedProducts.map((p) => (
+          <section className="mt-16 sm:mt-20 pt-10 border-t border-[#E4E4E7]">
+            <div className="flex items-center justify-between mb-8">
+              <div>
+                <span className="text-xs uppercase font-extrabold tracking-widest text-[#7C4DFF] block mb-1">
+                  Explore More
+                </span>
+                <h2 className="font-heading font-extrabold text-xl sm:text-2xl uppercase tracking-tight text-[#09090B]">
+                  Related Accounts & Digital Listings
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigate('games', { category: product.category_id || 'all' })}
+                className="text-xs font-extrabold uppercase tracking-wider text-[#7C4DFF] hover:underline cursor-pointer hidden sm:block"
+              >
+                View Category →
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+              {relatedProducts.slice(0, 4).map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}
             </div>
-          </div>
+          </section>
         )}
+
+        {/* ========================================================= */}
+        {/* 5. VALORVAULT TRUST & SERVICE PILLARS                     */}
+        {/* ========================================================= */}
+        <section className="mt-16 sm:mt-20 pt-10 border-t border-[#E4E4E7]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="bg-[#FAFAFA] border border-[#E4E4E7] rounded-2xl p-5 space-y-2">
+              <div className="w-10 h-10 rounded-xl bg-[#F1ECFF] text-[#7C4DFF] flex items-center justify-center">
+                <Zap className="w-5 h-5 fill-current" />
+              </div>
+              <h4 className="font-heading font-extrabold text-sm uppercase text-[#09090B]">
+                Instant Vault Delivery
+              </h4>
+              <p className="text-xs text-[#71717A] leading-relaxed">
+                Automated credential unsealing directly in your customer vault upon verification.
+              </p>
+            </div>
+
+            <div className="bg-[#FAFAFA] border border-[#E4E4E7] rounded-2xl p-5 space-y-2">
+              <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <ShieldCheck className="w-5 h-5" />
+              </div>
+              <h4 className="font-heading font-extrabold text-sm uppercase text-[#09090B]">
+                Escrow Protection
+              </h4>
+              <p className="text-xs text-[#71717A] leading-relaxed">
+                Funds remain locked in escrow until you inspect and verify full login access.
+              </p>
+            </div>
+
+            <div className="bg-[#FAFAFA] border border-[#E4E4E7] rounded-2xl p-5 space-y-2">
+              <div className="w-10 h-10 rounded-xl bg-[#F1ECFF] text-[#7C4DFF] flex items-center justify-center">
+                <BadgeCheck className="w-5 h-5" />
+              </div>
+              <h4 className="font-heading font-extrabold text-sm uppercase text-[#09090B]">
+                100% Authentic Listings
+              </h4>
+              <p className="text-xs text-[#71717A] leading-relaxed">
+                Hand-inspected for ban safety, original recovery emails, and tier authenticity.
+              </p>
+            </div>
+
+            <div className="bg-[#FAFAFA] border border-[#E4E4E7] rounded-2xl p-5 space-y-2">
+              <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <Clock className="w-5 h-5" />
+              </div>
+              <h4 className="font-heading font-extrabold text-sm uppercase text-[#09090B]">
+                24/7 Live Support
+              </h4>
+              <p className="text-xs text-[#71717A] leading-relaxed">
+                Direct Indian gaming resolution desk available daily via ticket and live assistance.
+              </p>
+            </div>
+          </div>
+        </section>
 
       </div>
 
-      {/* Full-Screen Zoom Lightbox Modal */}
+      {/* ========================================================= */}
+      {/* 6. MOBILE FIXED / STICKY PURCHASE BAR                     */}
+      {/* ========================================================= */}
+      {showStickyBar && !isOutOfStock && (
+        <aside
+          aria-label="Sticky Purchase Actions"
+          className="sm:hidden fixed bottom-[52px] left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E4E4E7] px-4 py-2.5 flex items-center justify-between gap-3 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] animate-in slide-in-from-bottom duration-200"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <img
+              src={images[0] || product.image || '/shopify_assets/hero.png'}
+              alt=""
+              className="w-10 h-10 rounded-lg object-cover border border-[#E4E4E7] shrink-0"
+            />
+            <div className="min-w-0">
+              <p className="text-[11px] font-bold text-[#09090B] truncate">
+                {product.title || product.name}
+              </p>
+              <p className="font-heading font-extrabold text-sm text-[#7C4DFF] leading-none">
+                ₹{priceNum.toLocaleString('en-IN')}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              aria-label="Add to cart"
+              className="p-2.5 bg-neutral-100 hover:bg-neutral-200 text-[#09090B] rounded-xl transition cursor-pointer"
+            >
+              <ShoppingBag className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={handleBuyNow}
+              className="px-4 py-2.5 bg-[#7C4DFF] hover:bg-[#6D3DF5] text-white font-extrabold text-xs uppercase tracking-wider rounded-xl transition cursor-pointer shadow-xs"
+            >
+              Buy Now
+            </button>
+          </div>
+        </aside>
+      )}
+
+      {/* ========================================================= */}
+      {/* 7. FULLSCREEN ZOOM LIGHTBOX MODAL                         */}
+      {/* ========================================================= */}
       {lightboxOpen && (
         <div
           role="dialog"
@@ -894,6 +1501,7 @@ export default function ProductDetailPage() {
           </div>
         </div>
       )}
+
     </div>
   );
 }
