@@ -2291,24 +2291,39 @@ app.post(['/api/orders', '/api/checkout'], (req, res) => {
 
         // For single-use digital products (accounts, codes), reserve unallocated vault items
         if (['account', 'code'].includes(itm.delivery_type)) {
-          const availableVault = db.prepare(`
-            SELECT id FROM inventory_vault
-            WHERE product_id = ? AND is_allocated = 0 AND (status = 'AVAILABLE' OR status IS NULL)
-            LIMIT ?
-          `).all(itm.product_id, itm.quantity);
+          // Check if this product uses pre-staged vault inventory
+          const vaultStats = db.prepare(`
+            SELECT COUNT(*) as count FROM inventory_vault WHERE product_id = ?
+          `).get(itm.product_id);
+          const totalVaultCount = vaultStats ? vaultStats.count : 0;
 
-          if (availableVault.length < itm.quantity) {
-            throw new Error(`Insufficient digital vault inventory for "${itm.product_name}". Single-use item already reserved.`);
-          }
+          if (totalVaultCount > 0) {
+            // Product has pre-staged vault records: require enough genuinely available vault items for the requested quantity.
+            // Never allow a partial reservation to satisfy a multi-item order.
+            const availableVault = db.prepare(`
+              SELECT id FROM inventory_vault
+              WHERE product_id = ? AND is_allocated = 0 AND (status = 'AVAILABLE' OR status IS NULL)
+              LIMIT ?
+            `).all(itm.product_id, itm.quantity);
 
-          const reserveStmt = db.prepare(`
-            UPDATE inventory_vault
-            SET status = 'RESERVED', allocated_to_order_id = ?
-            WHERE id = ?
-          `);
-          for (const v of availableVault) {
-            reserveStmt.run(orderId, v.id);
+            if (availableVault.length < itm.quantity) {
+              throw new Error(`Insufficient digital vault inventory for "${itm.product_name}". Requested: ${itm.quantity}, available in vault: ${availableVault.length}.`);
+            }
+
+            const reserveStmt = db.prepare(`
+              UPDATE inventory_vault
+              SET status = 'RESERVED', allocated_to_order_id = ?
+              WHERE id = ? AND is_allocated = 0 AND (status = 'AVAILABLE' OR status IS NULL)
+            `);
+            for (const v of availableVault) {
+              const res = reserveStmt.run(orderId, v.id);
+              if (res.changes === 0) {
+                throw new Error(`Vault item for "${itm.product_name}" was concurrently reserved. Please try again.`);
+              }
+            }
           }
+          // If totalVaultCount === 0: product relies on manual fulfillment or post-payment credentials dispatch.
+          // Atomic stock deduction has already succeeded above.
         }
 
         // If stock is now 0, update status to out_of_stock
@@ -4424,7 +4439,12 @@ app.use((err, req, res, next) => {
 });
 
 // Start Server
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`🚀 ValorVault backend running on port ${PORT}`);
-});
+if (process.env.NODE_ENV !== 'test') {
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`🚀 ValorVault backend running on port ${PORT}`);
+  });
+}
+
+export { app };
+export default app;
 

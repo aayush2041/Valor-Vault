@@ -38,5 +38,7 @@ lerna-debug.log*
 
 # Temporary / Scratch Files
 scratch/
+backups/
+*.sqlite3
 scraped_shopify.html
 test-workflow.js

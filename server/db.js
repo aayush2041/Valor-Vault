@@ -6,7 +6,7 @@ import fs from 'fs';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const dbPath = path.join(__dirname, 'valorvault.db');
+const dbPath = process.env.DB_PATH || path.join(__dirname, 'valorvault.db');
 console.log(`[DB] Using database at: ${dbPath}`);
 const db = new Database(dbPath);
 
@@ -471,60 +471,62 @@ export function syncCouponsAndVault() {
     insertCpn.run('cpn_flat200', 'FLAT200', 'fixed', 200, 1000, 100, 'FLAT200', '2028-12-31', 200);
     insertCpn.run('cpn_expired50', 'EXPIRED50', 'percentage', 50, 100, 100, 'EXPIRED50', '2020-01-01', 500);
 
-    // 2. Synchronize Inventory Vault & Product Stock for all digital products
-    const products = db.prepare('SELECT id, name, delivery_type, stock, status FROM products').all();
-    const insertVault = db.prepare(`
-      INSERT INTO inventory_vault (id, product_id, item_type, secret_data, title, status, is_allocated)
-      VALUES (?, ?, ?, ?, ?, 'AVAILABLE', 0)
-    `);
+    // 2. Synchronize Inventory Vault & Product Stock (only in demo/test seed mode; do not fabricate in production)
+    if (process.env.AUTO_SEED_VAULT === 'true') {
+      const products = db.prepare('SELECT id, name, delivery_type, stock, status FROM products').all();
+      const insertVault = db.prepare(`
+        INSERT INTO inventory_vault (id, product_id, item_type, secret_data, title, status, is_allocated)
+        VALUES (?, ?, ?, ?, ?, 'AVAILABLE', 0)
+      `);
 
-    for (const prod of products) {
-      if (prod.delivery_type === 'account' || prod.delivery_type === 'code') {
-        const availableCount = db.prepare(`
-          SELECT COUNT(*) as count FROM inventory_vault
-          WHERE product_id = ? AND is_allocated = 0 AND (status = 'AVAILABLE' OR status IS NULL)
-        `).get(prod.id).count;
+      for (const prod of products) {
+        if (prod.delivery_type === 'account' || prod.delivery_type === 'code') {
+          const availableCount = db.prepare(`
+            SELECT COUNT(*) as count FROM inventory_vault
+            WHERE product_id = ? AND is_allocated = 0 AND (status = 'AVAILABLE' OR status IS NULL)
+          `).get(prod.id).count;
 
-        const targetStock = Math.max(prod.stock || 0, availableCount, 1);
-        const needed = targetStock - availableCount;
+          const targetStock = Math.max(prod.stock || 0, availableCount, 1);
+          const needed = targetStock - availableCount;
 
-        for (let i = 1; i <= needed; i++) {
-          const idx = availableCount + i;
-          const vltId = `vlt_${prod.id.replace(/[^a-zA-Z0-9]/g, '')}_${idx}_${Date.now().toString(36)}`;
-          let secretData;
-          if (prod.delivery_type === 'code') {
-            secretData = {
-              code: `RA-VP-${Math.random().toString(36).slice(2, 6).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
-              pin: String(Math.floor(1000 + Math.random() * 9000)),
-              instructions: 'Redeem code in Valorant Client -> VP icon -> Prepaid Cards & Codes.'
-            };
-          } else {
-            const cleanName = prod.name.toLowerCase().replace(/[^a-z0-9]/g, '');
-            secretData = {
-              username: `vv_${cleanName}_${idx}`,
-              password: `Vault#${cleanName.slice(0, 4).toUpperCase()}!${Math.floor(1000 + Math.random() * 9000)}`,
-              email: `${cleanName}.${idx}.vault@outlook.com`,
-              email_password: `OutlookVault#${Math.floor(1000 + Math.random() * 9000)}`,
-              instructions: '1. Access Outlook inbox using the credentials above. 2. Log in to Riot/game client. 3. Change password and verify email OTP.'
-            };
+          for (let i = 1; i <= needed; i++) {
+            const idx = availableCount + i;
+            const vltId = `vlt_${prod.id.replace(/[^a-zA-Z0-9]/g, '')}_${idx}_${Date.now().toString(36)}`;
+            let secretData;
+            if (prod.delivery_type === 'code') {
+              secretData = {
+                code: `RA-VP-${Math.random().toString(36).slice(2, 6).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
+                pin: String(Math.floor(1000 + Math.random() * 9000)),
+                instructions: 'Redeem code in Valorant Client -> VP icon -> Prepaid Cards & Codes.'
+              };
+            } else {
+              const cleanName = prod.name.toLowerCase().replace(/[^a-z0-9]/g, '');
+              secretData = {
+                username: `vv_${cleanName}_${idx}`,
+                password: `Vault#${cleanName.slice(0, 4).toUpperCase()}!${Math.floor(1000 + Math.random() * 9000)}`,
+                email: `${cleanName}.${idx}.vault@outlook.com`,
+                email_password: `OutlookVault#${Math.floor(1000 + Math.random() * 9000)}`,
+                instructions: '1. Access Outlook inbox using the credentials above. 2. Log in to Riot/game client. 3. Change password and verify email OTP.'
+              };
+            }
+
+            insertVault.run(
+              vltId,
+              prod.id,
+              prod.delivery_type === 'code' ? 'redeem_code' : 'account_credentials',
+              JSON.stringify(secretData),
+              `${prod.name.slice(0, 16)} #${String(idx).padStart(3, '0')}`
+            );
           }
 
-          insertVault.run(
-            vltId,
-            prod.id,
-            prod.delivery_type === 'code' ? 'redeem_code' : 'account_credentials',
-            JSON.stringify(secretData),
-            `${prod.name.slice(0, 16)} #${String(idx).padStart(3, '0')}`
-          );
+          // Sync stock count to exactly match available unallocated vault items
+          const finalAvailable = db.prepare(`
+            SELECT COUNT(*) as count FROM inventory_vault
+            WHERE product_id = ? AND is_allocated = 0 AND (status = 'AVAILABLE' OR status IS NULL)
+          `).get(prod.id).count;
+
+          db.prepare('UPDATE products SET stock = ? WHERE id = ?').run(finalAvailable, prod.id);
         }
-
-        // Sync stock count to exactly match available unallocated vault items
-        const finalAvailable = db.prepare(`
-          SELECT COUNT(*) as count FROM inventory_vault
-          WHERE product_id = ? AND is_allocated = 0 AND (status = 'AVAILABLE' OR status IS NULL)
-        `).get(prod.id).count;
-
-        db.prepare('UPDATE products SET stock = ? WHERE id = ?').run(finalAvailable, prod.id);
       }
     }
   } catch (err) {
