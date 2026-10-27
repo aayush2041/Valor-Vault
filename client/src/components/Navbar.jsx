@@ -51,15 +51,15 @@ export default function Navbar() {
       ((page === 'games' || page === 'catalog') && (currentRoute.page === 'games' || currentRoute.page === 'catalog'));
     return `text-[13px] font-bold tracking-wider uppercase transition-all duration-150 cursor-pointer select-none py-1.5 relative ${
       isActive
-        ? 'text-[#F8FAFC] after:content-[""] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-[#7C4DFF] after:rounded-full'
-        : 'text-[#94A3B8] hover:text-[#F8FAFC]'
+        ? 'text-[#F3F5F8] after:content-[""] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-[#F3F5F8] after:rounded-full'
+        : 'text-[#94A3B8] hover:text-[#F3F5F8]'
     }`;
   };
 
   return (
     <>
       {/* Top Announcement Bar */}
-      <div className="bg-[#07080C] text-white text-[10px] sm:text-[11px] font-semibold py-1.5 sm:py-2 px-3 sm:px-4 text-center tracking-wider uppercase border-b border-[#1A1E2E]">
+      <div className="bg-[#07080C] text-white text-[10px] sm:text-[11px] font-semibold py-1.5 sm:py-2 px-3 sm:px-4 text-center tracking-wider uppercase border-b border-[#1E2533]">
         <div className="max-w-[1240px] mx-auto flex items-center justify-center gap-2">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
           <span className="text-slate-300 truncate">
@@ -70,13 +70,13 @@ export default function Navbar() {
       </div>
 
       {/* Main Header (64px mobile, 72px desktop) */}
-      <header className="sticky top-0 z-40 bg-[#0E1017]/95 backdrop-blur-md border-b border-[#222738] transition-all">
+      <header className="sticky top-0 z-40 bg-[#0E1017]/95 backdrop-blur-md border-b border-[#283142] transition-all">
         <div className="max-w-[1240px] mx-auto h-[64px] sm:h-[72px] px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-6">
           {/* Left: Mobile Menu Button & Brand Logo */}
           <div className="flex items-center gap-2 sm:gap-4">
             <button
               onClick={() => setMobileDrawerOpen(true)}
-              className="lg:hidden p-2 text-[#CBD5E1] hover:text-[#7C4DFF] hover:bg-[#1A1E2E] rounded-xl transition-colors cursor-pointer"
+              className="lg:hidden p-2 text-[#B0BAC9] hover:text-[#F3F5F8] hover:bg-[#171C26] rounded-xl transition-colors cursor-pointer"
               aria-label="Open Navigation Menu"
             >
               <Menu className="w-5 h-5" strokeWidth={2} />
@@ -96,8 +96,8 @@ export default function Navbar() {
                 }}
               />
               <div className="flex flex-col">
-                <span className="font-extrabold text-[19px] tracking-tight text-[#F8FAFC] uppercase leading-none font-heading">
-                  VALOR<span className="text-[#7C4DFF]">VAULT</span>
+                <span className="font-extrabold text-[19px] tracking-tight text-[#F3F5F8] uppercase leading-none font-heading">
+                  VALOR<span className="text-[#A7B4C8]">VAULT</span>
                 </span>
                 <span className="text-[9px] font-bold tracking-widest text-[#64748B] uppercase mt-0.5">
                   Gaming Vault
@@ -127,7 +127,7 @@ export default function Navbar() {
             {/* Search Icon Button */}
             <button
               onClick={() => setSearchModalOpen(true)}
-              className="p-2 text-[#CBD5E1] hover:text-[#7C4DFF] hover:bg-[#1A1E2E] rounded-xl cursor-pointer transition-colors flex items-center justify-center"
+              className="p-2 text-[#B0BAC9] hover:text-[#F3F5F8] hover:bg-[#171C26] rounded-xl cursor-pointer transition-colors flex items-center justify-center"
               title="Search catalog"
               aria-label="Search catalog"
             >
@@ -137,7 +137,7 @@ export default function Navbar() {
             {/* Wishlist Button */}
             <button
               onClick={() => navigate('account', { tab: 'wishlist' })}
-              className="relative p-2 text-[#CBD5E1] hover:text-[#7C4DFF] hover:bg-[#1A1E2E] rounded-xl cursor-pointer transition-colors flex items-center justify-center"
+              className="relative p-2 text-[#B0BAC9] hover:text-[#F3F5F8] hover:bg-[#171C26] rounded-xl cursor-pointer transition-colors flex items-center justify-center"
               title="Saved items"
               aria-label={`Wishlist with ${wishlistCount || 0} items`}
             >
@@ -152,12 +152,12 @@ export default function Navbar() {
             {/* Cart Icon & Sliding Drawer Trigger */}
             <button
               onClick={() => setIsCartOpen(true)}
-              className="relative p-2 text-[#CBD5E1] hover:text-[#7C4DFF] hover:bg-[#1A1E2E] rounded-xl cursor-pointer transition-colors flex items-center justify-center"
+              className="relative p-2 text-[#B0BAC9] hover:text-[#F3F5F8] hover:bg-[#171C26] rounded-xl cursor-pointer transition-colors flex items-center justify-center"
               aria-label={`Cart with ${cartCount} items`}
             >
               <ShoppingCart className="w-4.5 h-4.5" strokeWidth={2} />
               {cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-[#7C4DFF] text-white text-[10px] font-extrabold w-4.5 h-4.5 rounded-full flex items-center justify-center shadow-xs">
+                <span className="absolute -top-1 -right-1 bg-[#F3F5F8] text-[#0B0D12] text-[10px] font-extrabold w-4.5 h-4.5 rounded-full flex items-center justify-center shadow-xs">
                   {cartCount}
                 </span>
               )}
@@ -168,9 +168,9 @@ export default function Navbar() {
               <div className="relative" ref={userMenuRef}>
                 <button
                   onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                  className="flex items-center gap-1.5 py-1.5 px-2.5 sm:px-3 border border-[#282E42] hover:border-[#7C4DFF] text-[#F8FAFC] text-xs font-bold rounded-xl transition-all duration-150 hover:-translate-y-[1px] cursor-pointer bg-[#181C2A]"
+                  className="flex items-center gap-1.5 py-1.5 px-2.5 sm:px-3 border border-[#282E42] hover:border-[#7C4DFF] text-[#F3F5F8] text-xs font-bold rounded-xl transition-all duration-150 hover:-translate-y-[1px] cursor-pointer bg-[#171C26]"
                 >
-                  <User className="w-3.5 h-3.5 text-[#7C4DFF]" strokeWidth={2} />
+                  <User className="w-3.5 h-3.5 text-[#B0BAC9]" strokeWidth={2} />
                   <span className="hidden sm:inline max-w-[90px] truncate">
                     {currentUser.name || currentUser.username}
                   </span>
@@ -178,11 +178,11 @@ export default function Navbar() {
                 </button>
 
                 {userDropdownOpen && (
-                  <div className="absolute right-0 mt-2 w-56 bg-[#12151F] border border-[#262C3F] rounded-2xl shadow-2xl z-50 py-2 animate-in fade-in duration-150">
-                    <div className="px-4 py-2 border-b border-[#222738]">
+                  <div className="absolute right-0 mt-2 w-56 bg-[#11151D] border border-[#262C3F] rounded-2xl shadow-2xl z-50 py-2 animate-in fade-in duration-150">
+                    <div className="px-4 py-2 border-b border-[#283142]">
                       <p className="text-[11px] text-[#94A3B8]">Signed in as</p>
-                      <p className="text-xs font-bold text-[#F8FAFC] truncate">{currentUser.email}</p>
-                      <span className="inline-block mt-1 text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#7C4DFF]/20 text-[#A78BFA] border border-[#7C4DFF]/30">
+                      <p className="text-xs font-bold text-[#F3F5F8] truncate">{currentUser.email}</p>
+                      <span className="inline-block mt-1 text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#171C26] text-[#B0BAC9] border border-[#283142]">
                         {currentUser.role}
                       </span>
                     </div>
@@ -193,7 +193,7 @@ export default function Navbar() {
                           setUserDropdownOpen(false);
                           navigate('account', { tab: 'overview' });
                         }}
-                        className="w-full text-left px-4 py-2 text-xs font-semibold text-[#CBD5E1] hover:text-[#F8FAFC] hover:bg-[#1A1E2E] flex items-center gap-2 cursor-pointer transition-colors"
+                        className="w-full text-left px-4 py-2 text-xs font-semibold text-[#B0BAC9] hover:text-[#F3F5F8] hover:bg-[#171C26] flex items-center gap-2 cursor-pointer transition-colors"
                       >
                         <User className="w-3.5 h-3.5 text-[#94A3B8]" />
                         Account Overview
@@ -204,7 +204,7 @@ export default function Navbar() {
                           setUserDropdownOpen(false);
                           navigate('account', { tab: 'orders' });
                         }}
-                        className="w-full text-left px-4 py-2 text-xs font-semibold text-[#CBD5E1] hover:text-[#F8FAFC] hover:bg-[#1A1E2E] flex items-center gap-2 cursor-pointer transition-colors"
+                        className="w-full text-left px-4 py-2 text-xs font-semibold text-[#B0BAC9] hover:text-[#F3F5F8] hover:bg-[#171C26] flex items-center gap-2 cursor-pointer transition-colors"
                       >
                         <Receipt className="w-3.5 h-3.5 text-[#94A3B8]" />
                         My Orders
@@ -215,7 +215,7 @@ export default function Navbar() {
                           setUserDropdownOpen(false);
                           navigate('account', { tab: 'deliveries' });
                         }}
-                        className="w-full text-left px-4 py-2 text-xs font-semibold text-[#CBD5E1] hover:text-[#F8FAFC] hover:bg-[#1A1E2E] flex items-center gap-2 cursor-pointer transition-colors"
+                        className="w-full text-left px-4 py-2 text-xs font-semibold text-[#B0BAC9] hover:text-[#F3F5F8] hover:bg-[#171C26] flex items-center gap-2 cursor-pointer transition-colors"
                       >
                         <Key className="w-3.5 h-3.5 text-emerald-400" />
                         Digital Vault
@@ -226,7 +226,7 @@ export default function Navbar() {
                           setUserDropdownOpen(false);
                           navigate('account', { tab: 'wishlist' });
                         }}
-                        className="w-full text-left px-4 py-2 text-xs font-semibold text-[#CBD5E1] hover:text-[#F8FAFC] hover:bg-[#1A1E2E] flex items-center gap-2 cursor-pointer transition-colors"
+                        className="w-full text-left px-4 py-2 text-xs font-semibold text-[#B0BAC9] hover:text-[#F3F5F8] hover:bg-[#171C26] flex items-center gap-2 cursor-pointer transition-colors"
                       >
                         <Heart className="w-3.5 h-3.5 text-rose-400" />
                         Wishlist ({wishlistCount || 0})
@@ -237,7 +237,7 @@ export default function Navbar() {
                           setUserDropdownOpen(false);
                           navigate('contact');
                         }}
-                        className="w-full text-left px-4 py-2 text-xs font-semibold text-[#CBD5E1] hover:text-[#F8FAFC] hover:bg-[#1A1E2E] flex items-center gap-2 cursor-pointer transition-colors"
+                        className="w-full text-left px-4 py-2 text-xs font-semibold text-[#B0BAC9] hover:text-[#F3F5F8] hover:bg-[#171C26] flex items-center gap-2 cursor-pointer transition-colors"
                       >
                         <Headphones className="w-3.5 h-3.5 text-[#94A3B8]" />
                         Support Desk
@@ -249,7 +249,7 @@ export default function Navbar() {
                             setUserDropdownOpen(false);
                             navigate('admin');
                           }}
-                          className="w-full text-left px-4 py-2 text-xs font-bold text-[#A78BFA] hover:bg-[#7C4DFF]/15 flex items-center gap-2 border-t border-[#222738] cursor-pointer transition-colors"
+                          className="w-full text-left px-4 py-2 text-xs font-bold text-[#B0BAC9] hover:bg-[#7C4DFF]/15 flex items-center gap-2 border-t border-[#283142] cursor-pointer transition-colors"
                         >
                           <Settings className="w-3.5 h-3.5" />
                           Admin Console
@@ -257,7 +257,7 @@ export default function Navbar() {
                       )}
                     </div>
 
-                    <div className="border-t border-[#222738] pt-1">
+                    <div className="border-t border-[#283142] pt-1">
                       <button
                         onClick={() => {
                           setUserDropdownOpen(false);
@@ -278,7 +278,7 @@ export default function Navbar() {
                   setAuthModalMode('login');
                   setAuthModalOpen(true);
                 }}
-                className="text-[11px] sm:text-xs uppercase font-bold tracking-wider px-3 sm:px-4 py-1.5 sm:py-2 bg-[#7C4DFF] hover:bg-[#6D3DF5] text-white rounded-xl shadow-xs transition-all duration-150 hover:-translate-y-[1px] cursor-pointer"
+                className="text-[11px] sm:text-xs uppercase font-bold tracking-wider px-3 sm:px-4 py-1.5 sm:py-2 bg-[#F3F5F8] hover:bg-white text-[#0B0D12] rounded-xl shadow-xs transition-all duration-150 hover:-translate-y-[1px] cursor-pointer"
               >
                 Log In
               </button>
@@ -297,19 +297,19 @@ export default function Navbar() {
           />
 
           {/* Drawer Content */}
-          <div className="relative w-full max-w-xs bg-[#0E1017] text-[#F8FAFC] h-full shadow-2xl flex flex-col justify-between z-10 animate-in slide-in-from-left duration-200 border-r border-[#222738]">
+          <div className="relative w-full max-w-xs bg-[#0E1017] text-[#F3F5F8] h-full shadow-2xl flex flex-col justify-between z-10 animate-in slide-in-from-left duration-200 border-r border-[#283142]">
             <div>
               {/* Header */}
-              <div className="flex items-center justify-between p-5 border-b border-[#222738]">
+              <div className="flex items-center justify-between p-5 border-b border-[#283142]">
                 <div className="flex items-center gap-2">
                   <img src="/shopify_assets/logo.png" alt="Logo" className="h-7 w-auto" />
-                  <span className="font-extrabold text-base tracking-tight uppercase font-heading text-[#F8FAFC]">
-                    VALOR<span className="text-[#7C4DFF]">VAULT</span>
+                  <span className="font-extrabold text-base tracking-tight uppercase font-heading text-[#F3F5F8]">
+                    VALOR<span className="text-[#A7B4C8]">VAULT</span>
                   </span>
                 </div>
                 <button
                   onClick={() => setMobileDrawerOpen(false)}
-                  className="p-1.5 text-[#94A3B8] hover:text-[#F8FAFC] rounded-lg cursor-pointer transition-colors"
+                  className="p-1.5 text-[#94A3B8] hover:text-[#F3F5F8] rounded-lg cursor-pointer transition-colors"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -322,7 +322,7 @@ export default function Navbar() {
                     navigate('home');
                     setMobileDrawerOpen(false);
                   }}
-                  className="text-sm font-bold uppercase tracking-wider text-[#CBD5E1] hover:text-[#7C4DFF] cursor-pointer py-2.5 border-b border-[#1A1E2E] transition-colors"
+                  className="text-sm font-bold uppercase tracking-wider text-[#B0BAC9] hover:text-[#F3F5F8] cursor-pointer py-2.5 border-b border-[#1E2533] transition-colors"
                 >
                   Home
                 </div>
@@ -331,7 +331,7 @@ export default function Navbar() {
                     navigate('games');
                     setMobileDrawerOpen(false);
                   }}
-                  className="text-sm font-bold uppercase tracking-wider text-[#CBD5E1] hover:text-[#7C4DFF] cursor-pointer py-2.5 border-b border-[#1A1E2E] transition-colors"
+                  className="text-sm font-bold uppercase tracking-wider text-[#B0BAC9] hover:text-[#F3F5F8] cursor-pointer py-2.5 border-b border-[#1E2533] transition-colors"
                 >
                   Browse Catalog
                 </div>
@@ -340,7 +340,7 @@ export default function Navbar() {
                     navigate('account', { tab: 'wishlist' });
                     setMobileDrawerOpen(false);
                   }}
-                  className="text-sm font-bold uppercase tracking-wider text-[#CBD5E1] hover:text-[#7C4DFF] cursor-pointer py-2.5 border-b border-[#1A1E2E] transition-colors flex items-center justify-between"
+                  className="text-sm font-bold uppercase tracking-wider text-[#B0BAC9] hover:text-[#F3F5F8] cursor-pointer py-2.5 border-b border-[#1E2533] transition-colors flex items-center justify-between"
                 >
                   <span>Wishlist</span>
                   {wishlistCount > 0 && (
@@ -354,7 +354,7 @@ export default function Navbar() {
                     navigate('process');
                     setMobileDrawerOpen(false);
                   }}
-                  className="text-sm font-bold uppercase tracking-wider text-[#CBD5E1] hover:text-[#7C4DFF] cursor-pointer py-2.5 border-b border-[#1A1E2E] transition-colors"
+                  className="text-sm font-bold uppercase tracking-wider text-[#B0BAC9] hover:text-[#F3F5F8] cursor-pointer py-2.5 border-b border-[#1E2533] transition-colors"
                 >
                   How it Works
                 </div>
@@ -363,7 +363,7 @@ export default function Navbar() {
                     navigate('contact');
                     setMobileDrawerOpen(false);
                   }}
-                  className="text-sm font-bold uppercase tracking-wider text-[#CBD5E1] hover:text-[#7C4DFF] cursor-pointer py-2.5 border-b border-[#1A1E2E] transition-colors"
+                  className="text-sm font-bold uppercase tracking-wider text-[#B0BAC9] hover:text-[#F3F5F8] cursor-pointer py-2.5 border-b border-[#1E2533] transition-colors"
                 >
                   Support Desk
                 </div>
@@ -371,7 +371,7 @@ export default function Navbar() {
             </div>
 
             {/* Bottom Actions */}
-            <div className="p-5 border-t border-[#222738] bg-[#0A0C12] space-y-3">
+            <div className="p-5 border-t border-[#283142] bg-[#0A0C12] space-y-3">
               {currentUser ? (
                 <div className="space-y-2">
                   <div className="text-[11px] text-[#94A3B8] font-semibold uppercase">
@@ -382,7 +382,7 @@ export default function Navbar() {
                       navigate('account');
                       setMobileDrawerOpen(false);
                     }}
-                    className="w-full py-2.5 bg-[#181C2A] hover:bg-[#202638] border border-[#282E42] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition cursor-pointer"
+                    className="w-full py-2.5 bg-[#171C26] hover:bg-[#202638] border border-[#282E42] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition cursor-pointer"
                   >
                     View Account & Orders
                   </button>
@@ -391,7 +391,7 @@ export default function Navbar() {
                       logoutUser();
                       setMobileDrawerOpen(false);
                     }}
-                    className="w-full py-2.5 border border-[#282E42] hover:border-rose-500/50 text-xs font-bold uppercase tracking-wider rounded-xl transition cursor-pointer text-red-400 bg-[#12151F]"
+                    className="w-full py-2.5 border border-[#282E42] hover:border-rose-500/50 text-xs font-bold uppercase tracking-wider rounded-xl transition cursor-pointer text-red-400 bg-[#11151D]"
                   >
                     Sign Out
                   </button>
@@ -403,7 +403,7 @@ export default function Navbar() {
                     setAuthModalOpen(true);
                     setMobileDrawerOpen(false);
                   }}
-                  className="w-full py-3 bg-[#7C4DFF] hover:bg-[#6D3DF5] text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-xs transition cursor-pointer"
+                  className="w-full py-3 bg-[#F3F5F8] hover:bg-white text-[#0B0D12] text-xs font-bold uppercase tracking-wider rounded-xl shadow-xs transition cursor-pointer"
                 >
                   Log In / Create Account
                 </button>

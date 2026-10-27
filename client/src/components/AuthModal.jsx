@@ -60,11 +60,11 @@ export default function AuthModal() {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-in fade-in duration-150">
-      <div className="relative w-full max-w-md bg-[#12151F] border border-[#262C3F] rounded-2xl shadow-2xl p-6 sm:p-8 space-y-6 text-[#F8FAFC]">
+      <div className="relative w-full max-w-md bg-[#11151D] border border-[#283142] rounded-2xl shadow-2xl p-6 sm:p-8 space-y-6 text-[#F3F5F8]">
         {/* Close Button */}
         <button
           onClick={() => setAuthModalOpen(false)}
-          className="absolute top-5 right-5 p-2 rounded-xl text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#1A1E2E] transition cursor-pointer"
+          className="absolute top-5 right-5 p-2 rounded-xl text-[#8793A6] hover:text-[#F3F5F8] hover:bg-[#1A1E2E] transition cursor-pointer"
           aria-label="Close"
         >
           <X className="w-5 h-5" />
@@ -72,13 +72,13 @@ export default function AuthModal() {
 
         {/* Brand & Header */}
         <div className="space-y-2 text-center">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#7C4DFF]/15 text-[#A78BFA] border border-[#7C4DFF]/30 mb-1">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#171C26] text-[#B0BAC9] border border-[#283142] mb-1">
             <Lock className="w-6 h-6" />
           </div>
-          <h2 className="text-2xl font-black text-[#F8FAFC] tracking-tight">
+          <h2 className="text-2xl font-black text-[#F3F5F8] tracking-tight">
             {authModalMode === 'login' ? 'Welcome Back' : 'Create an Account'}
           </h2>
-          <p className="text-xs text-[#94A3B8] leading-relaxed max-w-xs mx-auto">
+          <p className="text-xs text-[#8793A6] leading-relaxed max-w-xs mx-auto">
             {authModalMode === 'login'
               ? 'Sign in to access your digital vault and manage your orders.'
               : 'Sign up to purchase verified accounts and digital gaming products.'}
@@ -86,14 +86,14 @@ export default function AuthModal() {
         </div>
 
         {/* Mode Toggle */}
-        <div className="flex bg-[#0A0C12] border border-[#222738] rounded-xl p-1">
+        <div className="flex bg-[#0A0C12] border border-[#283142] rounded-xl p-1">
           <button
             type="button"
             onClick={() => setAuthModalMode('login')}
             className={`flex-1 py-2 text-xs font-bold rounded-lg transition cursor-pointer ${
               authModalMode === 'login'
-                ? 'bg-[#181C2A] text-[#F8FAFC] shadow-xs border border-[#282E42]'
-                : 'text-[#94A3B8] hover:text-[#F8FAFC]'
+                ? 'bg-[#171C26] text-[#F3F5F8] shadow-xs border border-[#282E42]'
+                : 'text-[#8793A6] hover:text-[#F3F5F8]'
             }`}
           >
             Sign In
@@ -103,8 +103,8 @@ export default function AuthModal() {
             onClick={() => setAuthModalMode('signup')}
             className={`flex-1 py-2 text-xs font-bold rounded-lg transition cursor-pointer ${
               authModalMode === 'signup'
-                ? 'bg-[#181C2A] text-[#F8FAFC] shadow-xs border border-[#282E42]'
-                : 'text-[#94A3B8] hover:text-[#F8FAFC]'
+                ? 'bg-[#171C26] text-[#F3F5F8] shadow-xs border border-[#282E42]'
+                : 'text-[#8793A6] hover:text-[#F3F5F8]'
             }`}
           >
             Register
@@ -116,7 +116,7 @@ export default function AuthModal() {
           {authModalMode === 'signup' && (
             <>
               <div>
-                <label className="block text-xs font-semibold text-[#CBD5E1] mb-1.5">
+                <label className="block text-xs font-semibold text-[#B0BAC9] mb-1.5">
                   Full Name
                 </label>
                 <div className="relative">
@@ -133,7 +133,7 @@ export default function AuthModal() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#CBD5E1] mb-1.5">
+                <label className="block text-xs font-semibold text-[#B0BAC9] mb-1.5">
                   Phone Number
                 </label>
                 <div className="relative">
@@ -152,7 +152,7 @@ export default function AuthModal() {
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-[#CBD5E1] mb-1.5">
+            <label className="block text-xs font-semibold text-[#B0BAC9] mb-1.5">
               Email Address
             </label>
             <div className="relative">
@@ -169,7 +169,7 @@ export default function AuthModal() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#CBD5E1] mb-1.5">
+            <label className="block text-xs font-semibold text-[#B0BAC9] mb-1.5">
               Password
             </label>
             <div className="relative">
@@ -187,7 +187,7 @@ export default function AuthModal() {
 
           {authModalMode === 'signup' && (
             <div>
-              <label className="block text-xs font-semibold text-[#CBD5E1] mb-1.5">
+              <label className="block text-xs font-semibold text-[#B0BAC9] mb-1.5">
                 Confirm Password
               </label>
               <div className="relative">
@@ -210,7 +210,7 @@ export default function AuthModal() {
             className="w-full btn-primary py-3 mt-2 text-sm flex items-center justify-center gap-2"
           >
             {loading ? (
-              <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              <div className="w-5 h-5 border-2 border-[#0B0D12] border-t-transparent rounded-full animate-spin" />
             ) : (
               <>
                 <span>{authModalMode === 'login' ? 'Sign In' : 'Create Account'}</span>
@@ -220,8 +220,8 @@ export default function AuthModal() {
           </button>
         </form>
 
-        <div className="text-center pt-2 border-t border-[#1E2335]">
-          <p className="text-xs text-[#94A3B8]">
+        <div className="text-center pt-2 border-t border-[#1E2533]">
+          <p className="text-xs text-[#8793A6]">
             {authModalMode === 'login' ? "Don't have an account? " : 'Already registered? '}
             <button
               type="button"

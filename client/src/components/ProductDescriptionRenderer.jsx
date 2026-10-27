@@ -129,49 +129,49 @@ function renderInlineContent(text) {
     const t = match[0];
     if (t.startsWith('***') && t.endsWith('***') && t.length > 6) {
       tokens.push(
-        <strong key={`bi-${keyCount++}`} className="font-bold text-[#09090B]">
+        <strong key={`bi-${keyCount++}`} className="font-bold text-[#F3F5F8]">
           <em className="italic">{t.slice(3, -3)}</em>
         </strong>
       );
     } else if (t.startsWith('___') && t.endsWith('___') && t.length > 6) {
       tokens.push(
-        <strong key={`bi-${keyCount++}`} className="font-bold text-[#09090B]">
+        <strong key={`bi-${keyCount++}`} className="font-bold text-[#F3F5F8]">
           <em className="italic">{t.slice(3, -3)}</em>
         </strong>
       );
     } else if (t.startsWith('**') && t.endsWith('**') && t.length > 4) {
       tokens.push(
-        <strong key={`b-${keyCount++}`} className="font-bold text-[#09090B]">
+        <strong key={`b-${keyCount++}`} className="font-bold text-[#F3F5F8]">
           {t.slice(2, -2)}
         </strong>
       );
     } else if (t.startsWith('__') && t.endsWith('__') && t.length > 4) {
       tokens.push(
-        <strong key={`b-${keyCount++}`} className="font-bold text-[#09090B]">
+        <strong key={`b-${keyCount++}`} className="font-bold text-[#F3F5F8]">
           {t.slice(2, -2)}
         </strong>
       );
     } else if (t.startsWith('*') && t.endsWith('*') && t.length > 2) {
       tokens.push(
-        <em key={`i-${keyCount++}`} className="italic text-[#3F3F46]">
+        <em key={`i-${keyCount++}`} className="italic text-[#B0BAC9]">
           {t.slice(1, -1)}
         </em>
       );
     } else if (t.startsWith('_') && t.endsWith('_') && t.length > 2) {
       tokens.push(
-        <em key={`i-${keyCount++}`} className="italic text-[#3F3F46]">
+        <em key={`i-${keyCount++}`} className="italic text-[#B0BAC9]">
           {t.slice(1, -1)}
         </em>
       );
     } else if (t.startsWith('`') && t.endsWith('`') && t.length > 2) {
       tokens.push(
-        <code key={`c-${keyCount++}`} className="px-1.5 py-0.5 rounded-md bg-[#F4F4F5] text-[#7C4DFF] font-mono text-xs font-semibold">
+        <code key={`c-${keyCount++}`} className="px-1.5 py-0.5 rounded-md bg-[#171C26] text-[#A7B4C8] border border-[#283142] font-mono text-xs font-semibold">
           {t.slice(1, -1)}
         </code>
       );
     } else if (t.startsWith('~~') && t.endsWith('~~') && t.length > 4) {
       tokens.push(
-        <span key={`s-${keyCount++}`} className="line-through text-[#71717A]">
+        <span key={`s-${keyCount++}`} className="line-through text-[#8793A6]">
           {t.slice(2, -2)}
         </span>
       );
@@ -205,7 +205,7 @@ export default function ProductDescriptionRenderer({
 }) {
   if (!content || (typeof content === 'string' && !content.trim())) {
     return (
-      <div className={`text-sm text-[#71717A] italic ${className}`}>
+      <div className={`text-sm text-[#8793A6] italic ${className}`}>
         Verified digital gaming item with encrypted credentials release.
       </div>
     );
@@ -214,32 +214,32 @@ export default function ProductDescriptionRenderer({
   const blocks = parseDescriptionBlocks(content);
 
   return (
-    <div className={`product-description-content text-sm sm:text-base text-[#27272A] leading-relaxed font-sans space-y-3 ${className}`}>
+    <div className={`product-description-content text-sm sm:text-base text-[#B0BAC9] leading-relaxed font-sans space-y-3 ${className}`}>
       {blocks.map((block, bIdx) => {
         if (block.type === 'heading') {
           switch (block.level) {
             case 1:
               return (
-                <h1 key={bIdx} className="font-heading font-black text-xl sm:text-2xl text-[#09090B] mt-5 mb-2.5 tracking-tight first:mt-0">
+                <h1 key={bIdx} className="font-heading font-black text-xl sm:text-2xl text-[#F3F5F8] mt-5 mb-2.5 tracking-tight first:mt-0">
                   {renderInlineContent(block.text)}
                 </h1>
               );
             case 2:
               return (
-                <h2 key={bIdx} className="font-heading font-extrabold text-lg sm:text-xl text-[#09090B] mt-4 mb-2 tracking-tight first:mt-0">
+                <h2 key={bIdx} className="font-heading font-extrabold text-lg sm:text-xl text-[#F3F5F8] mt-4 mb-2 tracking-tight first:mt-0">
                   {renderInlineContent(block.text)}
                 </h2>
               );
             case 3:
               return (
-                <h3 key={bIdx} className="font-heading font-bold text-base sm:text-lg text-[#09090B] mt-4 mb-2 tracking-tight first:mt-0">
+                <h3 key={bIdx} className="font-heading font-bold text-base sm:text-lg text-[#F3F5F8] mt-4 mb-2 tracking-tight first:mt-0">
                   {renderInlineContent(block.text)}
                 </h3>
               );
             case 4:
             default:
               return (
-                <h4 key={bIdx} className="font-heading font-bold text-sm sm:text-base text-[#09090B] mt-3 mb-1.5 uppercase tracking-wide first:mt-0">
+                <h4 key={bIdx} className="font-heading font-bold text-sm sm:text-base text-[#F3F5F8] mt-3 mb-1.5 uppercase tracking-wide first:mt-0">
                   {renderInlineContent(block.text)}
                 </h4>
               );
@@ -250,8 +250,8 @@ export default function ProductDescriptionRenderer({
           return (
             <ul key={bIdx} className="space-y-2 my-2.5 pl-0.5">
               {block.items.map((item, itemIdx) => (
-                <li key={itemIdx} className="flex items-start gap-2.5 text-sm sm:text-base text-[#27272A] leading-relaxed">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#7C4DFF] mt-2.5 shrink-0" />
+                <li key={itemIdx} className="flex items-start gap-2.5 text-sm sm:text-base text-[#B0BAC9] leading-relaxed">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#8793A6] mt-2.5 shrink-0" />
                   <span className="flex-1">{renderInlineContent(item)}</span>
                 </li>
               ))}
@@ -263,8 +263,8 @@ export default function ProductDescriptionRenderer({
           return (
             <ol key={bIdx} className="space-y-2 my-2.5 pl-0.5">
               {block.items.map((item, itemIdx) => (
-                <li key={itemIdx} className="flex items-start gap-2.5 text-sm sm:text-base text-[#27272A] leading-relaxed">
-                  <span className="font-mono font-bold text-xs text-[#7C4DFF] mt-1 shrink-0 min-w-[1.25rem]">
+                <li key={itemIdx} className="flex items-start gap-2.5 text-sm sm:text-base text-[#B0BAC9] leading-relaxed">
+                  <span className="font-mono font-bold text-xs text-[#8793A6] mt-1 shrink-0 min-w-[1.25rem]">
                     {itemIdx + 1}.
                   </span>
                   <span className="flex-1">{renderInlineContent(item)}</span>

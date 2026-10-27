@@ -13,13 +13,13 @@ export default function MobileBottomNav() {
   };
 
   return (
-    <nav className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#0E1017]/95 backdrop-blur-md border-t border-[#222738] px-2 py-1.5 flex items-center justify-around shadow-[0_-4px_20px_rgba(0,0,0,0.5)]">
+    <nav className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#0E1017]/95 backdrop-blur-md border-t border-[#283142] px-2 py-1.5 flex items-center justify-around shadow-[0_-4px_20px_rgba(0,0,0,0.5)]">
       {/* Home */}
       <button
         onClick={() => navigate('home')}
         aria-label="Home"
         className={`flex flex-col items-center justify-center gap-1 p-1 min-h-[44px] min-w-[48px] transition cursor-pointer ${
-          isActive('home') ? 'text-[#A78BFA]' : 'text-[#94A3B8] hover:text-[#F8FAFC]'
+          isActive('home') ? 'text-[#F3F5F8]' : 'text-[#8793A6] hover:text-[#F3F5F8]'
         }`}
       >
         <Home className="w-5 h-5" />
@@ -31,7 +31,7 @@ export default function MobileBottomNav() {
         onClick={() => navigate('games', { category: 'all' })}
         aria-label="Browse Catalog"
         className={`flex flex-col items-center justify-center gap-1 p-1 min-h-[44px] min-w-[48px] transition cursor-pointer ${
-          isActive('games') || isActive('catalog') ? 'text-[#A78BFA]' : 'text-[#94A3B8] hover:text-[#F8FAFC]'
+          isActive('games') || isActive('catalog') ? 'text-[#F3F5F8]' : 'text-[#8793A6] hover:text-[#F3F5F8]'
         }`}
       >
         <Gamepad2 className="w-5 h-5" />
@@ -43,7 +43,7 @@ export default function MobileBottomNav() {
         onClick={() => navigate('account', { tab: 'wishlist' })}
         aria-label={`Wishlist with ${wishlistCount || 0} items`}
         className={`relative flex flex-col items-center justify-center gap-1 p-1 min-h-[44px] min-w-[48px] transition cursor-pointer ${
-          isActive('account', 'wishlist') ? 'text-[#A78BFA]' : 'text-[#94A3B8] hover:text-[#F8FAFC]'
+          isActive('account', 'wishlist') ? 'text-[#F3F5F8]' : 'text-[#8793A6] hover:text-[#F3F5F8]'
         }`}
       >
         <Heart className="w-5 h-5" />
@@ -59,11 +59,11 @@ export default function MobileBottomNav() {
       <button
         onClick={() => setIsCartOpen(true)}
         aria-label={`Open Cart with ${cartCount || 0} items`}
-        className="relative flex flex-col items-center justify-center gap-1 p-1 min-h-[44px] min-w-[48px] transition cursor-pointer text-[#94A3B8] hover:text-[#F8FAFC]"
+        className="relative flex flex-col items-center justify-center gap-1 p-1 min-h-[44px] min-w-[48px] transition cursor-pointer text-[#8793A6] hover:text-[#F3F5F8]"
       >
         <ShoppingBag className="w-5 h-5" />
         {cartCount > 0 && (
-          <span className="absolute top-0.5 right-1.5 bg-[#7C4DFF] text-white text-[9px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center">
+          <span className="absolute top-0.5 right-1.5 bg-[#F3F5F8] text-[#0B0D12] text-[9px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center">
             {cartCount}
           </span>
         )}
@@ -81,7 +81,7 @@ export default function MobileBottomNav() {
         }}
         aria-label="User Account"
         className={`flex flex-col items-center justify-center gap-1 p-1 min-h-[44px] min-w-[48px] transition cursor-pointer ${
-          isActive('account') && !currentRoute.params?.tab ? 'text-[#A78BFA]' : 'text-[#94A3B8] hover:text-[#F8FAFC]'
+          isActive('account') && !currentRoute.params?.tab ? 'text-[#A78BFA]' : 'text-[#8793A6] hover:text-[#F3F5F8]'
         }`}
       >
         <User className="w-5 h-5" />

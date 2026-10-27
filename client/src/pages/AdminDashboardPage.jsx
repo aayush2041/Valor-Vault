@@ -3709,11 +3709,7 @@ export default function AdminDashboardPage() {
                         {displayImages.map((img, i) => (
                           <div key={i} className="relative w-14 h-10 rounded-lg overflow-hidden border border-[#E4E4E7] shrink-0">
                             <img src={img} alt="" className="w-full h-full object-cover" />
-                            {i === 0 && (
-                              <span className="absolute bottom-0 inset-x-0 bg-[#7C4DFF] text-white text-[8px] font-bold text-center py-0.2">
-                                COVER
-                              </span>
-                            )}
+                            
                           </div>
                         ))}
                       </div>

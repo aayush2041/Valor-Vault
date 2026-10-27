@@ -33,15 +33,15 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="bg-[#090A0F] min-h-[80vh] flex items-center justify-center px-4 py-16 text-[#F8FAFC]">
-      <div className="w-full max-w-md bg-[#12151F] border border-[#222738] rounded-2xl p-8 space-y-6 shadow-xl">
+    <div className="bg-[#0B0D12] min-h-[80vh] flex items-center justify-center px-4 py-16 text-[#F3F5F8]">
+      <div className="w-full max-w-md bg-[#11151D] border border-[#283142] rounded-2xl p-8 space-y-6 shadow-xl">
         {/* Brand Emblem & Heading */}
         <div className="text-center space-y-2">
           <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#8B5CF6]/20 text-[#8B5CF6] border border-[#8B5CF6]/30 mb-2 shadow-md">
             <Lock className="w-6 h-6" />
           </div>
-          <h1 className="text-2xl font-black text-[#F8FAFC] tracking-tight">Welcome Back</h1>
-          <p className="text-xs text-[#94A3B8] leading-relaxed max-w-xs mx-auto">
+          <h1 className="text-2xl font-black text-[#F3F5F8] tracking-tight">Welcome Back</h1>
+          <p className="text-xs text-[#8793A6] leading-relaxed max-w-xs mx-auto">
             Login to your ValorVault account to manage orders and access your digital vault.
           </p>
         </div>
@@ -49,7 +49,7 @@ export default function LoginPage() {
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           <div>
-            <label htmlFor="login-email-input" className="block text-[#CBD5E1] mb-1.5 font-bold">Email Address</label>
+            <label htmlFor="login-email-input" className="block text-[#B0BAC9] mb-1.5 font-bold">Email Address</label>
             <div className="relative">
               <Mail className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
@@ -60,14 +60,14 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@domain.com"
-                className="w-full bg-[#0E1017] border border-[#222738] focus:border-[#8B5CF6] focus:ring-1 focus:ring-[#8B5CF6] text-xs font-semibold text-[#F8FAFC] placeholder-[#64748B] rounded-xl pl-10 pr-4 py-3 outline-none transition"
+                className="w-full bg-[#0E1017] border border-[#283142] focus:border-[#3B475E] focus:ring-1 focus:ring-[#3B475E] text-xs font-semibold text-[#F3F5F8] placeholder-[#64748B] rounded-xl pl-10 pr-4 py-3 outline-none transition"
               />
             </div>
           </div>
 
           <div>
             <div className="flex justify-between items-center mb-1.5">
-              <label htmlFor="login-password-input" className="text-[#CBD5E1] font-bold">Password</label>
+              <label htmlFor="login-password-input" className="text-[#B0BAC9] font-bold">Password</label>
               <button
                 type="button"
                 onClick={() => addToast('Please reach out via the Support Desk to reset your password.', 'info')}
@@ -86,7 +86,7 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full bg-[#0E1017] border border-[#222738] focus:border-[#8B5CF6] focus:ring-1 focus:ring-[#8B5CF6] text-xs font-semibold text-[#F8FAFC] placeholder-[#64748B] rounded-xl pl-10 pr-4 py-3 outline-none transition"
+                className="w-full bg-[#0E1017] border border-[#283142] focus:border-[#3B475E] focus:ring-1 focus:ring-[#3B475E] text-xs font-semibold text-[#F3F5F8] placeholder-[#64748B] rounded-xl pl-10 pr-4 py-3 outline-none transition"
               />
             </div>
           </div>
@@ -95,7 +95,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#7C3AED] hover:from-[#7C3AED] hover:to-[#6D28D9] text-white font-extrabold text-xs transition shadow-lg flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              className="w-full py-3.5 px-4 rounded-xl bg-[#F3F5F8] hover:bg-white text-[#0B0D12] border border-white/20 font-extrabold text-xs transition shadow-lg flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
               <span>{loading ? 'Authenticating...' : 'Sign In'}</span>
               <ArrowRight className="w-4 h-4" />
@@ -103,7 +103,7 @@ export default function LoginPage() {
           </div>
         </form>
 
-        <div className="pt-2 border-t border-[#222738] text-center text-xs text-[#94A3B8]">
+        <div className="pt-2 border-t border-[#283142] text-center text-xs text-[#8793A6]">
           <span>Don't have an account? </span>
           <button
             onClick={() => navigate('signup')}

@@ -165,7 +165,7 @@ export default function CatalogPage() {
     maxPrice < 100000;
 
   return (
-    <div className="w-full bg-[#090A0F] text-[#CBD5E1] min-h-screen py-8 lg:py-12">
+    <div className="w-full bg-[#0B0D12] text-[#B0BAC9] min-h-screen py-8 lg:py-12">
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6">
         
         {/* Title Bar & Search */}
@@ -174,10 +174,10 @@ export default function CatalogPage() {
             <span className="text-xs font-extrabold uppercase tracking-widest text-[#A78BFA]">
               Official Catalog
             </span>
-            <h1 className="font-heading font-extrabold text-2xl sm:text-3xl lg:text-4xl uppercase tracking-tight text-[#F8FAFC] mt-1">
+            <h1 className="font-heading font-extrabold text-2xl sm:text-3xl lg:text-4xl uppercase tracking-tight text-[#F3F5F8] mt-1">
               Verified Gaming Inventory
             </h1>
-            <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
+            <p className="text-xs sm:text-sm text-[#8793A6] mt-1">
               Showing {sortedProducts.length} {sortedProducts.length === 1 ? 'verified listing' : 'verified listings'} with instant digital escrow release
             </p>
           </div>
@@ -201,7 +201,7 @@ export default function CatalogPage() {
                   setSearchQuery('');
                   setCurrentPage(1);
                 }}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#F8FAFC] cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8793A6] hover:text-[#F3F5F8] cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -223,8 +223,8 @@ export default function CatalogPage() {
                 }}
                 className={`text-xs font-bold uppercase tracking-wider px-3.5 py-2 rounded-xl transition-all duration-150 cursor-pointer shrink-0 ${
                   selectedCategory === cat.value
-                    ? 'bg-[#7C4DFF] text-white shadow-xs'
-                    : 'bg-[#12151F] text-[#CBD5E1] border border-[#222738] hover:border-[#7C4DFF] hover:text-[#F8FAFC]'
+                    ? 'bg-[#F3F5F8] text-[#0B0D12] shadow-xs font-bold'
+                    : 'bg-[#11151D] text-[#B0BAC9] border border-[#283142] hover:border-[#3B475E] hover:text-[#F3F5F8]'
                 }`}
               >
                 {cat.label}
@@ -244,14 +244,14 @@ export default function CatalogPage() {
           {/* Sort Dropdown & Filter Drawer Toggle */}
           <div className="flex items-center gap-2.5 self-end md:self-auto">
             <div className="flex items-center gap-2 text-xs font-semibold">
-              <span className="text-[#94A3B8] uppercase tracking-wider text-[11px]">Sort:</span>
+              <span className="text-[#8793A6] uppercase tracking-wider text-[11px]">Sort:</span>
               <select
                 value={sortBy}
                 onChange={(e) => {
                   setSortBy(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="px-3.5 py-2 border border-[#262C3F] focus:border-[#7C4DFF] rounded-xl text-xs font-bold uppercase bg-[#12151F] text-[#F8FAFC] outline-none cursor-pointer"
+                className="px-3.5 py-2 border border-[#283142] focus:border-[#3B475E] rounded-xl text-xs font-bold uppercase bg-[#11151D] text-[#F3F5F8] outline-none cursor-pointer"
               >
                 <option value="featured">Featured</option>
                 <option value="newest">Newest First</option>
@@ -267,7 +267,7 @@ export default function CatalogPage() {
               className={`flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3.5 py-2 border rounded-xl transition cursor-pointer ${
                 filterDrawerOpen
                   ? 'bg-[#7C4DFF]/20 text-[#A78BFA] border-[#7C4DFF]/40'
-                  : 'bg-[#12151F] text-[#F8FAFC] border-[#262C3F] hover:border-[#7C4DFF]'
+                  : 'bg-[#11151D] text-[#F3F5F8] border-[#283142] hover:border-[#3B475E]'
               }`}
             >
               <Filter className="w-3.5 h-3.5 text-[#A78BFA]" />
@@ -278,13 +278,13 @@ export default function CatalogPage() {
 
         {/* Collapsible Filter Drawer */}
         {filterDrawerOpen && (
-          <div className="p-5 sm:p-6 bg-[#12151F] border border-[#222738] rounded-2xl mb-8 shadow-md animate-in fade-in duration-150">
+          <div className="p-5 sm:p-6 bg-[#11151D] border border-[#283142] rounded-2xl mb-8 shadow-md animate-in fade-in duration-150">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-end">
               
               {/* Max Price Slider */}
               <div>
                 <div className="flex justify-between items-center mb-2">
-                  <label className="text-xs uppercase font-bold tracking-wider text-[#F8FAFC]">
+                  <label className="text-xs uppercase font-bold tracking-wider text-[#F3F5F8]">
                     Max Price
                   </label>
                   <span className="text-xs font-bold text-[#A78BFA] font-mono">
@@ -301,7 +301,7 @@ export default function CatalogPage() {
                     setMaxPrice(Number(e.target.value));
                     setCurrentPage(1);
                   }}
-                  className="w-full accent-[#7C4DFF] cursor-pointer"
+                  className="w-full accent-[#A7B4C8] cursor-pointer"
                 />
                 <div className="flex justify-between text-[11px] text-[#64748B] mt-1 font-mono">
                   <span>₹500</span>
@@ -311,7 +311,7 @@ export default function CatalogPage() {
 
               {/* Delivery Type */}
               <div>
-                <label className="block text-xs uppercase font-bold tracking-wider text-[#F8FAFC] mb-2">
+                <label className="block text-xs uppercase font-bold tracking-wider text-[#F3F5F8] mb-2">
                   Delivery Method
                 </label>
                 <select
@@ -320,7 +320,7 @@ export default function CatalogPage() {
                     setSelectedDeliveryType(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="w-full px-3 py-2 border border-[#262C3F] focus:border-[#7C4DFF] rounded-xl text-xs font-semibold bg-[#0E1017] text-[#F8FAFC] outline-none cursor-pointer"
+                  className="w-full px-3 py-2 border border-[#283142] focus:border-[#3B475E] rounded-xl text-xs font-semibold bg-[#0E1017] text-[#F3F5F8] outline-none cursor-pointer"
                 >
                   {deliveryTypes.map(d => (
                     <option key={d.value} value={d.value}>{d.label}</option>
@@ -330,7 +330,7 @@ export default function CatalogPage() {
 
               {/* In Stock Toggle */}
               <div className="flex items-center h-10">
-                <label className="flex items-center gap-2.5 text-xs font-bold uppercase tracking-wider cursor-pointer text-[#F8FAFC]">
+                <label className="flex items-center gap-2.5 text-xs font-bold uppercase tracking-wider cursor-pointer text-[#F3F5F8]">
                   <input
                     type="checkbox"
                     checked={inStockOnly}
@@ -338,7 +338,7 @@ export default function CatalogPage() {
                       setInStockOnly(e.target.checked);
                       setCurrentPage(1);
                     }}
-                    className="w-4 h-4 accent-[#7C4DFF] rounded cursor-pointer"
+                    className="w-4 h-4 accent-[#A7B4C8] rounded cursor-pointer"
                   />
                   <span>In Stock Only</span>
                 </label>
@@ -363,7 +363,7 @@ export default function CatalogPage() {
         {loading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {[...Array(8)].map((_, i) => (
-              <div key={i} className="bg-[#12151F] border border-[#222738] rounded-2xl overflow-hidden p-4 space-y-3 animate-pulse">
+              <div key={i} className="bg-[#11151D] border border-[#283142] rounded-2xl overflow-hidden p-4 space-y-3 animate-pulse">
                 <div className="w-full aspect-[16/10] bg-[#1A1E2E] rounded-xl" />
                 <div className="h-4 bg-[#1A1E2E] rounded w-1/3" />
                 <div className="h-5 bg-[#1A1E2E] rounded w-4/5" />
@@ -373,14 +373,14 @@ export default function CatalogPage() {
             ))}
           </div>
         ) : sortedProducts.length === 0 ? (
-          <div className="py-20 text-center border border-dashed border-[#262C3F] bg-[#12151F] rounded-3xl p-8 max-w-lg mx-auto space-y-4">
-            <div className="w-14 h-14 rounded-2xl bg-[#7C4DFF]/15 text-[#A78BFA] border border-[#7C4DFF]/30 flex items-center justify-center mx-auto">
+          <div className="py-20 text-center border border-dashed border-[#283142] bg-[#11151D] rounded-3xl p-8 max-w-lg mx-auto space-y-4">
+            <div className="w-14 h-14 rounded-2xl bg-[#171C26] text-[#B0BAC9] border border-[#283142] flex items-center justify-center mx-auto">
               <PackageX className="w-7 h-7" />
             </div>
-            <h3 className="font-heading font-extrabold text-xl uppercase text-[#F8FAFC]">
+            <h3 className="font-heading font-extrabold text-xl uppercase text-[#F3F5F8]">
               No matching listings found
             </h3>
-            <p className="text-xs text-[#94A3B8] leading-relaxed">
+            <p className="text-xs text-[#8793A6] leading-relaxed">
               We couldn't find any products matching your current search or filters. Try clearing your filters or searching with different keywords.
             </p>
             <div className="pt-2">
@@ -403,7 +403,7 @@ export default function CatalogPage() {
             {/* Responsive Pagination Controls */}
             {totalPages > 1 && (
               <div className="mt-12 pt-6 border-t border-[#1A1E2E] flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div className="text-xs text-[#94A3B8] font-medium order-2 sm:order-1">
+                <div className="text-xs text-[#8793A6] font-medium order-2 sm:order-1">
                   Showing {Math.min((currentPage - 1) * ITEMS_PER_PAGE + 1, sortedProducts.length)}–{Math.min(currentPage * ITEMS_PER_PAGE, sortedProducts.length)} of {sortedProducts.length} items
                 </div>
 
@@ -434,8 +434,8 @@ export default function CatalogPage() {
                           aria-label={`Page ${pageNum}`}
                           className={`w-8 h-8 rounded-xl flex items-center justify-center transition cursor-pointer ${
                             currentPage === pageNum
-                              ? 'bg-[#7C4DFF] text-white shadow-xs'
-                              : 'bg-[#12151F] text-[#CBD5E1] border border-[#262C3F] hover:border-[#7C4DFF] hover:text-[#F8FAFC]'
+                              ? 'bg-[#F3F5F8] text-[#0B0D12] shadow-xs font-bold'
+                              : 'bg-[#11151D] text-[#B0BAC9] border border-[#283142] hover:border-[#3B475E] hover:text-[#F3F5F8]'
                           }`}
                         >
                           {pageNum}
@@ -444,7 +444,7 @@ export default function CatalogPage() {
                     })}
                   </div>
 
-                  <span className="sm:hidden text-xs font-bold text-[#F8FAFC] px-2">
+                  <span className="sm:hidden text-xs font-bold text-[#F3F5F8] px-2">
                     Page {currentPage} of {totalPages}
                   </span>
 
