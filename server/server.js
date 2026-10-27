@@ -6,6 +6,7 @@ import fs from 'fs';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import db, { initDatabase } from './db.js';
+import { handleOptimizedImage, warmProductImageCache } from './imageOptimizer.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -234,10 +235,16 @@ if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
 }
 app.use('/uploads', express.static(uploadsDir, {
-  maxAge: '7d',
+  maxAge: '30d',
   etag: true,
-  lastModified: true
+  lastModified: true,
+  setHeaders: (res) => {
+    res.setHeader('Cache-Control', 'public, max-age=2592000, immutable');
+  }
 }));
+
+// High-Performance On-The-Fly WebP / Optimized Image Delivery Endpoint
+app.get('/api/images/optimized', handleOptimizedImage);
 
 // Multer Storage Configuration
 const storage = multer.diskStorage({
@@ -4441,7 +4448,10 @@ app.use((err, req, res, next) => {
 // Start Server
 if (process.env.NODE_ENV !== 'test') {
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`🚀 ValorVault backend running on port ${PORT}`);
+    console.log(`🛡️ ValorVault backend running on port ${PORT}`);
+    warmProductImageCache(db).catch(err => {
+      console.warn('[Server] Background image warming notice:', err.message);
+    });
   });
 }
 

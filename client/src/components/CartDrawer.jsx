@@ -1,4 +1,5 @@
 import React from 'react';
+import { getOptimizedImageUrl } from '../utils/mediaUtils';
 import { useStore } from '../context/StoreContext';
 import { ShoppingBag, X, Trash2, ArrowRight, ShieldCheck, Plus, Minus } from 'lucide-react';
 
@@ -31,27 +32,27 @@ export default function CartDrawer() {
       {/* Backdrop */}
       <div
         onClick={() => setIsCartOpen(false)}
-        className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity"
       />
 
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
-        <div className="w-screen max-w-md bg-white border-l border-[#E4E4E7] shadow-2xl flex flex-col text-[#09090B] animate-in slide-in-from-right duration-200">
+        <div className="w-screen max-w-md bg-[#0E1017] border-l border-[#222738] shadow-2xl flex flex-col text-[#F8FAFC] animate-in slide-in-from-right duration-200">
           
           {/* Header */}
-          <div className="p-5 border-b border-[#E4E4E7] flex items-center justify-between bg-white">
+          <div className="p-5 border-b border-[#222738] flex items-center justify-between bg-[#0E1017]">
             <div>
-              <h2 className="font-heading font-extrabold text-lg uppercase tracking-tight text-[#09090B]">
+              <h2 className="font-heading font-extrabold text-lg uppercase tracking-tight text-[#F8FAFC]">
                 {cart.length === 0 ? 'Your Cart Is Empty' : 'Your Cart'}
               </h2>
               {cart.length > 0 && (
-                <span className="text-xs text-[#71717A] font-medium">
+                <span className="text-xs text-[#94A3B8] font-medium">
                   {cart.length} {cart.length === 1 ? 'item' : 'items'} in vault
                 </span>
               )}
             </div>
             <button
               onClick={() => setIsCartOpen(false)}
-              className="text-[#71717A] hover:text-[#09090B] p-2 rounded-lg hover:bg-neutral-100 cursor-pointer transition-colors"
+              className="text-[#94A3B8] hover:text-[#F8FAFC] p-2 rounded-lg hover:bg-[#1A1E2E] cursor-pointer transition-colors"
               aria-label="Close cart"
             >
               <X className="w-5 h-5" />
@@ -62,22 +63,22 @@ export default function CartDrawer() {
           <div className="flex-1 overflow-y-auto p-5">
             {cart.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-center p-6 space-y-4">
-                <div className="w-16 h-16 rounded-2xl bg-[#F1ECFF] text-[#7C4DFF] flex items-center justify-center">
+                <div className="w-16 h-16 rounded-2xl bg-[#7C4DFF]/15 text-[#A78BFA] border border-[#7C4DFF]/30 flex items-center justify-center">
                   <ShoppingBag className="w-8 h-8" strokeWidth={1.5} />
                 </div>
                 <div>
-                  <h3 className="font-heading font-bold text-base text-[#09090B]">
+                  <h3 className="font-heading font-bold text-base text-[#F8FAFC]">
                     Your cart is empty
                   </h3>
                   {!currentUser && (
-                    <p className="text-xs text-[#52525B] mt-2">
+                    <p className="text-xs text-[#94A3B8] mt-2">
                       Have an account?{' '}
                       <button
                         onClick={() => {
                           setAuthModalMode('login');
                           setAuthModalOpen(true);
                         }}
-                        className="text-[#7C4DFF] font-bold underline hover:no-underline cursor-pointer"
+                        className="text-[#A78BFA] font-bold underline hover:no-underline cursor-pointer"
                       >
                         Log in
                       </button>{' '}
@@ -105,30 +106,31 @@ export default function CartDrawer() {
                   } catch {
                     images = [];
                   }
-                  const img = product.image || images[0] || '/shopify_assets/hero.png';
+                  const rawImg = product.image || product.cover_image || images[0] || '/shopify_assets/hero.webp';
+                  const img = getOptimizedImageUrl(rawImg, { width: 120, quality: 75, format: 'webp' });
                   const itemPrice = Number(product.price) || 0;
 
                   return (
                     <div
                       key={product.id}
-                      className="p-3 bg-[#FAFAFA] border border-[#E7E7E7] rounded-xl flex gap-3 items-center text-xs"
+                      className="p-3 bg-[#12151F] border border-[#222738] rounded-xl flex gap-3 items-center text-xs"
                     >
                       <img
                         src={img}
                         alt={product.name || product.title}
-                        className="w-16 h-16 object-cover rounded-lg border border-[#E4E4E7] shrink-0"
+                        className="w-16 h-16 object-cover rounded-lg border border-[#222738] bg-[#090A0F] shrink-0"
                         onError={(e) => {
-                          e.currentTarget.src = '/shopify_assets/hero.png';
+                          e.currentTarget.src = '/shopify_assets/hero.webp';
                         }}
                       />
                       <div className="flex-1 min-w-0">
-                        <span className="text-[10px] uppercase font-bold tracking-wider text-[#7C4DFF]">
+                        <span className="text-[10px] uppercase font-bold tracking-wider text-[#A78BFA]">
                           {product.category || product.category_name}
                         </span>
-                        <h4 className="font-bold text-[#09090B] truncate" title={product.name || product.title}>
+                        <h4 className="font-bold text-[#F8FAFC] truncate" title={product.name || product.title}>
                           {product.name || product.title}
                         </h4>
-                        <div className="font-heading font-extrabold text-[#09090B] text-xs mt-1">
+                        <div className="font-heading font-extrabold text-[#F8FAFC] text-xs mt-1">
                           ₹{itemPrice.toLocaleString('en-IN')}
                         </div>
                       </div>
@@ -138,27 +140,27 @@ export default function CartDrawer() {
                         <button
                           onClick={() => removeFromCart(product.id)}
                           aria-label={`Remove ${product.name || product.title} from cart`}
-                          className="text-[#71717A] hover:text-red-600 p-1 cursor-pointer transition"
+                          className="text-[#94A3B8] hover:text-red-400 p-1 cursor-pointer transition"
                           title="Remove item"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
 
-                        <div className="flex items-center border border-[#E4E4E7] rounded-lg bg-white overflow-hidden">
+                        <div className="flex items-center border border-[#282E42] rounded-lg bg-[#181C2A] overflow-hidden">
                           <button
                             onClick={() => updateQuantity(product.id, quantity - 1)}
                             aria-label={`Decrease quantity of ${product.name || product.title}`}
-                            className="w-6 h-6 flex items-center justify-center hover:bg-neutral-100 text-[#09090B] cursor-pointer"
+                            className="w-6 h-6 flex items-center justify-center hover:bg-[#202638] text-[#F8FAFC] cursor-pointer"
                           >
                             <Minus className="w-2.5 h-2.5" />
                           </button>
-                          <span className="w-6 text-center text-xs font-bold text-[#09090B]">
+                          <span className="w-6 text-center text-xs font-bold text-[#F8FAFC]">
                             {quantity}
                           </span>
                           <button
                             onClick={() => updateQuantity(product.id, quantity + 1)}
                             aria-label={`Increase quantity of ${product.name || product.title}`}
-                            className="w-6 h-6 flex items-center justify-center hover:bg-neutral-100 text-[#09090B] cursor-pointer"
+                            className="w-6 h-6 flex items-center justify-center hover:bg-[#202638] text-[#F8FAFC] cursor-pointer"
                           >
                             <Plus className="w-2.5 h-2.5" />
                           </button>
@@ -173,19 +175,19 @@ export default function CartDrawer() {
 
           {/* Footer with Subtotal and Checkout Button */}
           {cart.length > 0 && (
-            <div className="p-5 border-t border-[#E4E4E7] bg-white space-y-4">
+            <div className="p-5 border-t border-[#222738] bg-[#0A0C12] space-y-4">
               <div className="space-y-2 text-xs">
-                <div className="flex justify-between text-[#52525B]">
+                <div className="flex justify-between text-[#94A3B8]">
                   <span>Subtotal</span>
-                  <span className="font-heading font-bold text-[#09090B] text-sm">
+                  <span className="font-heading font-bold text-[#F8FAFC] text-sm">
                     ₹{Number(cartTotal).toLocaleString('en-IN')}
                   </span>
                 </div>
-                <div className="flex justify-between text-emerald-700 font-semibold text-[11px]">
+                <div className="flex justify-between text-emerald-400 font-semibold text-[11px]">
                   <span>Instant Escrow Protection</span>
                   <span>Included</span>
                 </div>
-                <div className="flex justify-between text-sm font-extrabold text-[#09090B] pt-2 border-t border-[#F4F4F5]">
+                <div className="flex justify-between text-sm font-extrabold text-[#F8FAFC] pt-2 border-t border-[#1E2335]">
                   <span>Estimated Total</span>
                   <span className="font-heading text-base">₹{Number(cartTotal).toLocaleString('en-IN')}</span>
                 </div>
@@ -204,14 +206,14 @@ export default function CartDrawer() {
                     setIsCartOpen(false);
                     navigate('cart');
                   }}
-                  className="w-full py-2.5 px-4 bg-white hover:bg-neutral-50 text-[#09090B] border border-[#E4E4E7] hover:border-[#09090B] font-bold text-xs uppercase tracking-wider rounded-xl transition cursor-pointer"
+                  className="w-full py-2.5 px-4 bg-[#181C2A] hover:bg-[#202638] text-[#F8FAFC] border border-[#282E42] hover:border-[#7C4DFF] font-bold text-xs uppercase tracking-wider rounded-xl transition cursor-pointer"
                 >
                   View Cart & Coupons
                 </button>
               </div>
 
-              <div className="flex items-center justify-center gap-1.5 text-[11px] text-[#71717A] pt-1">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+              <div className="flex items-center justify-center gap-1.5 text-[11px] text-[#64748B] pt-1">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
                 <span>Protected by automated UPI / Bank Escrow Verification</span>
               </div>
             </div>

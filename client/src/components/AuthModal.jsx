@@ -31,49 +31,54 @@ export default function AuthModal() {
         const res = await api.login(email, password);
         if (res.success && res.user) {
           loginUser(res.user);
+          setAuthModalOpen(false);
+          addToast?.('Welcome back! You are now signed in.', 'success');
         } else {
-          addToast(res.error || 'Invalid email or password', 'error');
+          addToast?.(res.error || 'Invalid email or password', 'error');
         }
       } else {
         if (password !== confirmPassword) {
-          addToast('Passwords do not match', 'error');
+          addToast?.('Passwords do not match', 'error');
           setLoading(false);
           return;
         }
         const res = await api.register(name, email, phone, password);
         if (res.success && res.user) {
           loginUser(res.user);
+          setAuthModalOpen(false);
+          addToast?.('Account created successfully!', 'success');
         } else {
-          addToast(res.error || 'Failed to create account', 'error');
+          addToast?.(res.error || 'Failed to create account', 'error');
         }
       }
     } catch {
-      addToast('Authentication error. Please try again.', 'error');
+      addToast?.('Authentication error. Please try again.', 'error');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-150">
-      <div className="relative w-full max-w-md bg-white border border-[#E4E4E7] rounded-2xl shadow-2xl p-6 sm:p-8 space-y-6 text-[#09090B]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-in fade-in duration-150">
+      <div className="relative w-full max-w-md bg-[#12151F] border border-[#262C3F] rounded-2xl shadow-2xl p-6 sm:p-8 space-y-6 text-[#F8FAFC]">
         {/* Close Button */}
         <button
           onClick={() => setAuthModalOpen(false)}
-          className="absolute top-5 right-5 p-2 rounded-xl text-[#71717A] hover:text-[#09090B] hover:bg-neutral-100 transition cursor-pointer"
+          className="absolute top-5 right-5 p-2 rounded-xl text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#1A1E2E] transition cursor-pointer"
+          aria-label="Close"
         >
           <X className="w-5 h-5" />
         </button>
 
         {/* Brand & Header */}
         <div className="space-y-2 text-center">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#F1ECFF] text-[#7C4DFF] mb-1">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#7C4DFF]/15 text-[#A78BFA] border border-[#7C4DFF]/30 mb-1">
             <Lock className="w-6 h-6" />
           </div>
-          <h2 className="text-2xl font-black text-[#09090B] tracking-tight">
+          <h2 className="text-2xl font-black text-[#F8FAFC] tracking-tight">
             {authModalMode === 'login' ? 'Welcome Back' : 'Create an Account'}
           </h2>
-          <p className="text-xs text-[#71717A] leading-relaxed max-w-xs mx-auto">
+          <p className="text-xs text-[#94A3B8] leading-relaxed max-w-xs mx-auto">
             {authModalMode === 'login'
               ? 'Sign in to access your digital vault and manage your orders.'
               : 'Sign up to purchase verified accounts and digital gaming products.'}
@@ -81,14 +86,14 @@ export default function AuthModal() {
         </div>
 
         {/* Mode Toggle */}
-        <div className="flex bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl p-1">
+        <div className="flex bg-[#0A0C12] border border-[#222738] rounded-xl p-1">
           <button
             type="button"
             onClick={() => setAuthModalMode('login')}
             className={`flex-1 py-2 text-xs font-bold rounded-lg transition cursor-pointer ${
               authModalMode === 'login'
-                ? 'bg-white text-[#09090B] shadow-xs'
-                : 'text-[#71717A] hover:text-[#09090B]'
+                ? 'bg-[#181C2A] text-[#F8FAFC] shadow-xs border border-[#282E42]'
+                : 'text-[#94A3B8] hover:text-[#F8FAFC]'
             }`}
           >
             Sign In
@@ -98,11 +103,11 @@ export default function AuthModal() {
             onClick={() => setAuthModalMode('signup')}
             className={`flex-1 py-2 text-xs font-bold rounded-lg transition cursor-pointer ${
               authModalMode === 'signup'
-                ? 'bg-white text-[#09090B] shadow-xs'
-                : 'text-[#71717A] hover:text-[#09090B]'
+                ? 'bg-[#181C2A] text-[#F8FAFC] shadow-xs border border-[#282E42]'
+                : 'text-[#94A3B8] hover:text-[#F8FAFC]'
             }`}
           >
-            Create Account
+            Register
           </button>
         </div>
 
@@ -111,30 +116,35 @@ export default function AuthModal() {
           {authModalMode === 'signup' && (
             <>
               <div>
-                <label className="text-xs font-bold text-[#09090B] mb-1.5 block">Full Name</label>
+                <label className="block text-xs font-semibold text-[#CBD5E1] mb-1.5">
+                  Full Name
+                </label>
                 <div className="relative">
-                  <User className="w-4 h-4 text-[#71717A] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <User className="w-4 h-4 text-[#64748B] absolute left-3.5 top-3.5" />
                   <input
                     type="text"
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Your Full Name"
-                    className="w-full bg-[#FAFAFA] border border-[#E4E4E7] focus:border-[#7C4DFF] focus:bg-white text-xs font-semibold text-[#09090B] rounded-xl pl-10 pr-3 py-2.5 outline-none transition"
+                    placeholder="John Doe"
+                    className="input-field pl-10"
                   />
                 </div>
               </div>
+
               <div>
-                <label className="text-xs font-bold text-[#09090B] mb-1.5 block">Mobile Number</label>
+                <label className="block text-xs font-semibold text-[#CBD5E1] mb-1.5">
+                  Phone Number
+                </label>
                 <div className="relative">
-                  <Phone className="w-4 h-4 text-[#71717A] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Phone className="w-4 h-4 text-[#64748B] absolute left-3.5 top-3.5" />
                   <input
                     type="tel"
                     required
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+91 98000 00000"
-                    className="w-full bg-[#FAFAFA] border border-[#E4E4E7] focus:border-[#7C4DFF] focus:bg-white text-xs font-semibold text-[#09090B] rounded-xl pl-10 pr-3 py-2.5 outline-none transition"
+                    placeholder="9876543210"
+                    className="input-field pl-10"
                   />
                 </div>
               </div>
@@ -142,63 +152,86 @@ export default function AuthModal() {
           )}
 
           <div>
-            <label className="text-xs font-bold text-[#09090B] mb-1.5 block">Email Address</label>
+            <label className="block text-xs font-semibold text-[#CBD5E1] mb-1.5">
+              Email Address
+            </label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-[#71717A] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Mail className="w-4 h-4 text-[#64748B] absolute left-3.5 top-3.5" />
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@domain.com"
-                className="w-full bg-[#FAFAFA] border border-[#E4E4E7] focus:border-[#7C4DFF] focus:bg-white text-xs font-semibold text-[#09090B] rounded-xl pl-10 pr-3 py-2.5 outline-none transition"
+                placeholder="player@example.com"
+                className="input-field pl-10"
               />
             </div>
           </div>
 
           <div>
-            <label className="text-xs font-bold text-[#09090B] mb-1.5 block">Password</label>
+            <label className="block text-xs font-semibold text-[#CBD5E1] mb-1.5">
+              Password
+            </label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-[#71717A] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Lock className="w-4 h-4 text-[#64748B] absolute left-3.5 top-3.5" />
               <input
                 type="password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full bg-[#FAFAFA] border border-[#E4E4E7] focus:border-[#7C4DFF] focus:bg-white text-xs font-semibold text-[#09090B] rounded-xl pl-10 pr-3 py-2.5 outline-none transition"
+                className="input-field pl-10"
               />
             </div>
           </div>
 
           {authModalMode === 'signup' && (
             <div>
-              <label className="text-xs font-bold text-[#09090B] mb-1.5 block">Confirm Password</label>
+              <label className="block text-xs font-semibold text-[#CBD5E1] mb-1.5">
+                Confirm Password
+              </label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-[#71717A] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-[#64748B] absolute left-3.5 top-3.5" />
                 <input
                   type="password"
                   required
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full bg-[#FAFAFA] border border-[#E4E4E7] focus:border-[#7C4DFF] focus:bg-white text-xs font-semibold text-[#09090B] rounded-xl pl-10 pr-3 py-2.5 outline-none transition"
+                  className="input-field pl-10"
                 />
               </div>
             </div>
           )}
 
-          <div className="pt-2">
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3 px-4 rounded-xl bg-[#7C4DFF] hover:bg-[#6D3DF5] text-white font-extrabold text-xs transition shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-            >
-              <span>{loading ? 'Please wait...' : authModalMode === 'login' ? 'Sign In' : 'Create Account'}</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full btn-primary py-3 mt-2 text-sm flex items-center justify-center gap-2"
+          >
+            {loading ? (
+              <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+            ) : (
+              <>
+                <span>{authModalMode === 'login' ? 'Sign In' : 'Create Account'}</span>
+                <ArrowRight className="w-4 h-4" />
+              </>
+            )}
+          </button>
         </form>
+
+        <div className="text-center pt-2 border-t border-[#1E2335]">
+          <p className="text-xs text-[#94A3B8]">
+            {authModalMode === 'login' ? "Don't have an account? " : 'Already registered? '}
+            <button
+              type="button"
+              onClick={() => setAuthModalMode(authModalMode === 'login' ? 'signup' : 'login')}
+              className="text-[#A78BFA] hover:text-[#C4B5FD] font-bold cursor-pointer"
+            >
+              {authModalMode === 'login' ? 'Sign Up' : 'Sign In'}
+            </button>
+          </p>
+        </div>
       </div>
     </div>
   );

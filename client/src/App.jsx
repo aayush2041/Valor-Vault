@@ -166,7 +166,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF] text-[#000000] flex flex-col font-sans selection:bg-black selection:text-white pb-16 sm:pb-0">
+    <div className="min-h-screen bg-[#090A0F] text-[#F8FAFC] flex flex-col font-sans selection:bg-[#7C4DFF] selection:text-white pb-16 sm:pb-0">
       {/* Global Navbar */}
       <Navbar />
 

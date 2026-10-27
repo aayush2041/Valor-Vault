@@ -31,7 +31,7 @@ import {
   BadgeCheck,
   HelpCircle
 } from 'lucide-react';
-import { getYouTubeEmbedUrl, isDirectVideoUrl, parseProductImages, getYouTubeThumbnailUrl } from '../utils/mediaUtils';
+import { getYouTubeEmbedUrl, isDirectVideoUrl, parseProductImages, getYouTubeThumbnailUrl, getOptimizedImageUrl } from '../utils/mediaUtils';
 import ProductDescriptionRenderer from '../components/ProductDescriptionRenderer';
 
 /**
@@ -173,8 +173,8 @@ export default function ProductDetailPage() {
   const images = orderedImages.length > 0
     ? orderedImages
     : (product
-        ? [product.cover_image || product.image || '/shopify_assets/hero.png']
-        : ['/shopify_assets/hero.png']);
+        ? [product.cover_image || product.image || '/shopify_assets/hero.webp']
+        : ['/shopify_assets/hero.webp']);
   const imagesCount = images.length;
 
   // 1. Authoritative Backend Data loading
@@ -399,7 +399,7 @@ export default function ProductDetailPage() {
     return (
       <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center">
         <div className="w-9 h-9 border-2 border-[#7C4DFF] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-        <p className="text-xs font-semibold text-[#71717A]">Loading verified account details...</p>
+        <p className="text-xs font-semibold text-[#94A3B8]">Loading verified account details...</p>
       </div>
     );
   }
@@ -407,14 +407,14 @@ export default function ProductDetailPage() {
   if (!product || productError) {
     return (
       <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center">
-        <div className="max-w-md mx-auto bg-white border border-[#E4E4E7] rounded-2xl p-8 sm:p-12 shadow-xs space-y-4">
-          <div className="w-14 h-14 bg-amber-50 text-amber-600 border border-amber-200 rounded-2xl flex items-center justify-center mx-auto">
+        <div className="max-w-md mx-auto bg-[#12151F] border border-[#222738] rounded-2xl p-8 sm:p-12 shadow-xs space-y-4">
+          <div className="w-14 h-14 bg-amber-50 text-amber-600 border border-amber-500/30 rounded-2xl flex items-center justify-center mx-auto">
             <AlertTriangle className="w-7 h-7" />
           </div>
-          <h2 className="font-heading font-extrabold text-xl uppercase tracking-tight text-[#09090B]">
+          <h2 className="font-heading font-extrabold text-xl uppercase tracking-tight text-[#F8FAFC]">
             Listing Unavailable
           </h2>
-          <p className="text-xs text-[#52525B] leading-relaxed">
+          <p className="text-xs text-[#CBD5E1] leading-relaxed">
             {productError || 'This gaming product listing could not be found, has been unlisted, or is temporarily undergoing maintenance.'}
           </p>
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -426,7 +426,7 @@ export default function ProductDetailPage() {
             </button>
             <button
               onClick={() => navigate('home')}
-              className="w-full sm:w-auto px-6 py-3 bg-white hover:bg-neutral-50 text-[#09090B] border border-[#E4E4E7] font-bold text-xs uppercase tracking-wider rounded-xl transition cursor-pointer"
+              className="w-full sm:w-auto px-6 py-3 bg-[#181C2A] hover:bg-[#202638] text-[#F8FAFC] border border-[#222738] font-bold text-xs uppercase tracking-wider rounded-xl transition cursor-pointer"
             >
               Back to Home
             </button>
@@ -503,18 +503,18 @@ export default function ProductDetailPage() {
   };
 
   return (
-    <div className="w-full bg-white text-[#09090B] min-h-screen">
+    <div className="w-full bg-[#090A0F] text-[#CBD5E1] min-h-screen">
       <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 lg:py-10 pb-28 sm:pb-16">
         
         {/* ========================================================= */}
         {/* 1. BREADCRUMB NAVIGATION                                 */}
         {/* ========================================================= */}
         <nav aria-label="Breadcrumb" className="mb-6 sm:mb-8">
-          <ol className="flex items-center flex-wrap gap-1.5 sm:gap-2 text-[11px] sm:text-xs text-[#71717A] uppercase tracking-wider font-semibold">
+          <ol className="flex items-center flex-wrap gap-1.5 sm:gap-2 text-[11px] sm:text-xs text-[#94A3B8] uppercase tracking-wider font-semibold">
             <li>
               <button
                 onClick={() => navigate('home')}
-                className="hover:text-[#09090B] transition-colors cursor-pointer"
+                className="hover:text-[#F8FAFC] transition-colors cursor-pointer"
               >
                 Home
               </button>
@@ -523,7 +523,7 @@ export default function ProductDetailPage() {
             <li>
               <button
                 onClick={() => navigate('games')}
-                className="hover:text-[#09090B] transition-colors cursor-pointer"
+                className="hover:text-[#F8FAFC] transition-colors cursor-pointer"
               >
                 Games
               </button>
@@ -532,13 +532,13 @@ export default function ProductDetailPage() {
             <li>
               <button
                 onClick={() => navigate('games', { category: product.category_id || 'all' })}
-                className="hover:text-[#09090B] transition-colors cursor-pointer font-bold text-[#52525B]"
+                className="hover:text-[#F8FAFC] transition-colors cursor-pointer font-bold text-[#CBD5E1]"
               >
                 {categoryLabel}
               </button>
             </li>
             <li aria-hidden="true" className="text-[#A1A1AA]">/</li>
-            <li className="font-bold text-[#09090B] truncate max-w-[200px] sm:max-w-md" aria-current="page">
+            <li className="font-bold text-[#F8FAFC] truncate max-w-[200px] sm:max-w-md" aria-current="page">
               {product.title || product.name}
             </li>
           </ol>
@@ -556,7 +556,7 @@ export default function ProductDetailPage() {
             
             {/* Main Media Viewport */}
             {activeMediaType === 'video' && hasVideo ? (
-              <div className="relative w-full aspect-[16/10] bg-black border border-[#E4E4E7] rounded-2xl overflow-hidden shadow-xs">
+              <div className="relative w-full aspect-[16/10] bg-black border border-[#222738] rounded-2xl overflow-hidden shadow-xs">
                 {ytEmbedUrl ? (
                   <iframe
                     src={`${ytEmbedUrl}&autoplay=1`}
@@ -592,11 +592,11 @@ export default function ProductDetailPage() {
             ) : (
               <div
                 onClick={() => openLightboxAt(selectedImage)}
-                className="relative w-full aspect-[16/10] bg-neutral-950 border border-[#E4E4E7] rounded-2xl overflow-hidden flex items-center justify-center shadow-xs group cursor-zoom-in select-none"
+                className="relative w-full aspect-[16/10] bg-[#090A0F] border border-[#222738] rounded-2xl overflow-hidden flex items-center justify-center shadow-xs group cursor-zoom-in select-none"
               >
                 {/* Ambient Blurred Backdrop for seamless fill without edge voids */}
                 <img
-                  src={images[selectedImage] || product.image || '/shopify_assets/hero.png'}
+                  src={getOptimizedImageUrl(images[selectedImage] || product.image || '/shopify_assets/hero.webp', { width: 160, quality: 50, format: 'webp' })}
                   alt=""
                   aria-hidden="true"
                   className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-20 scale-110 pointer-events-none"
@@ -604,11 +604,14 @@ export default function ProductDetailPage() {
 
                 {/* Main sharp image with object-contain so NO account specs/tiers are cropped */}
                 <img
-                  src={images[selectedImage] || product.image || '/shopify_assets/hero.png'}
+                  src={getOptimizedImageUrl(images[selectedImage] || product.image || '/shopify_assets/hero.webp', { width: 1280, quality: 85, format: 'webp' })}
                   alt={product.title || product.name}
+                  fetchPriority="high"
+                  loading="eager"
+                  decoding="async"
                   className="relative z-1 max-w-full max-h-full object-contain transition-transform duration-300 group-hover:scale-[1.01]"
                   onError={(e) => {
-                    e.currentTarget.src = '/shopify_assets/hero.png';
+                    e.currentTarget.src = '/shopify_assets/hero.webp';
                   }}
                 />
 
@@ -679,10 +682,19 @@ export default function ProductDetailPage() {
                     className={`relative w-20 h-14 sm:w-24 sm:h-16 rounded-xl border shrink-0 overflow-hidden cursor-pointer transition-all ${
                       activeMediaType === 'image' && selectedImage === idx
                         ? 'border-2 border-[#7C4DFF] ring-2 ring-[#7C4DFF]/25 shadow-xs scale-102'
-                        : 'border-[#E4E4E7] opacity-75 hover:opacity-100 hover:border-neutral-400'
+                        : 'border-[#222738] opacity-75 hover:opacity-100 hover:border-neutral-400'
                     }`}
                   >
-                    <img src={img} alt={`Thumbnail ${idx + 1}`} className="w-full h-full object-cover" />
+                    <img
+                      src={getOptimizedImageUrl(img, { width: 160, quality: 75, format: 'webp' })}
+                      alt={`Thumbnail ${idx + 1}`}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        e.currentTarget.src = '/shopify_assets/hero.webp';
+                      }}
+                    />
                     {idx === 0 && (
                       <span className="absolute bottom-0 inset-x-0 bg-black/70 text-white text-[8px] font-extrabold text-center py-0.5 uppercase tracking-wider">
                         COVER
@@ -700,7 +712,7 @@ export default function ProductDetailPage() {
                     className={`relative w-20 h-14 sm:w-24 sm:h-16 rounded-xl border shrink-0 overflow-hidden cursor-pointer transition-all bg-neutral-900 flex items-center justify-center ${
                       activeMediaType === 'video'
                         ? 'border-2 border-[#7C4DFF] ring-2 ring-[#7C4DFF]/30 shadow-xs scale-102'
-                        : 'border-[#E4E4E7] opacity-80 hover:opacity-100 hover:border-neutral-400'
+                        : 'border-[#222738] opacity-80 hover:opacity-100 hover:border-neutral-400'
                     }`}
                   >
                     {ytThumb ? (
@@ -731,14 +743,14 @@ export default function ProductDetailPage() {
             
             {/* Category Badge & Trust Indicator */}
             <div className="flex items-center flex-wrap gap-2">
-              <span className="text-xs uppercase font-extrabold tracking-wider text-[#7C4DFF] bg-[#F1ECFF] px-2.5 py-1 rounded-md border border-[#7C4DFF]/25">
+              <span className="text-xs uppercase font-extrabold tracking-wider text-[#7C4DFF] bg-[#7C4DFF]/15 px-2.5 py-1 rounded-md border border-[#7C4DFF]/25">
                 {categoryLabel}
               </span>
-              <span className="text-xs font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200 flex items-center gap-1">
+              <span className="text-xs font-bold text-emerald-400 bg-emerald-950/40 px-2.5 py-1 rounded-md border border-emerald-500/30 flex items-center gap-1">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
                 Verified Escrow
               </span>
-              <span className="text-xs font-bold text-neutral-700 bg-neutral-100 px-2.5 py-1 rounded-md border border-neutral-200 flex items-center gap-1">
+              <span className="text-xs font-bold text-slate-300 bg-[#181C2A] px-2.5 py-1 rounded-md border border-[#282E42] flex items-center gap-1">
                 <Zap className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
                 Instant Delivery
               </span>
@@ -746,7 +758,7 @@ export default function ProductDetailPage() {
 
             {/* Product Title */}
             <div>
-              <h1 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#09090B] tracking-tight leading-tight">
+              <h1 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#F8FAFC] tracking-tight leading-tight">
                 {product.title || product.name}
               </h1>
               
@@ -757,8 +769,8 @@ export default function ProductDetailPage() {
                     <Star key={i} className="w-4 h-4 fill-amber-400 text-amber-400" />
                   ))}
                 </div>
-                <span className="font-bold text-xs text-[#09090B]">{averageRating}</span>
-                <span className="text-xs text-[#71717A]">•</span>
+                <span className="font-bold text-xs text-[#F8FAFC]">{averageRating}</span>
+                <span className="text-xs text-[#94A3B8]">•</span>
                 <button
                   type="button"
                   onClick={() => setActiveTab('reviews')}
@@ -770,12 +782,12 @@ export default function ProductDetailPage() {
             </div>
 
             {/* Price Block */}
-            <div className="flex items-baseline flex-wrap gap-3 pb-3 border-b border-[#F4F4F5]">
-              <span className="font-heading font-extrabold text-3xl sm:text-4xl text-[#09090B] tracking-tight">
+            <div className="flex items-baseline flex-wrap gap-3 pb-3 border-b border-[#1E2335]">
+              <span className="font-heading font-extrabold text-3xl sm:text-4xl text-[#F8FAFC] tracking-tight">
                 ₹{priceNum.toLocaleString('en-IN')}
               </span>
               {isSale && (
-                <span className="text-base text-[#71717A] line-through font-medium">
+                <span className="text-base text-[#94A3B8] line-through font-medium">
                   ₹{originalPriceNum.toLocaleString('en-IN')}
                 </span>
               )}
@@ -789,17 +801,17 @@ export default function ProductDetailPage() {
             {/* Stock Availability Indicator */}
             <div>
               {isOutOfStock ? (
-                <div className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-bold text-xs">
+                <div className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-50 border border-rose-500/30 text-rose-700 font-bold text-xs">
                   <XCircle className="w-4 h-4 text-rose-600 shrink-0" />
                   <span>Currently Out of Stock / Depleted Vault</span>
                 </div>
               ) : isLowStock ? (
-                <div className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-bold text-xs">
+                <div className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 border border-amber-500/30 text-amber-800 font-bold text-xs">
                   <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
                   <span>⚠ Hurry! Only {stockNum} unit{stockNum > 1 ? 's' : ''} left in stock</span>
                 </div>
               ) : (
-                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold text-xs">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-500/30 text-emerald-800 font-bold text-xs">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
                   <span>In Stock • Ready for Instant Escrow Release</span>
                 </div>
@@ -808,16 +820,16 @@ export default function ProductDetailPage() {
 
             {/* Clean Feature Highlights / Structured Bullet List */}
             {highlights.length > 0 && (
-              <div className="bg-[#FAFAFA] border border-[#E4E4E7] rounded-xl p-3.5 sm:p-4 space-y-2">
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#71717A] flex items-center gap-1.5">
+              <div className="bg-[#12151F] border border-[#222738] rounded-xl p-3.5 sm:p-4 space-y-2">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#94A3B8] flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-[#7C4DFF]" />
                   Key Highlights & Inventory Features
                 </span>
-                <ul className="space-y-1.5 text-xs text-[#52525B]">
+                <ul className="space-y-1.5 text-xs text-[#CBD5E1]">
                   {highlights.map((feat, idx) => (
                     <li key={idx} className="flex items-start gap-2">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#7C4DFF] mt-1.5 shrink-0" />
-                      <span className="font-medium text-[#27272A] leading-relaxed">{feat}</span>
+                      <span className="font-medium text-[#CBD5E1] leading-relaxed">{feat}</span>
                     </li>
                   ))}
                 </ul>
@@ -827,26 +839,26 @@ export default function ProductDetailPage() {
             {/* Quantity Stepper (respecting inventory stock) */}
             <div className={`space-y-1.5 ${isOutOfStock ? 'opacity-40 pointer-events-none' : ''}`}>
               <div className="flex items-center justify-between text-xs">
-                <label className="uppercase font-extrabold tracking-wider text-[#09090B]">
+                <label className="uppercase font-extrabold tracking-wider text-[#F8FAFC]">
                   Quantity
                 </label>
                 {stockNum > 1 && (
-                  <span className="text-[11px] text-[#71717A] font-medium">
+                  <span className="text-[11px] text-[#94A3B8] font-medium">
                     Max: {stockNum}
                   </span>
                 )}
               </div>
-              <div className="inline-flex items-center border border-[#E4E4E7] rounded-xl bg-white overflow-hidden shadow-2xs">
+              <div className="inline-flex items-center border border-[#222738] rounded-xl bg-[#12151F] overflow-hidden shadow-2xs">
                 <button
                   type="button"
                   disabled={isOutOfStock || quantity <= 1}
                   onClick={() => setQuantity(Math.max(1, quantity - 1))}
                   aria-label="Decrease quantity"
-                  className="w-10 h-10 flex items-center justify-center hover:bg-neutral-100 text-[#09090B] cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 transition-colors"
+                  className="w-10 h-10 flex items-center justify-center hover:bg-[#181C2A] text-[#F8FAFC] cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 transition-colors"
                 >
                   <Minus className="w-3.5 h-3.5" />
                 </button>
-                <span className="w-12 text-center text-sm font-extrabold text-[#09090B]">
+                <span className="w-12 text-center text-sm font-extrabold text-[#F8FAFC]">
                   {quantity}
                 </span>
                 <button
@@ -854,7 +866,7 @@ export default function ProductDetailPage() {
                   disabled={isOutOfStock || quantity >= stockNum}
                   onClick={() => setQuantity(quantity + 1)}
                   aria-label="Increase quantity"
-                  className="w-10 h-10 flex items-center justify-center hover:bg-neutral-100 text-[#09090B] cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 transition-colors"
+                  className="w-10 h-10 flex items-center justify-center hover:bg-[#181C2A] text-[#F8FAFC] cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 transition-colors"
                 >
                   <Plus className="w-3.5 h-3.5" />
                 </button>
@@ -866,9 +878,9 @@ export default function ProductDetailPage() {
               {isOutOfStock ? (
                 <button
                   disabled
-                  className="w-full py-4 bg-neutral-100 text-neutral-400 border border-neutral-200 font-bold text-xs uppercase tracking-widest rounded-xl cursor-not-allowed flex items-center justify-center gap-2 select-none"
+                  className="w-full py-4 bg-[#181C2A] text-slate-500 border border-[#282E42] font-bold text-xs uppercase tracking-widest rounded-xl cursor-not-allowed flex items-center justify-center gap-2 select-none"
                 >
-                  <XCircle className="w-4 h-4 text-neutral-400" />
+                  <XCircle className="w-4 h-4 text-slate-500" />
                   <span>Item Currently Out of Stock</span>
                 </button>
               ) : (
@@ -878,7 +890,7 @@ export default function ProductDetailPage() {
                     <button
                       type="button"
                       onClick={handleAddToCart}
-                      className="flex-1 py-3.5 px-4 bg-white hover:bg-neutral-50 text-[#09090B] border border-[#E4E4E7] hover:border-[#09090B] font-extrabold text-xs uppercase tracking-wider rounded-xl transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer shadow-xs hover:-translate-y-0.5"
+                      className="flex-1 py-3.5 px-4 bg-[#181C2A] hover:bg-[#202638] text-[#F8FAFC] border border-[#222738] hover:border-[#09090B] font-extrabold text-xs uppercase tracking-wider rounded-xl transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer shadow-xs hover:-translate-y-0.5"
                     >
                       <ShoppingBag className="w-4 h-4 shrink-0" />
                       <span>Add to Cart</span>
@@ -890,8 +902,8 @@ export default function ProductDetailPage() {
                       aria-label={isFavorited ? "Remove from wishlist" : "Add to wishlist"}
                       className={`w-12 h-12 rounded-xl flex items-center justify-center border transition-all duration-150 cursor-pointer shrink-0 shadow-xs ${
                         isFavorited
-                          ? 'bg-rose-50 text-rose-600 border-rose-200 ring-2 ring-rose-200/50'
-                          : 'bg-white hover:bg-neutral-50 text-zinc-500 hover:text-rose-600 border-[#E4E4E7]'
+                          ? 'bg-rose-50 text-rose-600 border-rose-500/30 ring-2 ring-rose-200/50'
+                          : 'bg-[#181C2A] hover:bg-[#202638] text-zinc-500 hover:text-rose-600 border-[#222738]'
                       }`}
                     >
                       <Heart className={`w-5 h-5 ${isFavorited ? 'fill-rose-600 text-rose-600' : ''}`} />
@@ -912,38 +924,38 @@ export default function ProductDetailPage() {
             </div>
 
             {/* Verified Trust Signals */}
-            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#F4F4F5] text-[11px] text-[#52525B]">
-              <div className="flex items-center gap-1.5 bg-[#FAFAFA] p-2 rounded-lg border border-[#F4F4F5]">
+            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#1E2335] text-[11px] text-[#CBD5E1]">
+              <div className="flex items-center gap-1.5 bg-[#12151F] p-2 rounded-lg border border-[#1E2335]">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                <span className="font-semibold text-[#09090B]">Verified Escrow</span>
+                <span className="font-semibold text-[#F8FAFC]">Verified Escrow</span>
               </div>
-              <div className="flex items-center gap-1.5 bg-[#FAFAFA] p-2 rounded-lg border border-[#F4F4F5]">
+              <div className="flex items-center gap-1.5 bg-[#12151F] p-2 rounded-lg border border-[#1E2335]">
                 <Zap className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                <span className="font-semibold text-[#09090B]">Instant Delivery</span>
+                <span className="font-semibold text-[#F8FAFC]">Instant Delivery</span>
               </div>
-              <div className="flex items-center gap-1.5 bg-[#FAFAFA] p-2 rounded-lg border border-[#F4F4F5]">
+              <div className="flex items-center gap-1.5 bg-[#12151F] p-2 rounded-lg border border-[#1E2335]">
                 <Lock className="w-3.5 h-3.5 text-[#7C4DFF] shrink-0" />
-                <span className="font-semibold text-[#09090B]">48h Warranty</span>
+                <span className="font-semibold text-[#F8FAFC]">48h Warranty</span>
               </div>
-              <div className="flex items-center gap-1.5 bg-[#FAFAFA] p-2 rounded-lg border border-[#F4F4F5]">
+              <div className="flex items-center gap-1.5 bg-[#12151F] p-2 rounded-lg border border-[#1E2335]">
                 <BadgeCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                <span className="font-semibold text-[#09090B]">100% Authentic</span>
+                <span className="font-semibold text-[#F8FAFC]">100% Authentic</span>
               </div>
             </div>
 
             {/* Quick Account Specifications Glancing Cards */}
             {Object.keys(parsedSpecs).length > 0 && (
               <div className="pt-2">
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#71717A] block mb-2">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#94A3B8] block mb-2">
                   Account Overview
                 </span>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {Object.entries(parsedSpecs).slice(0, 6).map(([key, value]) => (
-                    <div key={key} className="bg-[#FAFAFA] p-2.5 rounded-xl border border-[#E4E4E7]">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#71717A] block truncate">
+                    <div key={key} className="bg-[#12151F] p-2.5 rounded-xl border border-[#222738]">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#94A3B8] block truncate">
                         {key}
                       </span>
-                      <span className="font-extrabold text-[#09090B] text-xs truncate block mt-0.5">
+                      <span className="font-extrabold text-[#F8FAFC] text-xs truncate block mt-0.5">
                         {String(value)}
                       </span>
                     </div>
@@ -959,17 +971,17 @@ export default function ProductDetailPage() {
         {/* ========================================================= */}
         {/* 3. DETAILED PRODUCT INFORMATION (TABBED SECTION)         */}
         {/* ========================================================= */}
-        <section className="mt-14 sm:mt-18 pt-8 border-t border-[#E4E4E7]">
+        <section className="mt-14 sm:mt-18 pt-8 border-t border-[#222738]">
           
           {/* Tab Navigation Headers */}
-          <div className="flex items-center gap-4 sm:gap-8 border-b border-[#E4E4E7] overflow-x-auto no-scrollbar">
+          <div className="flex items-center gap-4 sm:gap-8 border-b border-[#222738] overflow-x-auto no-scrollbar">
             <button
               type="button"
               onClick={() => setActiveTab('description')}
               className={`pb-3.5 text-xs sm:text-sm font-extrabold uppercase tracking-wider cursor-pointer transition-all border-b-2 whitespace-nowrap ${
                 activeTab === 'description'
                   ? 'border-[#7C4DFF] text-[#7C4DFF]'
-                  : 'border-transparent text-[#71717A] hover:text-[#09090B]'
+                  : 'border-transparent text-[#94A3B8] hover:text-[#F8FAFC]'
               }`}
             >
               Description
@@ -981,7 +993,7 @@ export default function ProductDetailPage() {
               className={`pb-3.5 text-xs sm:text-sm font-extrabold uppercase tracking-wider cursor-pointer transition-all border-b-2 whitespace-nowrap ${
                 activeTab === 'specs'
                   ? 'border-[#7C4DFF] text-[#7C4DFF]'
-                  : 'border-transparent text-[#71717A] hover:text-[#09090B]'
+                  : 'border-transparent text-[#94A3B8] hover:text-[#F8FAFC]'
               }`}
             >
               Specifications & Info
@@ -993,12 +1005,12 @@ export default function ProductDetailPage() {
               className={`pb-3.5 text-xs sm:text-sm font-extrabold uppercase tracking-wider cursor-pointer transition-all border-b-2 whitespace-nowrap flex items-center gap-1.5 ${
                 activeTab === 'reviews'
                   ? 'border-[#7C4DFF] text-[#7C4DFF]'
-                  : 'border-transparent text-[#71717A] hover:text-[#09090B]'
+                  : 'border-transparent text-[#94A3B8] hover:text-[#F8FAFC]'
               }`}
             >
               <span>Reviews</span>
               <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
-                activeTab === 'reviews' ? 'bg-[#F1ECFF] text-[#7C4DFF]' : 'bg-neutral-100 text-[#71717A]'
+                activeTab === 'reviews' ? 'bg-[#7C4DFF]/15 text-[#7C4DFF]' : 'bg-[#181C2A] text-[#94A3B8]'
               }`}>
                 {reviews.length}
               </span>
@@ -1010,9 +1022,9 @@ export default function ProductDetailPage() {
             
             {/* Panel 1: Complete Description */}
             {activeTab === 'description' && (
-              <div className="max-w-4xl space-y-6 text-[#52525B] leading-relaxed text-sm">
+              <div className="max-w-4xl space-y-6 text-[#CBD5E1] leading-relaxed text-sm">
                 <div className="space-y-3 font-sans">
-                  <h3 className="font-heading font-extrabold text-lg text-[#09090B] uppercase tracking-tight">
+                  <h3 className="font-heading font-extrabold text-lg text-[#F8FAFC] uppercase tracking-tight">
                     Product Overview
                   </h3>
                   <ProductDescriptionRenderer
@@ -1022,13 +1034,13 @@ export default function ProductDetailPage() {
 
                 {/* What's Included */}
                 {parsedWhatsIncluded.length > 0 && (
-                  <div className="pt-4 border-t border-[#F4F4F5] space-y-3">
-                    <h4 className="font-heading font-bold text-sm text-[#09090B] uppercase tracking-wider">
+                  <div className="pt-4 border-t border-[#1E2335] space-y-3">
+                    <h4 className="font-heading font-bold text-sm text-[#F8FAFC] uppercase tracking-wider">
                       What's Included in this Purchase
                     </h4>
-                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#27272A]">
+                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#CBD5E1]">
                       {parsedWhatsIncluded.map((item, idx) => (
-                        <li key={idx} className="flex items-center gap-2 bg-[#FAFAFA] p-2.5 rounded-xl border border-[#E4E4E7]">
+                        <li key={idx} className="flex items-center gap-2 bg-[#12151F] p-2.5 rounded-xl border border-[#222738]">
                           <Check className="w-4 h-4 text-emerald-600 shrink-0" />
                           <span className="font-semibold">{item}</span>
                         </li>
@@ -1038,12 +1050,12 @@ export default function ProductDetailPage() {
                 )}
 
                 {/* Digital Delivery Protocol */}
-                <div className="bg-[#FAFAFA] border border-[#E4E4E7] rounded-2xl p-5 space-y-3">
-                  <h4 className="font-heading font-bold text-xs uppercase tracking-wider text-[#09090B] flex items-center gap-2">
+                <div className="bg-[#12151F] border border-[#222738] rounded-2xl p-5 space-y-3">
+                  <h4 className="font-heading font-bold text-xs uppercase tracking-wider text-[#F8FAFC] flex items-center gap-2">
                     <Clock className="w-4 h-4 text-[#7C4DFF]" />
                     Escrow Delivery & Inspection Guarantee
                   </h4>
-                  <p className="text-xs text-[#52525B] leading-relaxed">
+                  <p className="text-xs text-[#CBD5E1] leading-relaxed">
                     Credentials and ownership access are transmitted directly into your secure Customer Vault upon payment confirmation. 
                     Your order is backed by a 48-hour inspection warranty. If login access fails or credentials do not match this listing, 
                     our 24/7 resolution desk handles instantaneous replacement or full escrow refund.
@@ -1055,38 +1067,38 @@ export default function ProductDetailPage() {
             {/* Panel 2: Structured Specifications */}
             {activeTab === 'specs' && (
               <div className="max-w-3xl space-y-6">
-                <h3 className="font-heading font-extrabold text-lg text-[#09090B] uppercase tracking-tight">
+                <h3 className="font-heading font-extrabold text-lg text-[#F8FAFC] uppercase tracking-tight">
                   Account Specifications & Technical Metadata
                 </h3>
 
                 {Object.keys(parsedSpecs).length > 0 ? (
-                  <div className="bg-white border border-[#E4E4E7] rounded-2xl overflow-hidden divide-y divide-[#E4E4E7]">
+                  <div className="bg-[#12151F] border border-[#222738] rounded-2xl overflow-hidden divide-y divide-[#E4E4E7]">
                     {Object.entries(parsedSpecs).map(([key, value], idx) => (
                       <div
                         key={key}
                         className={`flex items-center justify-between p-3.5 sm:px-5 text-xs sm:text-sm ${
-                          idx % 2 === 0 ? 'bg-[#FAFAFA]' : 'bg-white'
+                          idx % 2 === 0 ? 'bg-[#12151F]' : 'bg-[#12151F]'
                         }`}
                       >
-                        <span className="font-bold text-[#71717A] uppercase tracking-wider text-xs">
+                        <span className="font-bold text-[#94A3B8] uppercase tracking-wider text-xs">
                           {key}
                         </span>
-                        <span className="font-extrabold text-[#09090B] text-right">
+                        <span className="font-extrabold text-[#F8FAFC] text-right">
                           {String(value)}
                         </span>
                       </div>
                     ))}
-                    <div className="flex items-center justify-between p-3.5 sm:px-5 text-xs sm:text-sm bg-[#FAFAFA]">
-                      <span className="font-bold text-[#71717A] uppercase tracking-wider text-xs">Delivery Type</span>
+                    <div className="flex items-center justify-between p-3.5 sm:px-5 text-xs sm:text-sm bg-[#12151F]">
+                      <span className="font-bold text-[#94A3B8] uppercase tracking-wider text-xs">Delivery Type</span>
                       <span className="font-extrabold text-[#7C4DFF]">{product.delivery_type === 'code' ? 'Instant Voucher Code' : 'Full Account Credentials'}</span>
                     </div>
-                    <div className="flex items-center justify-between p-3.5 sm:px-5 text-xs sm:text-sm bg-white">
-                      <span className="font-bold text-[#71717A] uppercase tracking-wider text-xs">Listing SKU</span>
-                      <span className="font-mono font-bold text-[#09090B]">{product.sku || `VV-${product.id}`}</span>
+                    <div className="flex items-center justify-between p-3.5 sm:px-5 text-xs sm:text-sm bg-[#12151F]">
+                      <span className="font-bold text-[#94A3B8] uppercase tracking-wider text-xs">Listing SKU</span>
+                      <span className="font-mono font-bold text-[#F8FAFC]">{product.sku || `VV-${product.id}`}</span>
                     </div>
                   </div>
                 ) : (
-                  <div className="bg-[#FAFAFA] border border-[#E4E4E7] rounded-2xl p-6 text-center text-xs text-[#71717A]">
+                  <div className="bg-[#12151F] border border-[#222738] rounded-2xl p-6 text-center text-xs text-[#94A3B8]">
                     Standard verified gaming specifications apply. Full credentials supplied upon checkout.
                   </div>
                 )}
@@ -1098,10 +1110,10 @@ export default function ProductDetailPage() {
               <div className="max-w-4xl space-y-8">
                 
                 {/* Rating Overview */}
-                <div className="bg-[#FAFAFA] border border-[#E4E4E7] rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-6">
+                <div className="bg-[#12151F] border border-[#222738] rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-6">
                   <div className="flex items-center gap-4">
                     <div className="text-center sm:text-left">
-                      <div className="text-4xl font-extrabold font-heading text-[#09090B]">
+                      <div className="text-4xl font-extrabold font-heading text-[#F8FAFC]">
                         {averageRating}
                       </div>
                       <div className="flex items-center text-amber-400 mt-1">
@@ -1109,18 +1121,18 @@ export default function ProductDetailPage() {
                           <Star key={i} className="w-4 h-4 fill-amber-400 text-amber-400" />
                         ))}
                       </div>
-                      <span className="text-xs text-[#71717A] mt-1 block">
+                      <span className="text-xs text-[#94A3B8] mt-1 block">
                         Based on {reviews.length} verified order{reviews.length === 1 ? '' : 's'}
                       </span>
                     </div>
                   </div>
 
-                  <div className="text-xs text-[#52525B] max-w-sm space-y-1 text-center sm:text-left">
+                  <div className="text-xs text-[#CBD5E1] max-w-sm space-y-1 text-center sm:text-left">
                     <div className="flex items-center gap-1.5 font-bold text-emerald-700">
                       <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
                       <span>Verified Buyer Feedback Only</span>
                     </div>
-                    <p className="text-[11px] text-[#71717A]">
+                    <p className="text-[11px] text-[#94A3B8]">
                       Every review is timestamped and authenticated against completed transactions in the ValorVault vault ledger.
                     </p>
                   </div>
@@ -1129,26 +1141,26 @@ export default function ProductDetailPage() {
                 {/* Reviews List */}
                 <div className="space-y-4">
                   {reviewsLoading ? (
-                    <div className="py-8 text-center text-xs text-[#71717A]">
+                    <div className="py-8 text-center text-xs text-[#94A3B8]">
                       Loading verified reviews...
                     </div>
                   ) : reviews.length > 0 ? (
                     reviews.map((rev) => (
                       <div
                         key={rev.id}
-                        className="bg-white border border-[#E4E4E7] rounded-2xl p-4 sm:p-5 space-y-2 shadow-2xs"
+                        className="bg-[#12151F] border border-[#222738] rounded-2xl p-4 sm:p-5 space-y-2 shadow-2xs"
                       >
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
-                            <span className="font-extrabold text-xs sm:text-sm text-[#09090B]">
+                            <span className="font-extrabold text-xs sm:text-sm text-[#F8FAFC]">
                               {rev.customer_name || 'Verified Customer'}
                             </span>
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-500/30">
                               <BadgeCheck className="w-3 h-3 text-emerald-600" />
                               Verified Buyer
                             </span>
                           </div>
-                          <span className="text-[11px] text-[#71717A]">
+                          <span className="text-[11px] text-[#94A3B8]">
                             {rev.created_at ? new Date(rev.created_at).toLocaleDateString() : 'Recent'}
                           </span>
                         </div>
@@ -1166,34 +1178,34 @@ export default function ProductDetailPage() {
                           ))}
                         </div>
 
-                        <p className="text-xs sm:text-sm text-[#27272A] leading-relaxed">
+                        <p className="text-xs sm:text-sm text-[#CBD5E1] leading-relaxed">
                           {rev.comment}
                         </p>
                       </div>
                     ))
                   ) : (
-                    <div className="bg-[#FAFAFA] border border-[#E4E4E7] rounded-2xl p-8 text-center space-y-2">
-                      <p className="text-xs font-bold text-[#09090B]">No reviews yet for this listing.</p>
-                      <p className="text-xs text-[#71717A]">Be the first verified customer to leave feedback after purchasing.</p>
+                    <div className="bg-[#12151F] border border-[#222738] rounded-2xl p-8 text-center space-y-2">
+                      <p className="text-xs font-bold text-[#F8FAFC]">No reviews yet for this listing.</p>
+                      <p className="text-xs text-[#94A3B8]">Be the first verified customer to leave feedback after purchasing.</p>
                     </div>
                   )}
                 </div>
 
                 {/* Write a Review Form */}
-                <div className="bg-[#FAFAFA] border border-[#E4E4E7] rounded-2xl p-5 sm:p-6 space-y-4">
-                  <h4 className="font-heading font-extrabold text-sm uppercase tracking-wider text-[#09090B]">
+                <div className="bg-[#12151F] border border-[#222738] rounded-2xl p-5 sm:p-6 space-y-4">
+                  <h4 className="font-heading font-extrabold text-sm uppercase tracking-wider text-[#F8FAFC]">
                     Leave a Verified Customer Review
                   </h4>
 
                   {reviewSubmitted ? (
-                    <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-xs font-bold text-emerald-800 flex items-center gap-2">
+                    <div className="bg-emerald-50 border border-emerald-500/30 rounded-xl p-4 text-xs font-bold text-emerald-800 flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                       Thank you! Your verified review has been submitted successfully.
                     </div>
                   ) : (
                     <form onSubmit={handleReviewSubmit} className="space-y-3.5">
                       <div>
-                        <label className="block text-xs font-bold text-[#71717A] mb-1">
+                        <label className="block text-xs font-bold text-[#94A3B8] mb-1">
                           Rating
                         </label>
                         <div className="flex items-center gap-1.5">
@@ -1218,7 +1230,7 @@ export default function ProductDetailPage() {
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-xs font-bold text-[#71717A] mb-1">
+                          <label className="block text-xs font-bold text-[#94A3B8] mb-1">
                             Your Name / Handle
                           </label>
                           <input
@@ -1227,13 +1239,13 @@ export default function ProductDetailPage() {
                             value={newReviewName}
                             onChange={(e) => setNewReviewName(e.target.value)}
                             placeholder="e.g. Rahul S."
-                            className="w-full bg-white border border-[#E4E4E7] focus:border-[#7C4DFF] focus:ring-1 focus:ring-[#7C4DFF] rounded-xl text-xs font-semibold px-3 py-2.5 outline-none"
+                            className="w-full bg-[#12151F] border border-[#222738] focus:border-[#7C4DFF] focus:ring-1 focus:ring-[#7C4DFF] rounded-xl text-xs font-semibold px-3 py-2.5 outline-none"
                           />
                         </div>
                       </div>
 
                       <div>
-                        <label className="block text-xs font-bold text-[#71717A] mb-1">
+                        <label className="block text-xs font-bold text-[#94A3B8] mb-1">
                           Review Comments
                         </label>
                         <textarea
@@ -1242,7 +1254,7 @@ export default function ProductDetailPage() {
                           value={newReviewComment}
                           onChange={(e) => setNewReviewComment(e.target.value)}
                           placeholder="Describe the speed of delivery, account accuracy, and verification experience..."
-                          className="w-full bg-white border border-[#E4E4E7] focus:border-[#7C4DFF] focus:ring-1 focus:ring-[#7C4DFF] rounded-xl text-xs font-medium px-3 py-2.5 outline-none resize-none"
+                          className="w-full bg-[#12151F] border border-[#222738] focus:border-[#7C4DFF] focus:ring-1 focus:ring-[#7C4DFF] rounded-xl text-xs font-medium px-3 py-2.5 outline-none resize-none"
                         />
                       </div>
 
@@ -1268,13 +1280,13 @@ export default function ProductDetailPage() {
         {/* 4. RELATED PRODUCTS SECTION (4 CARDS ON DESKTOP)          */}
         {/* ========================================================= */}
         {relatedProducts.length > 0 && (
-          <section className="mt-16 sm:mt-20 pt-10 border-t border-[#E4E4E7]">
+          <section className="mt-16 sm:mt-20 pt-10 border-t border-[#222738]">
             <div className="flex items-center justify-between mb-8">
               <div>
                 <span className="text-xs uppercase font-extrabold tracking-widest text-[#7C4DFF] block mb-1">
                   Explore More
                 </span>
-                <h2 className="font-heading font-extrabold text-xl sm:text-2xl uppercase tracking-tight text-[#09090B]">
+                <h2 className="font-heading font-extrabold text-xl sm:text-2xl uppercase tracking-tight text-[#F8FAFC]">
                   Related Accounts & Digital Listings
                 </h2>
               </div>
@@ -1298,52 +1310,52 @@ export default function ProductDetailPage() {
         {/* ========================================================= */}
         {/* 5. VALORVAULT TRUST & SERVICE PILLARS                     */}
         {/* ========================================================= */}
-        <section className="mt-16 sm:mt-20 pt-10 border-t border-[#E4E4E7]">
+        <section className="mt-16 sm:mt-20 pt-10 border-t border-[#222738]">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            <div className="bg-[#FAFAFA] border border-[#E4E4E7] rounded-2xl p-5 space-y-2">
-              <div className="w-10 h-10 rounded-xl bg-[#F1ECFF] text-[#7C4DFF] flex items-center justify-center">
+            <div className="bg-[#12151F] border border-[#222738] rounded-2xl p-5 space-y-2">
+              <div className="w-10 h-10 rounded-xl bg-[#7C4DFF]/15 text-[#7C4DFF] flex items-center justify-center">
                 <Zap className="w-5 h-5 fill-current" />
               </div>
-              <h4 className="font-heading font-extrabold text-sm uppercase text-[#09090B]">
+              <h4 className="font-heading font-extrabold text-sm uppercase text-[#F8FAFC]">
                 Instant Vault Delivery
               </h4>
-              <p className="text-xs text-[#71717A] leading-relaxed">
+              <p className="text-xs text-[#94A3B8] leading-relaxed">
                 Automated credential unsealing directly in your customer vault upon verification.
               </p>
             </div>
 
-            <div className="bg-[#FAFAFA] border border-[#E4E4E7] rounded-2xl p-5 space-y-2">
+            <div className="bg-[#12151F] border border-[#222738] rounded-2xl p-5 space-y-2">
               <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                 <ShieldCheck className="w-5 h-5" />
               </div>
-              <h4 className="font-heading font-extrabold text-sm uppercase text-[#09090B]">
+              <h4 className="font-heading font-extrabold text-sm uppercase text-[#F8FAFC]">
                 Escrow Protection
               </h4>
-              <p className="text-xs text-[#71717A] leading-relaxed">
+              <p className="text-xs text-[#94A3B8] leading-relaxed">
                 Funds remain locked in escrow until you inspect and verify full login access.
               </p>
             </div>
 
-            <div className="bg-[#FAFAFA] border border-[#E4E4E7] rounded-2xl p-5 space-y-2">
-              <div className="w-10 h-10 rounded-xl bg-[#F1ECFF] text-[#7C4DFF] flex items-center justify-center">
+            <div className="bg-[#12151F] border border-[#222738] rounded-2xl p-5 space-y-2">
+              <div className="w-10 h-10 rounded-xl bg-[#7C4DFF]/15 text-[#7C4DFF] flex items-center justify-center">
                 <BadgeCheck className="w-5 h-5" />
               </div>
-              <h4 className="font-heading font-extrabold text-sm uppercase text-[#09090B]">
+              <h4 className="font-heading font-extrabold text-sm uppercase text-[#F8FAFC]">
                 100% Authentic Listings
               </h4>
-              <p className="text-xs text-[#71717A] leading-relaxed">
+              <p className="text-xs text-[#94A3B8] leading-relaxed">
                 Hand-inspected for ban safety, original recovery emails, and tier authenticity.
               </p>
             </div>
 
-            <div className="bg-[#FAFAFA] border border-[#E4E4E7] rounded-2xl p-5 space-y-2">
+            <div className="bg-[#12151F] border border-[#222738] rounded-2xl p-5 space-y-2">
               <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                 <Clock className="w-5 h-5" />
               </div>
-              <h4 className="font-heading font-extrabold text-sm uppercase text-[#09090B]">
+              <h4 className="font-heading font-extrabold text-sm uppercase text-[#F8FAFC]">
                 24/7 Live Support
               </h4>
-              <p className="text-xs text-[#71717A] leading-relaxed">
+              <p className="text-xs text-[#94A3B8] leading-relaxed">
                 Direct Indian gaming resolution desk available daily via ticket and live assistance.
               </p>
             </div>
@@ -1358,16 +1370,21 @@ export default function ProductDetailPage() {
       {showStickyBar && !isOutOfStock && (
         <aside
           aria-label="Sticky Purchase Actions"
-          className="sm:hidden fixed bottom-[52px] left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E4E4E7] px-4 py-2.5 flex items-center justify-between gap-3 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] animate-in slide-in-from-bottom duration-200"
+          className="sm:hidden fixed bottom-[52px] left-0 right-0 z-30 bg-[#12151F]/95 backdrop-blur-md border-t border-[#222738] px-4 py-2.5 flex items-center justify-between gap-3 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] animate-in slide-in-from-bottom duration-200"
         >
           <div className="flex items-center gap-2.5 min-w-0">
             <img
-              src={images[0] || product.image || '/shopify_assets/hero.png'}
+              src={getOptimizedImageUrl(images[0] || product.image || '/shopify_assets/hero.webp', { width: 80, quality: 75, format: 'webp' })}
               alt=""
-              className="w-10 h-10 rounded-lg object-cover border border-[#E4E4E7] shrink-0"
+              width={40}
+              height={40}
+              className="w-10 h-10 rounded-lg object-cover border border-[#222738] shrink-0"
+              onError={(e) => {
+                e.currentTarget.src = '/shopify_assets/hero.webp';
+              }}
             />
             <div className="min-w-0">
-              <p className="text-[11px] font-bold text-[#09090B] truncate">
+              <p className="text-[11px] font-bold text-[#F8FAFC] truncate">
                 {product.title || product.name}
               </p>
               <p className="font-heading font-extrabold text-sm text-[#7C4DFF] leading-none">
@@ -1381,7 +1398,7 @@ export default function ProductDetailPage() {
               type="button"
               onClick={handleAddToCart}
               aria-label="Add to cart"
-              className="p-2.5 bg-neutral-100 hover:bg-neutral-200 text-[#09090B] rounded-xl transition cursor-pointer"
+              className="p-2.5 bg-[#181C2A] hover:bg-neutral-200 text-[#F8FAFC] rounded-xl transition cursor-pointer"
             >
               <ShoppingBag className="w-4 h-4" />
             </button>
@@ -1415,7 +1432,7 @@ export default function ProductDetailPage() {
               <span className="font-heading font-extrabold text-sm sm:text-base text-white tracking-wide truncate max-w-[180px] sm:max-w-md">
                 {product.title || product.name}
               </span>
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-white/15 text-white/90 font-mono font-bold">
+              <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#12151F]/15 text-white/90 font-mono font-bold">
                 {lightboxIndex + 1} / {images.length}
               </span>
             </div>
@@ -1426,7 +1443,7 @@ export default function ProductDetailPage() {
                 type="button"
                 onClick={() => setIsZoomed(!isZoomed)}
                 title={isZoomed ? "Zoom Out" : "Zoom In (2x)"}
-                className="px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer"
+                className="px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-[#12151F]/10 hover:bg-[#12151F]/20 text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer"
               >
                 {isZoomed ? <ZoomOut className="w-4 h-4 text-[#A78BFA]" /> : <ZoomIn className="w-4 h-4" />}
                 <span className="hidden sm:inline">{isZoomed ? 'Zoom Out' : '2x Zoom'}</span>
@@ -1438,7 +1455,7 @@ export default function ProductDetailPage() {
                 target="_blank"
                 rel="noreferrer"
                 title="Open original high-res image in new tab"
-                className="px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer"
+                className="px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-[#12151F]/10 hover:bg-[#12151F]/20 text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer"
               >
                 <ExternalLink className="w-4 h-4" />
                 <span className="hidden sm:inline">Original</span>
@@ -1495,23 +1512,27 @@ export default function ProductDetailPage() {
               }}
             >
               <img
-                src={images[lightboxIndex]}
+                src={getOptimizedImageUrl(images[lightboxIndex], { width: 1920, quality: 90, format: 'webp' })}
                 alt={`Screenshot ${lightboxIndex + 1}`}
                 className={`transition-transform duration-200 rounded-lg shadow-2xl select-none ${
                   isZoomed
                     ? 'cursor-zoom-out scale-[1.75] sm:scale-[2.2] my-auto'
                     : 'cursor-zoom-in max-h-[72vh] sm:max-h-[82vh] max-w-[95vw] object-contain'
                 }`}
+                onError={(e) => {
+                  e.currentTarget.src = '/shopify_assets/hero.webp';
+                }}
               />
             </div>
           </div>
 
-          {/* Bottom Thumbnails Strip */}
-          <div
-            className="p-2.5 sm:p-4 border-t border-white/10 bg-black/50 z-20 flex flex-col items-center gap-1.5"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex gap-2 overflow-x-auto max-w-full py-1 px-2 no-scrollbar">
+          {/* Bottom Thumbnails Strip (only for multi-image listings) */}
+          {images.length > 1 && (
+            <div
+              className="p-2.5 sm:p-4 border-t border-white/10 bg-black/50 z-20 flex flex-col items-center gap-1.5"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex gap-2 overflow-x-auto max-w-full py-1 px-2 no-scrollbar">
               {images.map((img, idx) => (
                 <button
                   key={idx}
@@ -1526,7 +1547,14 @@ export default function ProductDetailPage() {
                       : 'border-white/20 opacity-60 hover:opacity-100'
                   }`}
                 >
-                  <img src={img} alt={`Thumb ${idx + 1}`} className="w-full h-full object-cover" />
+                  <img
+                    src={getOptimizedImageUrl(img, { width: 160, quality: 70, format: 'webp' })}
+                    alt={`Thumb ${idx + 1}`}
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      e.currentTarget.src = '/shopify_assets/hero.webp';
+                    }}
+                  />
                 </button>
               ))}
             </div>
@@ -1534,8 +1562,9 @@ export default function ProductDetailPage() {
               Tap image to {isZoomed ? 'zoom out' : 'zoom in'} • Swipe or use arrows to navigate • Tap Close to exit
             </p>
           </div>
-        </div>
-      )}
+        )}
+      </div>
+    )}
 
     </div>
   );

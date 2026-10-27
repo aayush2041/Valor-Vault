@@ -10,16 +10,21 @@
     "client": "npm --prefix client run dev",
     "dev": "concurrently \"npm run server\" \"npm run client\""
   },
-  "keywords": ["gaming", "marketplace", "valorvault"],
+  "keywords": [
+    "gaming",
+    "marketplace",
+    "valorvault"
+  ],
   "author": "ValorVault",
   "license": "ISC",
   "dependencies": {
-    "better-sqlite3": "^13.0.3",
+    "better-sqlite3": "12.11.1",
     "concurrently": "^10.0.5",
     "cors": "^2.8.6",
     "dotenv": "^18.0.4",
     "express": "^5.2.1",
-    "multer": "^2.4.0"
+    "multer": "^2.4.0",
+    "sharp": "^0.35.5"
   },
   "engines": {
     "node": ">=20.0.0"

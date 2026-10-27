@@ -2,6 +2,35 @@
  * Utility functions for parsing and rendering product media (images & videos).
  */
 
+/**
+ * Returns an optimized image URL via the high-performance sharp endpoint
+ * Converts multi-megabyte PNGs into lightweight, responsive WebP images.
+ */
+export function getOptimizedImageUrl(url, { width = 640, quality = 80, format = 'webp' } = {}) {
+  if (!url || typeof url !== 'string') return '/shopify_assets/hero.webp';
+  const trimmed = url.trim();
+  if (!trimmed) return '/shopify_assets/hero.webp';
+
+  // Inline data URIs and SVGs don't need raster optimization
+  if (trimmed.startsWith('data:') || trimmed.endsWith('.svg')) return trimmed;
+
+  // Map legacy png fallback to modern lightweight webp
+  if (trimmed === '/shopify_assets/hero.png') return '/shopify_assets/hero.webp';
+
+  // Local uploads or remote images go through our high-performance sharp optimizer
+  if (trimmed.startsWith('/uploads/') || trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+    const params = new URLSearchParams({
+      url: trimmed,
+      w: width.toString(),
+      q: quality.toString(),
+      format
+    });
+    return `/api/images/optimized?${params.toString()}`;
+  }
+
+  return trimmed;
+}
+
 export function getYouTubeEmbedUrl(url) {
   if (!url || typeof url !== 'string') return null;
   const trimmed = url.trim();
