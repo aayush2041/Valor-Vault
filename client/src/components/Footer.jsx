@@ -16,7 +16,7 @@ export default function Footer() {
   };
 
   return (
-    <footer className="w-full bg-[#07080C] text-[#B0BAC9] border-t border-[#1E2533] text-xs font-sans">
+    <footer className="w-full bg-[#0B0F14] text-[#B7C2D0] border-t border-[#1E2836] text-xs font-sans">
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6 py-12 sm:py-16">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-8 sm:gap-10">
           
@@ -34,12 +34,12 @@ export default function Footer() {
                   e.currentTarget.style.display = 'none';
                 }}
               />
-              <span className="font-heading font-extrabold text-xl uppercase tracking-tight text-[#F3F5F8]">
-                VALOR<span className="text-[#7C4DFF]">VAULT</span>
+              <span className="font-heading font-extrabold text-xl uppercase tracking-tight text-[#F3F6FA]">
+                VALOR<span className="text-[#2DD4BF]">VAULT</span>
               </span>
             </div>
 
-            <p className="text-[13px] text-[#8793A6] leading-relaxed max-w-sm">
+            <p className="text-[13px] text-[#8996A7] leading-relaxed max-w-sm">
               The trusted digital marketplace for gamers. Buying and selling verified accounts, VP, UC, and gaming assets with automated escrow protection.
             </p>
 
@@ -51,37 +51,37 @@ export default function Footer() {
 
           {/* Quick Links */}
           <div className="md:col-span-2 space-y-3">
-            <h4 className="font-heading font-bold text-xs uppercase tracking-wider text-[#F3F5F8]">
+            <h4 className="font-heading font-bold text-xs uppercase tracking-wider text-[#F3F6FA]">
               Navigation
             </h4>
-            <ul className="space-y-2 text-[#8793A6]">
+            <ul className="space-y-2 text-[#8996A7]">
               <li>
-                <button onClick={() => navigate('home')} className="hover:text-[#A78BFA] transition-colors cursor-pointer">
+                <button onClick={() => navigate('home')} className="hover:text-[#2DD4BF] transition-colors cursor-pointer">
                   Home
                 </button>
               </li>
               <li>
-                <button onClick={() => navigate('games')} className="hover:text-[#A78BFA] transition-colors cursor-pointer">
+                <button onClick={() => navigate('games')} className="hover:text-[#2DD4BF] transition-colors cursor-pointer">
                   Games
                 </button>
               </li>
               <li>
-                <button onClick={() => navigate('process')} className="hover:text-[#A78BFA] transition-colors cursor-pointer">
+                <button onClick={() => navigate('process')} className="hover:text-[#2DD4BF] transition-colors cursor-pointer">
                   Process & Delivery
                 </button>
               </li>
               <li>
-                <button onClick={() => navigate('contact')} className="hover:text-[#A78BFA] transition-colors cursor-pointer">
+                <button onClick={() => navigate('contact')} className="hover:text-[#2DD4BF] transition-colors cursor-pointer">
                   Contact
                 </button>
               </li>
               <li>
-                <button onClick={() => navigate('account')} className="hover:text-[#A78BFA] transition-colors cursor-pointer">
+                <button onClick={() => navigate('account')} className="hover:text-[#2DD4BF] transition-colors cursor-pointer">
                   Customer Vault
                 </button>
               </li>
               <li>
-                <button onClick={() => navigate('admin')} className="hover:text-[#A78BFA] transition-colors cursor-pointer text-xs text-neutral-500">
+                <button onClick={() => navigate('admin')} className="hover:text-[#2DD4BF] transition-colors cursor-pointer text-xs text-neutral-500">
                   Admin Portal
                 </button>
               </li>
@@ -90,27 +90,27 @@ export default function Footer() {
 
           {/* Policies */}
           <div className="md:col-span-2 space-y-3">
-            <h4 className="font-heading font-bold text-xs uppercase tracking-wider text-[#F3F5F8]">
+            <h4 className="font-heading font-bold text-xs uppercase tracking-wider text-[#F3F6FA]">
               Policies
             </h4>
-            <ul className="space-y-2 text-[#8793A6]">
+            <ul className="space-y-2 text-[#8996A7]">
               <li>
-                <button onClick={() => navigate('process')} className="hover:text-[#A78BFA] transition-colors cursor-pointer">
+                <button onClick={() => navigate('process')} className="hover:text-[#2DD4BF] transition-colors cursor-pointer">
                   Shipping Policy
                 </button>
               </li>
               <li>
-                <button onClick={() => navigate('legal', { type: 'terms' })} className="hover:text-[#A78BFA] transition-colors cursor-pointer">
+                <button onClick={() => navigate('legal', { type: 'terms' })} className="hover:text-[#2DD4BF] transition-colors cursor-pointer">
                   Terms of Service
                 </button>
               </li>
               <li>
-                <button onClick={() => navigate('legal', { type: 'privacy' })} className="hover:text-[#A78BFA] transition-colors cursor-pointer">
+                <button onClick={() => navigate('legal', { type: 'privacy' })} className="hover:text-[#2DD4BF] transition-colors cursor-pointer">
                   Privacy Policy
                 </button>
               </li>
               <li>
-                <button onClick={() => navigate('legal', { type: 'refund' })} className="hover:text-[#A78BFA] transition-colors cursor-pointer">
+                <button onClick={() => navigate('legal', { type: 'refund' })} className="hover:text-[#2DD4BF] transition-colors cursor-pointer">
                   Refund & Escrow Terms
                 </button>
               </li>
@@ -119,15 +119,15 @@ export default function Footer() {
 
           {/* Newsletter Box */}
           <div className="sm:col-span-2 md:col-span-4 space-y-3">
-            <h4 className="font-heading font-bold text-xs uppercase tracking-wider text-[#F3F5F8]">
+            <h4 className="font-heading font-bold text-xs uppercase tracking-wider text-[#F3F6FA]">
               Stay in the Vault
             </h4>
-            <p className="text-[13px] text-[#8793A6]">
+            <p className="text-[13px] text-[#8996A7]">
               Subscribe to get notified about rare inventory drops, skin discounts, and marketplace updates.
             </p>
 
             {subscribed ? (
-              <div className="p-3 bg-[#171C26] border border-[#283142] rounded-xl text-xs font-semibold text-[#34D399]">
+              <div className="p-3 bg-[#1C2632] border border-[#2B3745] rounded-xl text-xs font-semibold text-[#34D399]">
                 ✓ Thank you for subscribing to ValorVault updates!
               </div>
             ) : (
@@ -138,11 +138,11 @@ export default function Footer() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Enter your email"
-                  className="flex-1 px-3.5 py-2.5 text-xs text-[#F3F5F8] bg-[#11151D] border border-[#283142] focus:border-[#7C4DFF] rounded-xl outline-none font-sans"
+                  className="flex-1 px-3.5 py-2.5 text-xs text-[#F3F6FA] bg-[#151C25] border border-[#2B3745] focus:border-[#2DD4BF] rounded-xl outline-none font-sans"
                 />
                 <button
                   type="submit"
-                  className="px-4 py-2.5 bg-[#F3F5F8] hover:bg-white text-[#0B0D12] rounded-xl transition cursor-pointer flex items-center justify-center hover:-translate-y-[1px]"
+                  className="px-4 py-2.5 bg-[#F3F6FA] hover:bg-white text-[#0B0F14] rounded-xl transition cursor-pointer flex items-center justify-center hover:-translate-y-[1px]"
                   aria-label="Subscribe"
                 >
                   <ArrowRight className="w-4 h-4" />
@@ -154,29 +154,29 @@ export default function Footer() {
         </div>
 
         {/* Bottom Bar: Payment Badges & Copyright */}
-        <div className="mt-14 pt-8 border-t border-[#1E2533] flex flex-col sm:flex-row items-center justify-between gap-4 text-[#64748B]">
+        <div className="mt-14 pt-8 border-t border-[#1E2836] flex flex-col sm:flex-row items-center justify-between gap-4 text-[#8996A7]">
           <div>
-            © 2026, <span className="text-[#F3F5F8] font-semibold">ValorVault</span>. All rights reserved.
+            © 2026, <span className="text-[#F3F6FA] font-semibold">ValorVault</span>. All rights reserved.
           </div>
 
           {/* Payment Method Badges */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[10px] font-bold px-2 py-0.5 border border-[#283142] text-[#8793A6] bg-[#0E1017] rounded-md">
+            <span className="text-[10px] font-bold px-2 py-0.5 border border-[#2B3745] text-[#8996A7] bg-[#11151C] rounded-md">
               UPI
             </span>
-            <span className="text-[10px] font-bold px-2 py-0.5 border border-[#283142] text-[#8793A6] bg-[#0E1017] rounded-md">
+            <span className="text-[10px] font-bold px-2 py-0.5 border border-[#2B3745] text-[#8996A7] bg-[#11151C] rounded-md">
               Google Pay
             </span>
-            <span className="text-[10px] font-bold px-2 py-0.5 border border-[#283142] text-[#8793A6] bg-[#0E1017] rounded-md">
+            <span className="text-[10px] font-bold px-2 py-0.5 border border-[#2B3745] text-[#8996A7] bg-[#11151C] rounded-md">
               PhonePe
             </span>
-            <span className="text-[10px] font-bold px-2 py-0.5 border border-[#283142] text-[#8793A6] bg-[#0E1017] rounded-md">
+            <span className="text-[10px] font-bold px-2 py-0.5 border border-[#2B3745] text-[#8996A7] bg-[#11151C] rounded-md">
               Paytm
             </span>
-            <span className="text-[10px] font-bold px-2 py-0.5 border border-[#283142] text-[#8793A6] bg-[#0E1017] rounded-md">
+            <span className="text-[10px] font-bold px-2 py-0.5 border border-[#2B3745] text-[#8996A7] bg-[#11151C] rounded-md">
               IMPS / Bank
             </span>
-            <span className="text-[10px] font-bold px-2 py-0.5 border border-[#283142] text-[#8793A6] bg-[#0E1017] rounded-md">
+            <span className="text-[10px] font-bold px-2 py-0.5 border border-[#2B3745] text-[#8996A7] bg-[#11151C] rounded-md">
               Cards
             </span>
           </div>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useStore } from '../context/StoreContext';
+import { getOptimizedImageUrl } from '../utils/mediaUtils';
 import { Search, X, ArrowRight, ShieldCheck } from 'lucide-react';
 
 export default function SearchModal({ isOpen, onClose }) {
@@ -60,23 +61,23 @@ export default function SearchModal({ isOpen, onClose }) {
       {/* Click outside backdrop */}
       <div className="fixed inset-0" onClick={onClose} />
 
-      <div className="relative w-full max-w-2xl bg-[#11151D] border border-[#283142] rounded-2xl shadow-2xl z-10 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div className="relative w-full max-w-2xl bg-[#151C25] border border-[#2B3745] rounded-2xl shadow-2xl z-10 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         {/* Search Input Bar */}
-        <form onSubmit={handleSearchSubmit} className="flex items-center border-b border-[#283142] px-4 sm:px-5 py-3.5 bg-[#0E1017]">
-          <Search className="w-5 h-5 text-[#A78BFA] shrink-0 mr-3" strokeWidth={2} />
+        <form onSubmit={handleSearchSubmit} className="flex items-center border-b border-[#2B3745] px-4 sm:px-5 py-3.5 bg-[#11151C]">
+          <Search className="w-5 h-5 text-[#2DD4BF] shrink-0 mr-3" strokeWidth={2} />
           <input
             ref={inputRef}
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search accounts, skins, games (e.g. Valorant, BGMI)..."
-            className="w-full bg-transparent text-[#F3F5F8] text-sm sm:text-base font-medium outline-none placeholder:text-[#64748B]"
+            className="w-full bg-transparent text-[#F3F6FA] text-sm sm:text-base font-medium outline-none placeholder:text-[#8996A7]"
           />
           {searchTerm && (
             <button
               type="button"
               onClick={() => setSearchTerm('')}
-              className="text-[#8793A6] hover:text-[#F3F5F8] p-1.5 rounded-lg hover:bg-[#1A1E2E] transition-colors mr-1 cursor-pointer"
+              className="text-[#8996A7] hover:text-[#F3F6FA] p-1.5 rounded-lg hover:bg-[#1C2632] transition-colors mr-1 cursor-pointer"
               aria-label="Clear search"
             >
               <X className="w-4 h-4" />
@@ -85,7 +86,7 @@ export default function SearchModal({ isOpen, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#8793A6] hover:text-[#F3F5F8] hover:bg-[#1A1E2E] transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-[#8996A7] hover:text-[#F3F6FA] hover:bg-[#1C2632] transition-colors cursor-pointer"
             title="Close"
             aria-label="Close"
           >
@@ -97,9 +98,9 @@ export default function SearchModal({ isOpen, onClose }) {
         <div className="max-h-[60vh] overflow-y-auto p-4 sm:p-5">
           {searchTerm.trim() ? (
             <div>
-              <div className="flex items-center justify-between text-xs uppercase tracking-wider text-[#8793A6] font-bold mb-3 px-1">
+              <div className="flex items-center justify-between text-xs uppercase tracking-wider text-[#8996A7] font-bold mb-3 px-1">
                 <span>Matching Results ({filteredProducts.length})</span>
-                <span className="text-[11px] text-[#64748B]">Press Enter to view all</span>
+                <span className="text-[11px] text-[#8996A7]">Press Enter to view all</span>
               </div>
 
               {filteredProducts.length > 0 ? (
@@ -119,32 +120,32 @@ export default function SearchModal({ isOpen, onClose }) {
                       <div
                         key={product.id}
                         onClick={() => handleSelectProduct(product)}
-                        className="flex items-center justify-between p-3 rounded-xl bg-[#0E1017] border border-[#1E2533] hover:border-[#3B475E] hover:bg-[#171C26] cursor-pointer transition-all duration-150 group"
+                        className="flex items-center justify-between p-3 rounded-xl bg-[#11151C] border border-[#1E2836] hover:border-[#3D4D61] hover:bg-[#1C2632] cursor-pointer transition-all duration-150 group"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <img
                             src={cover}
                             alt={product.name || product.title}
-                            className="w-12 h-12 rounded-lg object-cover bg-[#0B0D12] shrink-0 border border-[#283142]"
+                            className="w-12 h-12 rounded-lg object-cover bg-[#0B0F14] shrink-0 border border-[#2B3745]"
                             onError={(e) => {
                               e.currentTarget.src = '/shopify_assets/hero.webp';
                             }}
                           />
                           <div className="min-w-0">
-                            <span className="text-[10px] font-extrabold uppercase text-[#A78BFA] tracking-wider block">
+                            <span className="text-[10px] font-extrabold uppercase text-[#2DD4BF] tracking-wider block">
                               {product.category || product.category_name || 'VALORANT'}
                             </span>
-                            <h4 className="font-bold text-xs sm:text-sm text-[#F3F5F8] group-hover:text-[#A78BFA] truncate transition-colors">
+                            <h4 className="font-bold text-xs sm:text-sm text-[#F3F6FA] group-hover:text-[#2DD4BF] truncate transition-colors">
                               {product.name || product.title}
                             </h4>
-                            <span className="text-[11px] text-[#8793A6] block truncate">
+                            <span className="text-[11px] text-[#8996A7] block truncate">
                               {product.short_desc || 'Verified digital game asset'}
                             </span>
                           </div>
                         </div>
 
                         <div className="text-right shrink-0 ml-3">
-                          <span className="font-extrabold text-sm text-[#F3F5F8]">
+                          <span className="font-extrabold text-sm text-[#F3F6FA]">
                             ₹{price.toLocaleString('en-IN')}
                           </span>
                           <span className="text-[10px] text-emerald-400 font-bold flex items-center gap-0.5 justify-end mt-0.5">
@@ -157,15 +158,15 @@ export default function SearchModal({ isOpen, onClose }) {
                   })}
                 </div>
               ) : (
-                <div className="py-12 text-center text-[#8793A6]">
-                  <p className="text-sm font-semibold text-[#B0BAC9]">No accounts found matching "{searchTerm}"</p>
-                  <p className="text-xs text-[#64748B] mt-1">Try searching for Valorant, BGMI, Kuronami, or Vandal.</p>
+                <div className="py-12 text-center text-[#8996A7]">
+                  <p className="text-sm font-semibold text-[#B7C2D0]">No accounts found matching "{searchTerm}"</p>
+                  <p className="text-xs text-[#8996A7] mt-1">Try searching for Valorant, BGMI, Kuronami, or Vandal.</p>
                 </div>
               )}
             </div>
           ) : (
             <div className="py-6 space-y-4">
-              <span className="text-xs uppercase font-extrabold tracking-wider text-[#8793A6]">
+              <span className="text-xs uppercase font-extrabold tracking-wider text-[#8996A7]">
                 Popular Search Terms
               </span>
               <div className="flex flex-wrap gap-2">
@@ -174,7 +175,7 @@ export default function SearchModal({ isOpen, onClose }) {
                     key={term}
                     type="button"
                     onClick={() => setSearchTerm(term)}
-                    className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#171C26] text-[#B0BAC9] border border-[#283142] hover:border-[#3B475E] hover:text-[#F3F5F8] transition cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1C2632] text-[#B7C2D0] border border-[#2B3745] hover:border-[#3D4D61] hover:text-[#F3F6FA] transition cursor-pointer"
                   >
                     {term}
                   </button>

@@ -61,14 +61,14 @@ export default function ProductCard({
   return (
     <div
       onClick={() => navigate('product', { id: product.id })}
-      className="group relative bg-[#11151D] border border-[#283142] hover:border-[#3B475E] rounded-2xl transition-all duration-200 ease-out hover:-translate-y-1 hover:shadow-[0_12px_30px_-8px_rgba(0,0,0,0.5)] flex flex-col cursor-pointer select-none overflow-hidden"
+      className="group relative bg-[#151C25] border border-[#2B3745] hover:border-[#3D4D61] rounded-2xl transition-all duration-200 ease-out hover:-translate-y-1 hover:shadow-[0_12px_30px_-8px_rgba(0,0,0,0.5)] flex flex-col cursor-pointer select-none overflow-hidden"
     >
       {/* Product Image Container with Enforced 16:10 Ratio & Skeleton Loader to prevent CLS */}
-      <div className="relative w-full aspect-[16/10] bg-[#0B0D12] overflow-hidden flex items-center justify-center">
+      <div className="relative w-full aspect-[16/10] bg-[#0B0F14] overflow-hidden flex items-center justify-center">
         {/* Shimmer skeleton before image resolves */}
         {!imgLoaded && (
-          <div className="absolute inset-0 bg-[#161B29] animate-pulse flex items-center justify-center">
-            <span className="w-8 h-8 rounded-full border-2 border-[#283142] border-t-[#F3F5F8] animate-spin" />
+          <div className="absolute inset-0 bg-[#151C25] animate-pulse flex items-center justify-center">
+            <span className="w-8 h-8 rounded-full border-2 border-[#2B3745] border-t-[#F3F6FA] animate-spin" />
           </div>
         )}
 
@@ -97,7 +97,7 @@ export default function ProductCard({
             className={`w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-md transition-all duration-150 cursor-pointer shadow-xs ${
               isFavorited
                 ? 'bg-rose-500/20 text-rose-400 border border-rose-500/40'
-                : 'bg-[#090A0F]/80 hover:bg-[#090A0F] text-slate-400 hover:text-rose-400 border border-[#262C3F]'
+                : 'bg-[#0B0F14]/80 hover:bg-[#0B0F14] text-slate-400 hover:text-rose-400 border border-[#2B3745]'
             }`}
           >
             <Heart
@@ -116,7 +116,7 @@ export default function ProductCard({
           {/* Category & Status & Rating Row */}
           <div className="flex items-center justify-between gap-2 mb-1.5">
             <div className="flex items-center gap-1.5 truncate">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#8793A6] truncate">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#8996A7] truncate">
                 {categoryLabel}
               </span>
               {isOutOfStock ? (
@@ -140,24 +140,24 @@ export default function ProductCard({
           </div>
 
           {/* Product Name */}
-          <h3 className="font-heading font-bold text-[14px] sm:text-[15px] text-[#F3F5F8] group-hover:text-white transition-colors line-clamp-2 leading-snug">
+          <h3 className="font-heading font-bold text-[14px] sm:text-[15px] text-[#F3F6FA] group-hover:text-white transition-colors line-clamp-2 leading-snug">
             {product.name || product.title}
           </h3>
 
           {/* Metadata subtitle */}
-          <p className="text-[12px] text-[#8793A6] mt-1.5 line-clamp-1">
+          <p className="text-[12px] text-[#8996A7] mt-1.5 line-clamp-1">
             {product.short_desc || product.rank || 'Instant escrow-verified digital asset'}
           </p>
         </div>
 
         {/* Pricing & CTA */}
-        <div className="mt-3.5 pt-3 border-t border-[#1E2533] flex items-center justify-between gap-2">
+        <div className="mt-3.5 pt-3 border-t border-[#1E2836] flex items-center justify-between gap-2">
           <div className="flex items-baseline gap-1.5">
-            <span className="font-heading font-extrabold text-[16px] sm:text-[17px] text-[#F3F5F8]">
+            <span className="font-heading font-extrabold text-[16px] sm:text-[17px] text-[#F3F6FA]">
               ₹{priceNum.toLocaleString('en-IN')}
             </span>
             {isSale && (
-              <span className="text-[12px] text-[#8793A6] line-through font-medium">
+              <span className="text-[12px] text-[#8996A7] line-through font-medium">
                 ₹{originalPriceNum.toLocaleString('en-IN')}
               </span>
             )}
@@ -168,7 +168,7 @@ export default function ProductCard({
             <button
               disabled
               onClick={(e) => e.stopPropagation()}
-              className="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#171C26] text-[#8793A6] cursor-not-allowed border border-[#283142]"
+              className="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#1C2632] text-[#8996A7] cursor-not-allowed border border-[#2B3745]"
               title="Sold Out"
               aria-label={`${product.name || product.title} is currently sold out`}
             >
@@ -181,7 +181,7 @@ export default function ProductCard({
               className={`px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold transition-all duration-150 ease-out flex items-center gap-1.5 cursor-pointer hover:-translate-y-[1px] min-h-[36px] ${
                 added
                   ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'bg-[#171C26] hover:bg-[#202736] text-[#F3F5F8] hover:text-white border border-[#283142] hover:border-[#3B475E]'
+                  : 'bg-[#1C2632] hover:bg-[#243140] text-[#F3F6FA] hover:text-white border border-[#2B3745] hover:border-[#3D4D61]'
               }`}
               title="Add to Cart"
             >

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useStore } from '../context/StoreContext';
 import { api } from '../api';
+import { getOptimizedImageUrl } from '../utils/mediaUtils';
 import {
   User,
   Mail,
@@ -87,15 +88,15 @@ export default function CheckoutPage() {
 
   if (cart.length === 0) {
     return (
-      <div className="bg-[#0B0D12] min-h-[70vh] flex items-center justify-center py-16 px-6">
-        <div className="max-w-md w-full text-center bg-[#11151D] p-8 border border-[#283142] rounded-2xl shadow-xl space-y-4">
-          <h2 className="text-2xl font-heading font-extrabold uppercase text-[#F3F5F8]">Your Cart is Empty</h2>
-          <p className="text-xs text-[#8793A6]">
+      <div className="bg-[#0B0F14] min-h-[70vh] flex items-center justify-center py-16 px-6">
+        <div className="max-w-md w-full text-center bg-[#151C25] p-8 border border-[#2B3745] rounded-2xl shadow-xl space-y-4">
+          <h2 className="text-2xl font-heading font-extrabold uppercase text-[#F3F6FA]">Your Cart is Empty</h2>
+          <p className="text-xs text-[#8996A7]">
             Select verified items from our games collection before proceeding to checkout.
           </p>
           <button
             onClick={() => navigate('games')}
-            className="px-6 py-3 bg-[#F3F5F8] hover:bg-white text-[#0B0D12] font-bold text-xs uppercase tracking-wider rounded-xl transition cursor-pointer border border-white/20"
+            className="px-6 py-3 bg-[#2DD4BF] hover:bg-[#14B8A6] text-[#0B0F14] font-bold text-xs uppercase tracking-wider rounded-xl transition cursor-pointer border border-[#2DD4BF]/30"
           >
             Browse Games
           </button>
@@ -159,28 +160,28 @@ export default function CheckoutPage() {
   };
 
   return (
-    <div className="bg-[#0B0D12] min-h-screen py-10 lg:py-16 text-[#F3F5F8]">
+    <div className="bg-[#0B0F14] min-h-screen py-10 lg:py-16 text-[#F3F6FA]">
       {/* Global container max-w-[1240px] px-6 */}
       <div className="max-w-[1240px] mx-auto px-6 space-y-8">
         
         {/* Title Bar */}
-        <div className="border-b border-[#283142] pb-4">
-          <span className="text-xs uppercase tracking-widest text-[#8793A6] font-bold">
+        <div className="border-b border-[#2B3745] pb-4">
+          <span className="text-xs uppercase tracking-widest text-[#8996A7] font-bold">
             Step 2 of 3
           </span>
-          <h1 className="font-heading font-extrabold text-3xl uppercase tracking-tight text-[#F3F5F8] mt-1">
+          <h1 className="font-heading font-extrabold text-3xl uppercase tracking-tight text-[#F3F6FA] mt-1">
             Checkout & Delivery
           </h1>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* LEFT: Customer Details Form (7 cols) */}
-          <div className="lg:col-span-7 bg-[#11151D] border border-[#283142] rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl">
+          <div className="lg:col-span-7 bg-[#151C25] border border-[#2B3745] rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl">
             <div>
-              <h2 className="font-heading font-bold text-lg uppercase text-[#F3F5F8] tracking-tight">
+              <h2 className="font-heading font-bold text-lg uppercase text-[#F3F6FA] tracking-tight">
                 Delivery & Contact Information
               </h2>
-              <p className="text-xs text-[#8793A6] mt-1">
+              <p className="text-xs text-[#8996A7] mt-1">
                 Your credentials and digital codes will be securely unlocked inside your vault.
               </p>
             </div>
@@ -188,7 +189,7 @@ export default function CheckoutPage() {
             <form onSubmit={handleCheckoutSubmit} className="space-y-4">
               {/* Full Name */}
               <div>
-                <label htmlFor="checkout-customer-name" className="text-xs uppercase font-bold tracking-wider text-[#B0BAC9] mb-1.5 block">
+                <label htmlFor="checkout-customer-name" className="text-xs uppercase font-bold tracking-wider text-[#B7C2D0] mb-1.5 block">
                   Full Name <span className="text-red-400">*</span>
                 </label>
                 <div className="relative">
@@ -201,16 +202,16 @@ export default function CheckoutPage() {
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
                     placeholder="Enter your full name"
-                    className="w-full bg-[#0E1017] border border-[#283142] focus:border-[#3B475E] focus:ring-1 focus:ring-[#3B475E]/30 rounded-xl text-xs font-semibold text-white pl-10 pr-4 py-3 outline-none transition placeholder-[#64748B]"
+                    className="w-full bg-[#11151C] border border-[#2B3745] focus:border-[#3D4D61] focus:ring-1 focus:ring-[#3D4D61]/30 rounded-xl text-xs font-semibold text-white pl-10 pr-4 py-3 outline-none transition placeholder-[#64748B]"
                   />
                 </div>
               </div>
 
               {/* Email (Locked to current user) */}
               <div>
-                <label htmlFor="checkout-customer-email" className="text-xs uppercase font-bold tracking-wider text-[#B0BAC9] mb-1.5 flex items-center justify-between">
+                <label htmlFor="checkout-customer-email" className="text-xs uppercase font-bold tracking-wider text-[#B7C2D0] mb-1.5 flex items-center justify-between">
                   <span>Vault Account Email</span>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#B0BAC9] bg-[#171C26] border border-[#283142] px-2 py-0.5 rounded-md">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#B7C2D0] bg-[#1C2632] border border-[#2B3745] px-2 py-0.5 rounded-md">
                     Verified
                   </span>
                 </label>
@@ -222,7 +223,7 @@ export default function CheckoutPage() {
                     type="email"
                     disabled
                     value={customerEmail}
-                    className="w-full bg-[#0A0C13] border border-[#1E2333] rounded-xl text-xs font-bold text-[#8793A6] pl-10 pr-4 py-3 cursor-not-allowed opacity-80"
+                    className="w-full bg-[#0A0C13] border border-[#1E2836] rounded-xl text-xs font-bold text-[#8996A7] pl-10 pr-4 py-3 cursor-not-allowed opacity-80"
                   />
                 </div>
                 <p className="text-[11px] text-[#64748B] mt-1">
@@ -232,7 +233,7 @@ export default function CheckoutPage() {
 
               {/* Phone */}
               <div>
-                <label htmlFor="checkout-customer-phone" className="text-xs uppercase font-bold tracking-wider text-[#B0BAC9] mb-1.5 block">
+                <label htmlFor="checkout-customer-phone" className="text-xs uppercase font-bold tracking-wider text-[#B7C2D0] mb-1.5 block">
                   Mobile Phone Number <span className="text-red-400">*</span>
                 </label>
                 <div className="relative">
@@ -245,7 +246,7 @@ export default function CheckoutPage() {
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
                     placeholder="+91 98000 00000"
-                    className="w-full bg-[#0E1017] border border-[#283142] focus:border-[#3B475E] focus:ring-1 focus:ring-[#3B475E]/30 rounded-xl text-xs font-semibold text-white pl-10 pr-4 py-3 outline-none transition placeholder-[#64748B]"
+                    className="w-full bg-[#11151C] border border-[#2B3745] focus:border-[#3D4D61] focus:ring-1 focus:ring-[#3D4D61]/30 rounded-xl text-xs font-semibold text-white pl-10 pr-4 py-3 outline-none transition placeholder-[#64748B]"
                   />
                 </div>
                 <p className="text-[11px] text-[#64748B] mt-1">
@@ -255,7 +256,7 @@ export default function CheckoutPage() {
 
               {/* Delivery Notes / Discord ID */}
               <div>
-                <label htmlFor="checkout-delivery-notes" className="text-xs uppercase font-bold tracking-wider text-[#B0BAC9] mb-1.5 block">
+                <label htmlFor="checkout-delivery-notes" className="text-xs uppercase font-bold tracking-wider text-[#B7C2D0] mb-1.5 block">
                   Delivery Notes / Discord ID <span className="text-[#64748B] font-normal">(Optional)</span>
                 </label>
                 <div className="relative">
@@ -267,19 +268,19 @@ export default function CheckoutPage() {
                     value={deliveryNotes}
                     onChange={(e) => setDeliveryNotes(e.target.value)}
                     placeholder="e.g. My Character UID is 512938192 or Discord handle"
-                    className="w-full bg-[#0E1017] border border-[#283142] focus:border-[#3B475E] focus:ring-1 focus:ring-[#3B475E]/30 rounded-xl text-xs font-semibold text-white pl-10 pr-4 py-2.5 outline-none resize-none transition placeholder-[#64748B]"
+                    className="w-full bg-[#11151C] border border-[#2B3745] focus:border-[#3D4D61] focus:ring-1 focus:ring-[#3D4D61]/30 rounded-xl text-xs font-semibold text-white pl-10 pr-4 py-2.5 outline-none resize-none transition placeholder-[#64748B]"
                   />
                 </div>
               </div>
 
               {/* Escrow Protocol Notice */}
-              <div className="p-4 bg-[#171C26] border border-[#2A3146] rounded-xl flex items-start space-x-3 text-xs">
+              <div className="p-4 bg-[#1C2632] border border-[#2A3146] rounded-xl flex items-start space-x-3 text-xs">
                 <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
                 <div className="space-y-1">
-                  <p className="font-bold uppercase tracking-wider text-[#F3F5F8]">
+                  <p className="font-bold uppercase tracking-wider text-[#F3F6FA]">
                     Automated Escrow Verification Protocol
                   </p>
-                  <p className="text-[#8793A6] text-[11px] leading-relaxed">
+                  <p className="text-[#8996A7] text-[11px] leading-relaxed">
                     On the next screen, you will be given dynamic UPI QR & bank settlement details. Submit your 12-digit UTR reference for instant verification.
                   </p>
                 </div>
@@ -289,7 +290,7 @@ export default function CheckoutPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-4 bg-[#F3F5F8] hover:bg-white text-[#0B0D12] border border-white/20 font-bold text-xs uppercase tracking-widest rounded-xl transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shadow-sm hover:-translate-y-[1px]"
+                  className="w-full py-4 bg-[#2DD4BF] hover:bg-[#14B8A6] text-[#0B0F14] border border-[#2DD4BF]/30 font-extrabold text-xs uppercase tracking-widest rounded-xl transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shadow-sm hover:-translate-y-[1px]"
                 >
                   <span>{isSubmitting ? 'Creating Order...' : `Proceed to Pay ₹${Math.max(0, cartTotal - couponDiscount).toLocaleString('en-IN')}`}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -299,8 +300,8 @@ export default function CheckoutPage() {
           </div>
 
           {/* RIGHT: Order Summary (5 cols) */}
-          <div className="lg:col-span-5 bg-[#11151D] border border-[#283142] rounded-2xl p-6 space-y-6 shadow-xl">
-            <h3 className="font-heading font-extrabold text-sm uppercase tracking-wider text-[#F3F5F8] pb-3 border-b border-[#283142]">
+          <div className="lg:col-span-5 bg-[#151C25] border border-[#2B3745] rounded-2xl p-6 space-y-6 shadow-xl">
+            <h3 className="font-heading font-extrabold text-sm uppercase tracking-wider text-[#F3F6FA] pb-3 border-b border-[#2B3745]">
               Items in Order ({cart.length})
             </h3>
 
@@ -317,15 +318,15 @@ export default function CheckoutPage() {
                 const pPrice = Number(product.price) || 0;
 
                 return (
-                  <div key={product.id} className="flex items-center justify-between text-xs py-2 border-b border-[#1E2333]">
+                  <div key={product.id} className="flex items-center justify-between text-xs py-2 border-b border-[#1E2836]">
                     <div className="flex items-center space-x-3 min-w-0">
-                      <img src={img} alt="" className="w-12 h-12 object-cover rounded-lg border border-[#283142] bg-[#0E1017]" />
+                      <img src={img} alt="" className="w-12 h-12 object-cover rounded-lg border border-[#2B3745] bg-[#11151C]" />
                       <div className="min-w-0">
-                        <p className="font-bold text-[#F3F5F8] truncate max-w-[170px]">{product.title || product.name}</p>
-                        <p className="text-[11px] text-[#8793A6]">Qty: {quantity}</p>
+                        <p className="font-bold text-[#F3F6FA] truncate max-w-[170px]">{product.title || product.name}</p>
+                        <p className="text-[11px] text-[#8996A7]">Qty: {quantity}</p>
                       </div>
                     </div>
-                    <span className="font-heading font-extrabold text-[#F3F5F8]">
+                    <span className="font-heading font-extrabold text-[#F3F6FA]">
                       ₹{(pPrice * quantity).toLocaleString('en-IN')}
                     </span>
                   </div>
@@ -334,7 +335,7 @@ export default function CheckoutPage() {
             </div>
 
             {/* Interactive Coupon Code Application */}
-            <div className="pt-3 border-t border-[#283142]">
+            <div className="pt-3 border-t border-[#2B3745]">
               {couponDiscount > 0 ? (
                 <div className="flex items-center justify-between bg-emerald-950/40 border border-emerald-500/30 rounded-xl px-3 py-2.5 text-xs text-emerald-300">
                   <div className="flex items-center gap-2">
@@ -360,13 +361,13 @@ export default function CheckoutPage() {
                     onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
                     onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleApplyCoupon(); } }}
                     placeholder="Coupon code (e.g. FIRST50)"
-                    className="flex-1 bg-[#0E1017] border border-[#283142] focus:border-[#3B475E] focus:ring-1 focus:ring-[#3B475E] rounded-xl text-xs font-semibold text-white px-3 py-2 outline-none uppercase placeholder:normal-case placeholder-[#64748B] transition"
+                    className="flex-1 bg-[#11151C] border border-[#2B3745] focus:border-[#3D4D61] focus:ring-1 focus:ring-[#3D4D61] rounded-xl text-xs font-semibold text-white px-3 py-2 outline-none uppercase placeholder:normal-case placeholder-[#64748B] transition"
                   />
                   <button
                     type="button"
                     onClick={handleApplyCoupon}
                     disabled={isValidatingCoupon || !couponInput.trim()}
-                    className="px-4 py-2 bg-[#171C26] hover:bg-[#202736] text-[#F3F5F8] border border-[#283142] font-bold text-xs uppercase tracking-wider rounded-xl transition cursor-pointer shrink-0"
+                    className="px-4 py-2 bg-[#1C2632] hover:bg-[#202736] text-[#F3F6FA] border border-[#2B3745] font-bold text-xs uppercase tracking-wider rounded-xl transition cursor-pointer shrink-0"
                   >
                     {isValidatingCoupon ? 'Checking...' : 'Apply'}
                   </button>
@@ -374,10 +375,10 @@ export default function CheckoutPage() {
               )}
             </div>
 
-            <div className="space-y-2 text-xs text-[#8793A6] pt-2 border-t border-[#283142]">
+            <div className="space-y-2 text-xs text-[#8996A7] pt-2 border-t border-[#2B3745]">
               <div className="flex justify-between">
                 <span>Subtotal</span>
-                <span className="font-bold text-[#F3F5F8]">₹{Number(cartTotal).toLocaleString('en-IN')}</span>
+                <span className="font-bold text-[#F3F6FA]">₹{Number(cartTotal).toLocaleString('en-IN')}</span>
               </div>
               {couponDiscount > 0 && (
                 <div className="flex justify-between text-emerald-400 font-bold">
@@ -389,13 +390,13 @@ export default function CheckoutPage() {
                 <span>Escrow Protection Fee</span>
                 <span>FREE (₹0)</span>
               </div>
-              <div className="flex justify-between text-base font-extrabold text-[#F3F5F8] pt-3 border-t border-[#283142]">
+              <div className="flex justify-between text-base font-extrabold text-[#F3F6FA] pt-3 border-t border-[#2B3745]">
                 <span>Total to Pay</span>
                 <span className="font-heading text-lg text-white">₹{Math.max(0, cartTotal - couponDiscount).toLocaleString('en-IN')}</span>
               </div>
             </div>
 
-            <div className="pt-2 border-t border-[#283142] space-y-2 text-[11px] text-[#8793A6]">
+            <div className="pt-2 border-t border-[#2B3745] space-y-2 text-[11px] text-[#8996A7]">
               <div className="flex items-center space-x-2">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
                 <span>Encrypted Vault Delivery</span>

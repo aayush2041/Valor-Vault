@@ -134,10 +134,10 @@ export default function PaymentPage() {
 
   if (loading) {
     return (
-      <div className="bg-[#0B0D12] min-h-[70vh] flex items-center justify-center px-6 py-24 text-center">
+      <div className="bg-[#0B0F14] min-h-[70vh] flex items-center justify-center px-6 py-24 text-center">
         <div>
-          <div className="w-8 h-8 border-2 border-[#F3F5F8] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-          <p className="text-xs font-semibold text-[#8793A6]">Loading payment gateway...</p>
+          <div className="w-8 h-8 border-2 border-[#F3F6FA] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+          <p className="text-xs font-semibold text-[#8996A7]">Loading payment gateway...</p>
         </div>
       </div>
     );
@@ -145,13 +145,13 @@ export default function PaymentPage() {
 
   if (!order) {
     return (
-      <div className="bg-[#0B0D12] min-h-[70vh] flex items-center justify-center px-6 py-24 text-center">
-        <div className="max-w-md w-full bg-[#11151D] border border-[#283142] rounded-2xl p-8 space-y-4 shadow-xl">
-          <h2 className="text-2xl font-heading font-extrabold uppercase text-[#F3F5F8]">Order Not Found</h2>
-          <p className="text-xs text-[#8793A6]">Unable to find active order details for this session.</p>
+      <div className="bg-[#0B0F14] min-h-[70vh] flex items-center justify-center px-6 py-24 text-center">
+        <div className="max-w-md w-full bg-[#151C25] border border-[#2B3745] rounded-2xl p-8 space-y-4 shadow-xl">
+          <h2 className="text-2xl font-heading font-extrabold uppercase text-[#F3F6FA]">Order Not Found</h2>
+          <p className="text-xs text-[#8996A7]">Unable to find active order details for this session.</p>
           <button
             onClick={() => navigate('home')}
-            className="px-6 py-3 bg-[#F3F5F8] hover:bg-white text-[#0B0D12] font-bold text-xs uppercase tracking-wider rounded-xl transition cursor-pointer border border-white/20"
+            className="px-6 py-3 bg-[#2DD4BF] hover:bg-[#14B8A6] text-[#0B0F14] font-bold text-xs uppercase tracking-wider rounded-xl transition cursor-pointer border border-[#2DD4BF]/30"
           >
             Return Home
           </button>
@@ -162,19 +162,19 @@ export default function PaymentPage() {
 
   if (order.payment_status === 'CONFIRMED' || order.status === 'DELIVERED' || order.status === 'COMPLETED') {
     return (
-      <div className="bg-[#0B0D12] min-h-[70vh] flex items-center justify-center px-6 py-24 text-center">
-        <div className="max-w-md w-full bg-[#11151D] p-8 border border-[#283142] rounded-2xl shadow-xl space-y-4">
+      <div className="bg-[#0B0F14] min-h-[70vh] flex items-center justify-center px-6 py-24 text-center">
+        <div className="max-w-md w-full bg-[#151C25] p-8 border border-[#2B3745] rounded-2xl shadow-xl space-y-4">
           <div className="w-12 h-12 bg-emerald-950/60 text-emerald-400 border border-emerald-500/30 rounded-full flex items-center justify-center mx-auto">
             <CheckCircle2 className="w-6 h-6" />
           </div>
-          <h2 className="text-xl font-heading font-extrabold uppercase text-[#F3F5F8]">Payment Already Confirmed</h2>
-          <p className="text-xs text-[#8793A6]">
-            Order <span className="font-mono font-bold text-[#F3F5F8]">{order.order_number}</span> has already been verified and delivered to your vault.
+          <h2 className="text-xl font-heading font-extrabold uppercase text-[#F3F6FA]">Payment Already Confirmed</h2>
+          <p className="text-xs text-[#8996A7]">
+            Order <span className="font-mono font-bold text-[#F3F6FA]">{order.order_number}</span> has already been verified and delivered to your vault.
           </p>
           <div className="flex justify-center gap-3 pt-2">
             <button
               onClick={() => navigate('orders', { id: order.order_number })}
-              className="px-5 py-2.5 bg-[#F3F5F8] hover:bg-white text-[#0B0D12] font-bold text-xs uppercase tracking-wider rounded-xl transition border border-white/20"
+              className="px-5 py-2.5 bg-[#2DD4BF] hover:bg-[#14B8A6] text-[#0B0F14] font-bold text-xs uppercase tracking-wider rounded-xl transition border border-[#2DD4BF]/30"
             >
               View Order & Credentials
             </button>
@@ -189,26 +189,26 @@ export default function PaymentPage() {
   const upiString = `upi://pay?pa=${upiId}&pn=${encodeURIComponent(merchantName)}&am=${order.total_amount}&cu=INR&tn=Order%20${order.order_number}`;
 
   return (
-    <div className="bg-[#0B0D12] min-h-screen py-10 lg:py-16 text-[#F3F5F8]">
+    <div className="bg-[#0B0F14] min-h-screen py-10 lg:py-16 text-[#F3F6FA]">
       {/* Global container max-w-[1240px] px-6 */}
       <div className="max-w-[1240px] mx-auto px-6 space-y-8">
         
         {/* Step Indicator */}
-        <div className="border-b border-[#283142] pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="border-b border-[#2B3745] pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <span className="text-xs uppercase tracking-widest text-[#8793A6] font-bold">
+            <span className="text-xs uppercase tracking-widest text-[#8996A7] font-bold">
               Step 3 of 3 • Escrow Settlement
             </span>
-            <h1 className="font-heading font-extrabold text-3xl uppercase tracking-tight text-[#F3F5F8] mt-1">
+            <h1 className="font-heading font-extrabold text-3xl uppercase tracking-tight text-[#F3F6FA] mt-1">
               Payment Verification
             </h1>
           </div>
 
           <div className="text-left sm:text-right">
-            <span className="text-xs uppercase font-bold tracking-wider text-[#8793A6] block">
+            <span className="text-xs uppercase font-bold tracking-wider text-[#8996A7] block">
               Order {order.order_number} Total
             </span>
-            <span className="font-heading font-extrabold text-3xl text-[#F3F5F8]">
+            <span className="font-heading font-extrabold text-3xl text-[#F3F6FA]">
               ₹{Number(order.total_amount).toLocaleString('en-IN')}
             </span>
           </div>
@@ -217,16 +217,16 @@ export default function PaymentPage() {
         {/* Payment Methods and Instructions Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* LEFT: Dynamic UPI QR & Bank Settlement (6 cols) */}
-          <div className="lg:col-span-6 bg-[#11151D] border border-[#283142] rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl">
+          <div className="lg:col-span-6 bg-[#151C25] border border-[#2B3745] rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl">
             
             {/* Method Tabs */}
-            <div className="flex p-1 bg-[#0E1017] border border-[#283142] rounded-xl gap-1">
+            <div className="flex p-1 bg-[#11151C] border border-[#2B3745] rounded-xl gap-1">
               <button
                 onClick={() => setSelectedMethod('UPI')}
                 className={`flex-1 py-2.5 text-xs font-bold uppercase tracking-wider rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                   selectedMethod === 'UPI'
-                    ? 'bg-[#F3F5F8] text-[#0B0D12] font-bold shadow-xs'
-                    : 'text-[#8793A6] hover:text-[#F3F5F8]'
+                    ? 'bg-[#F3F6FA] text-[#0B0F14] font-bold shadow-xs'
+                    : 'text-[#8996A7] hover:text-[#F3F6FA]'
                 }`}
               >
                 <QrCode className="w-4 h-4" />
@@ -236,8 +236,8 @@ export default function PaymentPage() {
                 onClick={() => setSelectedMethod('BANK_TRANSFER')}
                 className={`flex-1 py-2.5 text-xs font-bold uppercase tracking-wider rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                   selectedMethod === 'BANK_TRANSFER'
-                    ? 'bg-[#F3F5F8] text-[#0B0D12] font-bold shadow-xs'
-                    : 'text-[#8793A6] hover:text-[#F3F5F8]'
+                    ? 'bg-[#F3F6FA] text-[#0B0F14] font-bold shadow-xs'
+                    : 'text-[#8996A7] hover:text-[#F3F6FA]'
                 }`}
               >
                 <Building className="w-4 h-4" />
@@ -264,38 +264,38 @@ export default function PaymentPage() {
                 <div className="flex flex-col sm:flex-row justify-center gap-2.5">
                   <a
                     href={upiString}
-                    className="sm:hidden w-full py-2.5 px-4 bg-[#F3F5F8] hover:bg-white text-[#0B0D12] border border-white/20 text-xs font-bold uppercase tracking-wider rounded-xl transition flex items-center justify-center gap-2 shadow-lg"
+                    className="sm:hidden w-full py-2.5 px-4 bg-[#F3F6FA] hover:bg-white text-[#0B0F14] border border-white/20 text-xs font-bold uppercase tracking-wider rounded-xl transition flex items-center justify-center gap-2 shadow-lg"
                   >
                     <QrCode className="w-3.5 h-3.5" />
                     <span>Pay via UPI App (GPay / PhonePe)</span>
                   </a>
                   <button
                     onClick={handleDownloadQr}
-                    className="w-full sm:w-auto px-4 py-2 border border-[#283142] hover:border-[#3B475E] rounded-xl text-xs font-bold uppercase tracking-wider text-[#B0BAC9] hover:text-white bg-[#0E1017] hover:bg-[#171C26] flex items-center justify-center gap-1.5 transition cursor-pointer"
+                    className="w-full sm:w-auto px-4 py-2 border border-[#2B3745] hover:border-[#3D4D61] rounded-xl text-xs font-bold uppercase tracking-wider text-[#B7C2D0] hover:text-white bg-[#11151C] hover:bg-[#1C2632] flex items-center justify-center gap-1.5 transition cursor-pointer"
                   >
-                    <Download className="w-3.5 h-3.5 text-[#B0BAC9]" />
+                    <Download className="w-3.5 h-3.5 text-[#B7C2D0]" />
                     <span>Download QR</span>
                   </button>
                 </div>
 
                 {/* UPI ID Copy Field */}
-                <div className="p-3.5 bg-[#0E1017] border border-[#283142] rounded-xl text-left space-y-1 shadow-md">
-                  <span className="text-[10px] font-bold text-[#64748B] uppercase tracking-wider">
+                <div className="p-3.5 bg-[#11151C] border border-[#2B3745] rounded-xl text-left space-y-1 shadow-md">
+                  <span className="text-[10px] font-bold text-[#8996A7] uppercase tracking-wider">
                     Official Merchant UPI ID
                   </span>
                   <div className="flex items-center justify-between">
-                    <span className="font-extrabold text-sm text-[#F3F5F8] font-mono select-all">
+                    <span className="font-extrabold text-sm text-[#F3F6FA] font-mono select-all">
                       {upiId}
                     </span>
                     <button
                       onClick={() => copyToClipboard(upiId, 'upi')}
-                      className="px-3 py-1 bg-[#171C26] border border-[#2A3146] hover:border-[#3B475E] rounded-lg text-xs font-bold uppercase transition flex items-center gap-1 cursor-pointer text-[#B0BAC9] hover:text-white"
+                      className="px-3 py-1 bg-[#1C2632] border border-[#2B3745] hover:border-[#3D4D61] rounded-lg text-xs font-bold uppercase transition flex items-center gap-1 cursor-pointer text-[#B7C2D0] hover:text-white"
                     >
-                      {copiedKey === 'upi' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-[#B0BAC9]" />}
+                      {copiedKey === 'upi' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-[#B7C2D0]" />}
                       <span>{copiedKey === 'upi' ? 'Copied' : 'Copy'}</span>
                     </button>
                   </div>
-                  <span className="text-[10px] text-[#64748B] block">
+                  <span className="text-[10px] text-[#8996A7] block">
                     Payee: {merchantName}
                   </span>
                 </div>
@@ -303,34 +303,34 @@ export default function PaymentPage() {
             ) : (
               /* Bank Transfer Details */
               <div className="space-y-4 text-xs font-sans">
-                <div className="p-4 bg-[#0E1017] border border-[#283142] rounded-xl space-y-3 shadow-md">
+                <div className="p-4 bg-[#11151C] border border-[#2B3745] rounded-xl space-y-3 shadow-md">
                   <div className="flex justify-between items-center">
-                    <span className="text-[#8793A6] font-semibold">Bank Name:</span>
-                    <span className="font-bold text-[#F3F5F8]">{settings.bank_name || 'State Bank of India'}</span>
+                    <span className="text-[#8996A7] font-semibold">Bank Name:</span>
+                    <span className="font-bold text-[#F3F6FA]">{settings.bank_name || 'State Bank of India'}</span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-[#8793A6] font-semibold">Account Holder:</span>
-                    <span className="font-bold text-[#F3F5F8]">{settings.bank_account_holder || 'ValorVault Digital'}</span>
+                    <span className="text-[#8996A7] font-semibold">Account Holder:</span>
+                    <span className="font-bold text-[#F3F6FA]">{settings.bank_account_holder || 'ValorVault Digital'}</span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-[#8793A6] font-semibold">Account Number:</span>
+                    <span className="text-[#8996A7] font-semibold">Account Number:</span>
                     <div className="flex items-center space-x-2">
-                      <span className="font-bold text-sm text-[#F3F5F8] font-mono">{settings.bank_account_number || '3982019482910'}</span>
+                      <span className="font-bold text-sm text-[#F3F6FA] font-mono">{settings.bank_account_number || '3982019482910'}</span>
                       <button
                         onClick={() => copyToClipboard(settings.bank_account_number || '3982019482910', 'acc')}
-                        className="text-[#B0BAC9] hover:text-[#F3F5F8] font-bold"
+                        className="text-[#B7C2D0] hover:text-[#F3F6FA] font-bold"
                       >
                         {copiedKey === 'acc' ? 'Copied' : 'Copy'}
                       </button>
                     </div>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-[#8793A6] font-semibold">IFSC Code:</span>
+                    <span className="text-[#8996A7] font-semibold">IFSC Code:</span>
                     <div className="flex items-center space-x-2">
-                      <span className="font-bold text-sm text-[#F3F5F8] font-mono">{settings.bank_ifsc || 'SBIN0004821'}</span>
+                      <span className="font-bold text-sm text-[#F3F6FA] font-mono">{settings.bank_ifsc || 'SBIN0004821'}</span>
                       <button
                         onClick={() => copyToClipboard(settings.bank_ifsc || 'SBIN0004821', 'ifsc')}
-                        className="text-[#B0BAC9] hover:text-[#F3F5F8] font-bold"
+                        className="text-[#B7C2D0] hover:text-[#F3F6FA] font-bold"
                       >
                         {copiedKey === 'ifsc' ? 'Copied' : 'Copy'}
                       </button>
@@ -340,24 +340,24 @@ export default function PaymentPage() {
               </div>
             )}
 
-            <div className="p-4 bg-[#171C26] border border-[#2A3146] rounded-xl text-[11px] text-[#B0BAC9] space-y-1">
-              <p className="font-bold uppercase tracking-wider flex items-center gap-1.5 text-[#A7B4C8]">
+            <div className="p-4 bg-[#1C2632] border border-[#2B3745] rounded-xl text-[11px] text-[#B7C2D0] space-y-1">
+              <p className="font-bold uppercase tracking-wider flex items-center gap-1.5 text-[#2DD4BF]">
                 <Clock className="w-3.5 h-3.5" />
                 <span>Verification SLA</span>
               </p>
-              <p className="text-[#8793A6] leading-relaxed font-sans">
+              <p className="text-[#8996A7] leading-relaxed font-sans">
                 Payments are verified within 5-15 mins during 09:00 AM - 11:30 PM IST. Credentials unlock immediately upon confirmation.
               </p>
             </div>
           </div>
 
           {/* RIGHT: Proof Submission Form (6 cols) */}
-          <div className="lg:col-span-6 bg-[#11151D] border border-[#283142] rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl">
+          <div className="lg:col-span-6 bg-[#151C25] border border-[#2B3745] rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl">
             <div>
-              <h2 className="font-heading font-extrabold text-xl uppercase tracking-tight text-[#F3F5F8]">
+              <h2 className="font-heading font-extrabold text-xl uppercase tracking-tight text-[#F3F6FA]">
                 Submit Payment Confirmation
               </h2>
-              <p className="text-xs text-[#8793A6] mt-1">
+              <p className="text-xs text-[#8996A7] mt-1">
                 Enter your transaction reference (UTR) from your banking app
               </p>
             </div>
@@ -365,7 +365,7 @@ export default function PaymentPage() {
             <form onSubmit={handleSubmitProof} className="space-y-4">
               {/* UTR Input */}
               <div>
-                <label className="text-xs uppercase font-bold tracking-wider text-[#B0BAC9] mb-1.5 block">
+                <label className="text-xs uppercase font-bold tracking-wider text-[#B7C2D0] mb-1.5 block">
                   12-Digit UTR / Transaction Reference ID <span className="text-red-400">*</span>
                 </label>
                 <input
@@ -374,19 +374,19 @@ export default function PaymentPage() {
                   value={utrNumber}
                   onChange={(e) => setUtrNumber(e.target.value.replace(/\s+/g, ''))}
                   placeholder="e.g. 429182390192"
-                  className="w-full bg-[#0E1017] border border-[#283142] focus:border-[#3B475E] rounded-xl text-sm font-bold text-[#F3F5F8] px-4 py-3 outline-none font-mono placeholder-[#64748B]"
+                  className="w-full bg-[#11151C] border border-[#2B3745] focus:border-[#3D4D61] rounded-xl text-sm font-bold text-[#F3F6FA] px-4 py-3 outline-none font-mono placeholder-[#8996A7]"
                 />
-                <p className="text-[11px] text-[#64748B] mt-1">
+                <p className="text-[11px] text-[#8996A7] mt-1">
                   Found on the confirmation screen of your GPay, PhonePe, Paytm, or Net Banking receipt.
                 </p>
               </div>
 
               {/* Screenshot Upload Dropzone */}
               <div>
-                <label className="text-xs uppercase font-bold tracking-wider text-[#B0BAC9] mb-1.5 block">
-                  Upload Payment Screenshot <span className="text-[#64748B] font-normal">(Recommended)</span>
+                <label className="text-xs uppercase font-bold tracking-wider text-[#B7C2D0] mb-1.5 block">
+                  Upload Payment Screenshot <span className="text-[#8996A7] font-normal">(Recommended)</span>
                 </label>
-                <div className="border border-dashed border-[#283142] hover:border-[#3B475E] rounded-xl p-4 text-center cursor-pointer transition relative bg-[#0E1017] hover:bg-[#171C26]">
+                <div className="border border-dashed border-[#2B3745] hover:border-[#3D4D61] rounded-xl p-4 text-center cursor-pointer transition relative bg-[#11151C] hover:bg-[#1C2632]">
                   <input
                     type="file"
                     accept="image/*"
@@ -398,7 +398,7 @@ export default function PaymentPage() {
                       <img
                         src={screenshotPreview}
                         alt="Screenshot Preview"
-                        className="max-h-40 mx-auto object-contain rounded-lg border border-[#283142]"
+                        className="max-h-40 mx-auto object-contain rounded-lg border border-[#2B3745]"
                       />
                       <p className="text-[11px] font-bold text-emerald-400">
                         Screenshot attached! Click or drag to replace
@@ -406,11 +406,11 @@ export default function PaymentPage() {
                     </div>
                   ) : (
                     <div className="space-y-2 py-3">
-                      <Upload className="w-5 h-5 mx-auto text-[#8793A6]" />
-                      <p className="text-xs font-bold text-[#F3F5F8] uppercase">
+                      <Upload className="w-5 h-5 mx-auto text-[#8996A7]" />
+                      <p className="text-xs font-bold text-[#F3F6FA] uppercase">
                         Click to upload or drag receipt here
                       </p>
-                      <p className="text-[11px] text-[#64748B]">
+                      <p className="text-[11px] text-[#8996A7]">
                         Supports PNG, JPG, or WebP up to 5MB
                       </p>
                     </div>
@@ -423,7 +423,7 @@ export default function PaymentPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-4 bg-[#F3F5F8] hover:bg-white text-[#0B0D12] border border-white/20 font-bold text-xs uppercase tracking-widest rounded-xl transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shadow-sm hover:-translate-y-[1px]"
+                  className="w-full py-4 bg-[#2DD4BF] hover:bg-[#14B8A6] text-[#0B0F14] border border-[#2DD4BF]/30 font-extrabold text-xs uppercase tracking-widest rounded-xl transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shadow-sm hover:-translate-y-[1px]"
                 >
                   <CheckCircle2 className="w-4 h-4" />
                   <span>{isSubmitting ? 'Submitting Proof...' : 'Submit Payment Proof'}</span>
@@ -434,7 +434,7 @@ export default function PaymentPage() {
                 <button
                   type="button"
                   onClick={() => navigate('orders', { id: order.order_number })}
-                  className="text-xs font-bold uppercase tracking-wider text-[#8793A6] hover:text-rose-400 transition cursor-pointer"
+                  className="text-xs font-bold uppercase tracking-wider text-[#8996A7] hover:text-rose-400 transition cursor-pointer"
                 >
                   View Order Tracking Status →
                 </button>
