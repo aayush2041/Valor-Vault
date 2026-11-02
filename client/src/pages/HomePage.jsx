@@ -14,7 +14,9 @@ import {
   Tag,
   Clock,
   Sparkles,
-  Award
+  Award,
+  TrendingUp,
+  Activity
 } from 'lucide-react';
 
 export default function HomePage() {
@@ -88,6 +90,13 @@ export default function HomePage() {
     }
   ];
 
+  const liveFeed = [
+    { item: 'VALORANT Kuronami Vandal Account', price: '₹4,499', time: '3m ago', region: 'AP' },
+    { item: 'BGMI Glacier M416 + Fool Set Profile', price: '₹7,999', time: '9m ago', region: 'Global' },
+    { item: 'YouTube 125k Monetized Channel', price: '₹18,500', time: '18m ago', region: 'Verified' },
+    { item: 'VALORANT Prime 2.0 Karambit Account', price: '₹3,200', time: '26m ago', region: 'AP' }
+  ];
+
   const faqs = [
     {
       q: 'How does the escrow protection system safeguard my purchase?',
@@ -156,7 +165,7 @@ export default function HomePage() {
       {/* ==================================================
           1. HERO & MAIN CTA
           ================================================== */}
-      <section className="relative w-full min-h-[460px] sm:min-h-[500px] lg:h-[560px] bg-[#0B0F14] overflow-hidden flex items-center border-b border-[#1E2836]">
+      <section className="relative w-full min-h-[460px] sm:min-h-[500px] lg:h-[580px] bg-[#0B0F14] overflow-hidden flex items-center border-b border-[#1E2836]">
         {/* Right Artwork Container */}
         <div className="absolute inset-y-0 right-0 w-full lg:w-[62%] z-0 overflow-hidden pointer-events-none">
           <picture>
@@ -173,19 +182,19 @@ export default function HomePage() {
           <div
             className="absolute inset-0"
             style={{
-              background: 'linear-gradient(to right, #0B0F14 0%, rgba(9, 10, 15, 0.95) 25%, rgba(9, 10, 15, 0.65) 55%, rgba(9, 10, 15, 0.15) 85%, transparent 100%)'
+              background: 'linear-gradient(to right, #0B0F14 0%, rgba(11, 15, 20, 0.95) 25%, rgba(11, 15, 20, 0.65) 55%, rgba(11, 15, 20, 0.15) 85%, transparent 100%)'
             }}
           />
           <div
             className="absolute inset-x-0 bottom-0 h-32 pointer-events-none"
             style={{
-              background: 'linear-gradient(to bottom, transparent 0%, rgba(9, 10, 15, 0.7) 40%, #0B0F14 100%)'
+              background: 'linear-gradient(to bottom, transparent 0%, rgba(11, 15, 20, 0.7) 40%, #0B0F14 100%)'
             }}
           />
           <div
             className="absolute inset-0 sm:hidden pointer-events-none"
             style={{
-              background: 'linear-gradient(to bottom, rgba(9, 10, 15, 0.95) 0%, rgba(9, 10, 15, 0.88) 55%, #0B0F14 100%)'
+              background: 'linear-gradient(to bottom, rgba(11, 15, 20, 0.95) 0%, rgba(11, 15, 20, 0.88) 55%, #0B0F14 100%)'
             }}
           />
         </div>
@@ -204,7 +213,7 @@ export default function HomePage() {
             <h1 className="font-heading font-extrabold text-[32px] xs:text-4xl sm:text-5xl lg:text-[58px] text-[#F3F6FA] tracking-[-0.035em] leading-[1.04] sm:leading-[0.98] uppercase max-w-[650px]">
               YOUR GAMING.
               <br />
-              <span className="text-[#F3F6FA]">
+              <span className="text-[#2DD4BF]">
                 YOUR VAULT.
               </span>
             </h1>
@@ -233,21 +242,44 @@ export default function HomePage() {
             </div>
 
             {/* Mini Trust Bar */}
-            <div className="flex items-center gap-6 mt-8 pt-6 border-t border-[#1E2836] text-xs text-[#8996A7]">
+            <div className="flex flex-wrap items-center gap-4 sm:gap-6 mt-8 pt-6 border-t border-[#1E2836] text-xs text-[#8996A7]">
               <div className="flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                <span className="font-bold text-[#F3F6FA]">48h Warranty</span>
+                <ShieldCheck className="w-4 h-4 text-[#34D399]" />
+                <span className="font-bold text-[#F3F6FA]">48h Inspection Warranty</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                <span className="font-bold text-[#F3F6FA]">100% Verified</span>
+                <CheckCircle2 className="w-4 h-4 text-[#34D399]" />
+                <span className="font-bold text-[#F3F6FA]">100% Verified Ownership</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <Zap className="w-4 h-4 text-[#2DD4BF]" />
-                <span className="font-bold text-[#F3F6FA]">Instant Vault</span>
+                <span className="font-bold text-[#F3F6FA]">Instant Vault Release</span>
               </div>
             </div>
 
+          </div>
+        </div>
+      </section>
+
+      {/* ==================================================
+          1B. LIVE RECENT DISPATCHES TICKER
+          ================================================== */}
+      <section className="w-full bg-[#11151C] border-b border-[#1E2836] py-3 text-xs overflow-hidden">
+        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2 shrink-0 text-[#2DD4BF] font-extrabold uppercase tracking-wider text-[11px]">
+            <Activity className="w-3.5 h-3.5 animate-pulse" />
+            <span>Live Vault Dispatches:</span>
+          </div>
+
+          <div className="flex items-center gap-4 sm:gap-8 overflow-x-auto no-scrollbar text-[12px] text-[#8996A7]">
+            {liveFeed.map((f, i) => (
+              <div key={i} className="flex items-center gap-2 shrink-0">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#34D399]" />
+                <span className="font-medium text-[#F3F6FA] truncate max-w-[200px]">{f.item}</span>
+                <span className="font-mono font-bold text-[#2DD4BF]">{f.price}</span>
+                <span className="text-[10px] text-[#8996A7]">({f.time})</span>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -264,9 +296,9 @@ export default function HomePage() {
               return (
                 <div
                   key={idx}
-                  className="bg-[#151C25] border border-[#2B3745] hover:border-[#3D4D61] rounded-2xl p-5 flex items-start gap-3.5 shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
+                  className="bg-[#151C25] border border-[#2B3745] hover:border-[#3D4D61] rounded-2xl p-5 flex items-start gap-3.5 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-[#1C2632] text-[#B7C2D0] border border-[#2B3745] flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="w-10 h-10 rounded-xl bg-[#1C2632] text-[#2DD4BF] border border-[#2B3745] flex items-center justify-center shrink-0 mt-0.5">
                     <Icon className="w-5 h-5" strokeWidth={2} />
                   </div>
                   <div>
@@ -318,9 +350,9 @@ export default function HomePage() {
                   setSelectedGame(game.slug);
                   navigate('games', { category: game.category });
                 }}
-                className="bg-[#151C25] border border-[#2B3745] hover:border-[#3D4D61] rounded-2xl p-4 flex flex-col items-center justify-center text-center cursor-pointer select-none group transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"
+                className="bg-[#151C25] border border-[#2B3745] hover:border-[#2DD4BF]/50 rounded-2xl p-4 flex flex-col items-center justify-center text-center cursor-pointer select-none group transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"
               >
-                <div className="w-full h-18 rounded-xl bg-[#0B0F14] border border-[#1E2836] flex items-center justify-center p-3 mb-3 group-hover:border-[#3D4D61] transition-colors">
+                <div className="w-full h-18 rounded-xl bg-[#0B0F14] border border-[#1E2836] flex items-center justify-center p-3 mb-3 group-hover:border-[#2DD4BF]/40 transition-colors">
                   <img
                     src={game.image}
                     alt={game.name}
@@ -467,13 +499,13 @@ export default function HomePage() {
           <div className="rounded-3xl bg-gradient-to-r from-[#151C25] via-[#1C2632] to-[#2B3745] border border-[#2B3745] p-8 sm:p-12 text-white relative overflow-hidden shadow-2xl flex flex-col md:flex-row md:items-center justify-between gap-8">
             <div className="space-y-3 max-w-xl z-10">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-[#1C2632] text-[#B7C2D0] border border-[#2B3745]">
-                <Tag className="w-3.5 h-3.5" />
+                <Tag className="w-3.5 h-3.5 text-[#2DD4BF]" />
                 <span>Special Promotion</span>
               </div>
               <h2 className="font-heading font-extrabold text-2xl sm:text-3xl lg:text-4xl uppercase tracking-tight text-[#F3F6FA]">
                 Use Coupon Code <span className="text-[#2DD4BF]">FIRST50</span>
               </h2>
-              <p className="text-sm text-slate-300 leading-relaxed">
+              <p className="text-sm text-[#8996A7] leading-relaxed font-sans">
                 Enjoy flat ₹50 OFF on your first escrow purchase. Valid on all Valorant and BGMI verified accounts.
               </p>
             </div>
@@ -488,7 +520,7 @@ export default function HomePage() {
             </div>
 
             {/* Background Accent Glow */}
-            <div className="absolute right-0 top-0 w-80 h-80 bg-slate-700/10 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute right-0 top-0 w-80 h-80 bg-[#2DD4BF]/5 rounded-full blur-3xl pointer-events-none" />
           </div>
         </div>
       </section>
@@ -507,7 +539,7 @@ export default function HomePage() {
             <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#F3F6FA] uppercase tracking-tight mt-1">
               Verified Customer Reviews
             </h2>
-            <p className="text-xs sm:text-sm text-[#8996A7] mt-1.5">
+            <p className="text-xs sm:text-sm text-[#8996A7] mt-1.5 font-sans">
               Read feedback from gamers who purchased verified accounts through our escrow desk
             </p>
           </div>
@@ -516,7 +548,7 @@ export default function HomePage() {
             {reviews.map((rev, idx) => (
               <div
                 key={idx}
-                className="bg-[#151C25] border border-[#2B3745] rounded-2xl p-6 flex flex-col justify-between shadow-sm hover:border-[#3D4D61] transition-all"
+                className="bg-[#151C25] border border-[#2B3745] rounded-2xl p-6 flex flex-col justify-between shadow-xs hover:border-[#3D4D61] transition-all"
               >
                 <div>
                   <div className="flex items-center justify-between mb-3">
@@ -563,7 +595,7 @@ export default function HomePage() {
             <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#F3F6FA] uppercase tracking-tight mt-1">
               Frequently Asked Questions
             </h2>
-            <p className="text-xs sm:text-sm text-[#8996A7] mt-1.5">
+            <p className="text-xs sm:text-sm text-[#8996A7] mt-1.5 font-sans">
               Everything you need to know about our escrow protection and delivery process
             </p>
           </div>

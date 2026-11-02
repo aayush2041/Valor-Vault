@@ -20,7 +20,8 @@ import {
   Heart,
   Settings,
   ShoppingBag,
-  Trash2
+  Trash2,
+  Lock
 } from 'lucide-react';
 
 export default function AccountDashboardPage() {
@@ -72,20 +73,20 @@ export default function AccountDashboardPage() {
 
   if (!currentUser) {
     return (
-      <div className="bg-[#0B0D12] min-h-[70vh] flex items-center justify-center py-16 px-4">
-        <div className="max-w-md w-full text-center bg-[#11151D] p-8 rounded-3xl border border-[#283142] shadow-xl space-y-4">
-          <div className="w-14 h-14 rounded-2xl bg-[#8B5CF6]/20 text-[#8B5CF6] border border-[#8B5CF6]/30 flex items-center justify-center mx-auto">
-            <User className="w-7 h-7" />
+      <div className="bg-[#0B0F14] min-h-[70vh] flex items-center justify-center py-16 px-4">
+        <div className="max-w-md w-full text-center bg-[#151C25] p-8 rounded-2xl border border-[#2B3745] shadow-xl space-y-4">
+          <div className="w-14 h-14 rounded-2xl bg-[#1C2632] text-[#B7C2D0] border border-[#2B3745] flex items-center justify-center mx-auto">
+            <Lock className="w-7 h-7 text-[#2DD4BF]" />
           </div>
-          <h2 className="text-xl font-heading font-extrabold uppercase text-[#F3F5F8]">Please Sign In</h2>
-          <p className="text-xs text-[#8793A6] leading-relaxed">
+          <h2 className="text-xl font-heading font-extrabold uppercase text-[#F3F6FA]">Please Sign In</h2>
+          <p className="text-xs text-[#8996A7] leading-relaxed">
             Sign in to access your digital customer vault, track live escrow payments, and manage orders.
           </p>
           <button
             onClick={() => navigate('login')}
-            className="w-full py-3 bg-[#8B5CF6] hover:bg-[#7C3AED] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition cursor-pointer"
+            className="btn-primary w-full py-3 text-xs"
           >
-            Go to Login
+            Go to Sign In
           </button>
         </div>
       </div>
@@ -111,46 +112,46 @@ export default function AccountDashboardPage() {
     switch (status) {
       case 'DELIVERED':
       case 'COMPLETED':
-        return <span className="bg-emerald-950/40 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold uppercase px-2 py-0.5 rounded-md">Delivered</span>;
+        return <span className="bg-emerald-500/10 text-[#34D399] border border-emerald-500/30 text-[10px] font-bold uppercase px-2 py-0.5 rounded-md">Delivered</span>;
       case 'PAYMENT_CONFIRMED':
-        return <span className="bg-blue-950/40 text-blue-400 border border-blue-500/30 text-[10px] font-bold uppercase px-2 py-0.5 rounded-md">Confirmed</span>;
+        return <span className="bg-blue-500/10 text-blue-400 border border-blue-500/30 text-[10px] font-bold uppercase px-2 py-0.5 rounded-md">Confirmed</span>;
       case 'PAYMENT_SUBMITTED':
       case 'PAYMENT_UNDER_REVIEW':
-        return <span className="bg-[#8B5CF6]/20 text-[#A78BFA] border border-[#8B5CF6]/30 text-[10px] font-bold uppercase px-2 py-0.5 rounded-md">Under Review</span>;
+        return <span className="bg-[#2DD4BF]/15 text-[#2DD4BF] border border-[#2DD4BF]/30 text-[10px] font-bold uppercase px-2 py-0.5 rounded-md">Under Review</span>;
       case 'PENDING_PAYMENT':
-        return <span className="bg-amber-950/40 text-amber-400 border border-amber-500/30 text-[10px] font-bold uppercase px-2 py-0.5 rounded-md">Payment Pending</span>;
+        return <span className="bg-amber-500/10 text-amber-400 border border-amber-500/30 text-[10px] font-bold uppercase px-2 py-0.5 rounded-md">Payment Pending</span>;
       case 'PAYMENT_REJECTED':
       case 'REJECTED':
-        return <span className="bg-rose-950/40 text-rose-400 border border-rose-500/30 text-[10px] font-bold uppercase px-2 py-0.5 rounded-md">Rejected</span>;
+        return <span className="bg-rose-500/10 text-rose-400 border border-rose-500/30 text-[10px] font-bold uppercase px-2 py-0.5 rounded-md">Rejected</span>;
       default:
-        return <span className="bg-neutral-800 text-neutral-300 border border-neutral-700 text-[10px] font-bold uppercase px-2 py-0.5 rounded-md">{status}</span>;
+        return <span className="bg-[#1C2632] text-[#8996A7] border border-[#2B3745] text-[10px] font-bold uppercase px-2 py-0.5 rounded-md">{status}</span>;
     }
   };
 
   return (
-    <div className="bg-[#0B0D12] min-h-screen py-8 lg:py-12 text-[#F3F5F8]">
+    <div className="bg-[#0B0F14] min-h-screen py-8 lg:py-12 text-[#F3F6FA]">
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           
           {/* SIDEBAR (3 cols) */}
           <aside className="lg:col-span-3 space-y-4">
-            <div className="p-5 rounded-2xl bg-[#11151D] border border-[#283142] shadow-xl space-y-4">
+            <div className="p-5 rounded-2xl bg-[#151C25] border border-[#2B3745] shadow-xl space-y-4">
               
               {/* User Profile Card */}
-              <div className="flex items-center space-x-3 pb-4 border-b border-[#283142]">
+              <div className="flex items-center space-x-3 pb-4 border-b border-[#2B3745]">
                 <img
                   src={currentUser.avatar || `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(currentUser.name || 'User')}`}
                   alt={currentUser.name}
-                  className="w-12 h-12 rounded-xl object-cover border border-[#283142] bg-[#0E1017]"
+                  className="w-12 h-12 rounded-xl object-cover border border-[#2B3745] bg-[#0B0F14]"
                 />
                 <div className="min-w-0">
-                  <h3 className="font-heading font-extrabold text-sm text-[#F3F5F8] truncate">
+                  <h3 className="font-heading font-extrabold text-sm text-[#F3F6FA] truncate">
                     {currentUser.name}
                   </h3>
-                  <p className="text-[11px] text-[#8793A6] truncate font-medium">
+                  <p className="text-[11px] text-[#8996A7] truncate font-medium">
                     {currentUser.email}
                   </p>
-                  <span className="inline-block text-[10px] font-bold text-[#A78BFA] bg-[#8B5CF6]/20 border border-[#8B5CF6]/30 px-2 py-0.5 rounded-md mt-1">
+                  <span className="badge-verified mt-1">
                     Verified Customer
                   </span>
                 </div>
@@ -165,10 +166,10 @@ export default function AccountDashboardPage() {
                     <button
                       key={link.id}
                       onClick={() => setActiveTab(link.id)}
-                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                         isActive
-                          ? 'bg-[#8B5CF6] text-white shadow-md'
-                          : 'text-[#8793A6] hover:bg-[#171C26] hover:text-[#F3F5F8]'
+                          ? 'bg-[#2DD4BF] text-[#0B0F14] shadow-xs'
+                          : 'text-[#8996A7] hover:bg-[#1C2632] hover:text-[#F3F6FA]'
                       }`}
                     >
                       <div className="flex items-center space-x-2.5">
@@ -177,7 +178,7 @@ export default function AccountDashboardPage() {
                       </div>
                       {link.count !== undefined && (
                         <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
-                          isActive ? 'bg-white/20 text-white' : 'bg-[#171C26] text-[#8793A6]'
+                          isActive ? 'bg-[#0B0F14]/20 text-[#0B0F14]' : 'bg-[#1C2632] text-[#8996A7]'
                         }`}>
                           {link.count}
                         </span>
@@ -188,10 +189,10 @@ export default function AccountDashboardPage() {
               </nav>
 
               {/* Logout button */}
-              <div className="pt-2 border-t border-[#283142]">
+              <div className="pt-2 border-t border-[#2B3745]">
                 <button
                   onClick={logoutUser}
-                  className="w-full flex items-center space-x-2.5 px-3.5 py-2 rounded-xl text-xs font-bold text-rose-400 hover:bg-rose-950/30 transition cursor-pointer"
+                  className="w-full flex items-center space-x-2.5 px-3.5 py-2 rounded-xl text-xs font-bold text-rose-400 hover:bg-rose-500/10 transition cursor-pointer"
                 >
                   <LogOut className="w-4 h-4" />
                   <span>Sign Out</span>
@@ -208,60 +209,60 @@ export default function AccountDashboardPage() {
               <div className="space-y-6">
                 {/* Stats Cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                  <div className="p-5 rounded-2xl bg-[#11151D] border border-[#283142] shadow-xl">
-                    <span className="text-[11px] font-bold text-[#64748B] uppercase tracking-wider">Total Orders</span>
-                    <p className="text-2xl font-heading font-extrabold text-[#F3F5F8] mt-1">{orders.length}</p>
-                    <span className="text-[10px] text-emerald-400 font-semibold">{deliveredOrders.length} delivered</span>
+                  <div className="p-5 rounded-2xl bg-[#151C25] border border-[#2B3745] shadow-xl">
+                    <span className="text-[11px] font-bold text-[#8996A7] uppercase tracking-wider">Total Orders</span>
+                    <p className="text-2xl font-heading font-extrabold text-[#F3F6FA] mt-1">{orders.length}</p>
+                    <span className="text-[10px] text-[#34D399] font-semibold">{deliveredOrders.length} delivered</span>
                   </div>
 
-                  <div className="p-5 rounded-2xl bg-[#11151D] border border-[#283142] shadow-xl">
-                    <span className="text-[11px] font-bold text-[#64748B] uppercase tracking-wider">Total Spent</span>
-                    <p className="text-2xl font-heading font-extrabold text-[#F3F5F8] mt-1">₹{totalSpent.toLocaleString('en-IN')}</p>
-                    <span className="text-[10px] text-[#A78BFA] font-semibold">Escrow Protected</span>
+                  <div className="p-5 rounded-2xl bg-[#151C25] border border-[#2B3745] shadow-xl">
+                    <span className="text-[11px] font-bold text-[#8996A7] uppercase tracking-wider">Total Spent</span>
+                    <p className="text-2xl font-heading font-extrabold text-[#F3F6FA] mt-1">₹{totalSpent.toLocaleString('en-IN')}</p>
+                    <span className="text-[10px] text-[#2DD4BF] font-semibold">Escrow Protected</span>
                   </div>
 
-                  <div className="p-5 rounded-2xl bg-[#11151D] border border-[#283142] shadow-xl">
-                    <span className="text-[11px] font-bold text-[#64748B] uppercase tracking-wider">Digital Vault Items</span>
-                    <p className="text-2xl font-heading font-extrabold text-[#8B5CF6] mt-1">{deliveredOrders.length}</p>
-                    <span className="text-[10px] text-neutral-400 font-semibold">Active credentials</span>
+                  <div className="p-5 rounded-2xl bg-[#151C25] border border-[#2B3745] shadow-xl">
+                    <span className="text-[11px] font-bold text-[#8996A7] uppercase tracking-wider">Digital Vault Items</span>
+                    <p className="text-2xl font-heading font-extrabold text-[#2DD4BF] mt-1">{deliveredOrders.length}</p>
+                    <span className="text-[10px] text-[#8996A7] font-semibold">Active credentials</span>
                   </div>
 
-                  <div className="p-5 rounded-2xl bg-[#11151D] border border-[#283142] shadow-xl">
-                    <span className="text-[11px] font-bold text-[#64748B] uppercase tracking-wider">Support Desk</span>
-                    <p className="text-2xl font-heading font-extrabold text-[#F3F5F8] mt-1">{tickets.length}</p>
-                    <span className="text-[10px] text-emerald-400 font-semibold">24/7 priority</span>
+                  <div className="p-5 rounded-2xl bg-[#151C25] border border-[#2B3745] shadow-xl">
+                    <span className="text-[11px] font-bold text-[#8996A7] uppercase tracking-wider">Support Desk</span>
+                    <p className="text-2xl font-heading font-extrabold text-[#F3F6FA] mt-1">{tickets.length}</p>
+                    <span className="text-[10px] text-[#34D399] font-semibold">24/7 priority</span>
                   </div>
                 </div>
 
                 {/* Recent Orders Card */}
-                <div className="bg-[#11151D] rounded-2xl border border-[#283142] p-6 shadow-xl space-y-4">
-                  <div className="flex items-center justify-between pb-3 border-b border-[#283142]">
-                    <h3 className="font-heading font-extrabold text-sm uppercase tracking-wider text-[#F3F5F8]">
+                <div className="bg-[#151C25] rounded-2xl border border-[#2B3745] p-6 shadow-xl space-y-4">
+                  <div className="flex items-center justify-between pb-3 border-b border-[#2B3745]">
+                    <h3 className="font-heading font-extrabold text-sm uppercase tracking-wider text-[#F3F6FA]">
                       Recent Orders
                     </h3>
                     <button
                       onClick={() => setActiveTab('orders')}
-                      className="text-xs font-bold text-[#8B5CF6] hover:underline cursor-pointer"
+                      className="text-xs font-bold text-[#2DD4BF] hover:underline cursor-pointer"
                     >
                       View All →
                     </button>
                   </div>
 
                   {orders.length === 0 ? (
-                    <div className="py-8 text-center text-xs text-[#8793A6]">
+                    <div className="py-8 text-center text-xs text-[#8996A7]">
                       No orders placed yet. Browse our catalog to place your first order.
                     </div>
                   ) : (
-                    <div className="divide-y divide-[#222738]">
+                    <div className="divide-y divide-[#1E2836]">
                       {orders.slice(0, 5).map((ord) => (
                         <div key={ord.id} className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                           <div>
                             <div className="flex items-center space-x-2">
-                              <span className="font-extrabold text-[#F3F5F8]">{ord.order_number}</span>
+                              <span className="font-extrabold text-[#F3F6FA] font-mono">{ord.order_number}</span>
                               {getStatusBadge(ord.status)}
                             </div>
-                            <p className="text-[11px] text-[#8793A6] mt-0.5">
-                              Total: <span className="font-bold text-[#F3F5F8]">₹{Number(ord.total_amount).toLocaleString('en-IN')}</span> • {ord.payment_method || 'UPI'}
+                            <p className="text-[11px] text-[#8996A7] mt-0.5">
+                              Total: <span className="font-bold text-[#F3F6FA]">₹{Number(ord.total_amount).toLocaleString('en-IN')}</span> • {ord.payment_method || 'UPI'}
                             </p>
                           </div>
 
@@ -269,7 +270,7 @@ export default function AccountDashboardPage() {
                             {['DELIVERED', 'COMPLETED'].includes(ord.status) ? (
                               <button
                                 onClick={() => navigate('delivery', { id: ord.order_number })}
-                                className="px-3.5 py-1.5 rounded-xl bg-[#F3F5F8] hover:bg-white text-[#0B0D12] border border-white/20 font-bold text-xs flex items-center gap-1 shadow-md cursor-pointer"
+                                className="btn-primary px-3.5 py-1.5 text-xs min-h-0"
                               >
                                 <Key className="w-3.5 h-3.5" />
                                 <span>Vault</span>
@@ -277,7 +278,7 @@ export default function AccountDashboardPage() {
                             ) : ord.status === 'PENDING_PAYMENT' ? (
                               <button
                                 onClick={() => navigate('payment', { orderId: ord.id, orderNumber: ord.order_number, total: ord.total_amount })}
-                                className="px-3.5 py-1.5 rounded-xl bg-[#F3F5F8] hover:bg-white text-[#0B0D12] border border-white/20 font-bold text-xs shadow-md cursor-pointer"
+                                className="btn-primary px-3.5 py-1.5 text-xs min-h-0"
                               >
                                 Pay Now
                               </button>
@@ -285,7 +286,7 @@ export default function AccountDashboardPage() {
 
                             <button
                               onClick={() => navigate('orders', { id: ord.order_number })}
-                              className="px-3.5 py-1.5 rounded-xl border border-[#283142] text-[#B0BAC9] hover:text-white hover:border-[#8B5CF6] bg-[#171C26] font-bold text-xs transition cursor-pointer"
+                              className="btn-secondary px-3.5 py-1.5 text-xs min-h-0"
                             >
                               Track Order
                             </button>
@@ -300,13 +301,13 @@ export default function AccountDashboardPage() {
 
             {/* ORDERS TAB */}
             {activeTab === 'orders' && (
-              <div className="bg-[#11151D] rounded-2xl border border-[#283142] p-6 shadow-xl space-y-4">
-                <div className="flex justify-between items-center pb-3 border-b border-[#283142]">
+              <div className="bg-[#151C25] rounded-2xl border border-[#2B3745] p-6 shadow-xl space-y-4">
+                <div className="flex justify-between items-center pb-3 border-b border-[#2B3745]">
                   <div>
-                    <h3 className="font-heading font-extrabold text-base uppercase tracking-tight text-[#F3F5F8]">
+                    <h3 className="font-heading font-extrabold text-base uppercase tracking-tight text-[#F3F6FA]">
                       All Orders ({orders.length})
                     </h3>
-                    <p className="text-xs text-[#8793A6]">
+                    <p className="text-xs text-[#8996A7]">
                       Track the escrow status and fulfillment progress of your transactions
                     </p>
                   </div>
@@ -314,26 +315,26 @@ export default function AccountDashboardPage() {
 
                 {orders.length === 0 ? (
                   <div className="py-12 text-center space-y-3">
-                    <Receipt className="w-10 h-10 text-neutral-600 mx-auto" />
-                    <p className="text-xs text-[#8793A6]">No orders found for this account.</p>
+                    <Receipt className="w-10 h-10 text-[#8996A7] mx-auto" />
+                    <p className="text-xs text-[#8996A7]">No orders found for this account.</p>
                     <button
                       onClick={() => navigate('games')}
-                      className="px-5 py-2 bg-[#8B5CF6] hover:bg-[#7C3AED] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition cursor-pointer"
+                      className="btn-primary px-6 py-2.5 text-xs"
                     >
                       Browse Catalog
                     </button>
                   </div>
                 ) : (
-                  <div className="divide-y divide-[#222738]">
+                  <div className="divide-y divide-[#1E2836]">
                     {orders.map((ord) => (
                       <div key={ord.id} className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                         <div>
                           <div className="flex items-center space-x-2">
-                            <span className="font-extrabold text-[#F3F5F8] text-sm">{ord.order_number}</span>
+                            <span className="font-extrabold text-[#F3F6FA] text-sm font-mono">{ord.order_number}</span>
                             {getStatusBadge(ord.status)}
                           </div>
-                          <p className="text-[11px] text-[#8793A6] mt-1">
-                            {ord.created_at ? new Date(ord.created_at).toLocaleDateString() : 'Recent'} • Amount: <span className="font-bold text-[#F3F5F8]">₹{Number(ord.total_amount).toLocaleString('en-IN')}</span>
+                          <p className="text-[11px] text-[#8996A7] mt-1">
+                            {ord.created_at ? new Date(ord.created_at).toLocaleDateString() : 'Recent'} • Amount: <span className="font-bold text-[#F3F6FA]">₹{Number(ord.total_amount).toLocaleString('en-IN')}</span>
                           </p>
                         </div>
 
@@ -341,7 +342,7 @@ export default function AccountDashboardPage() {
                           {['DELIVERED', 'COMPLETED'].includes(ord.status) && (
                             <button
                               onClick={() => navigate('delivery', { id: ord.order_number })}
-                              className="px-3.5 py-1.5 rounded-xl bg-[#F3F5F8] hover:bg-white text-[#0B0D12] border border-white/20 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-md"
+                              className="btn-primary px-3.5 py-1.5 text-xs min-h-0"
                             >
                               <Key className="w-3.5 h-3.5" />
                               <span>Open Vault</span>
@@ -349,7 +350,7 @@ export default function AccountDashboardPage() {
                           )}
                           <button
                             onClick={() => navigate('orders', { id: ord.order_number })}
-                            className="px-3.5 py-1.5 rounded-xl border border-[#283142] hover:border-[#8B5CF6] font-bold text-xs text-[#B0BAC9] hover:text-white bg-[#171C26] transition cursor-pointer"
+                            className="btn-secondary px-3.5 py-1.5 text-xs min-h-0"
                           >
                             View Details
                           </button>
@@ -363,35 +364,35 @@ export default function AccountDashboardPage() {
 
             {/* DIGITAL VAULT TAB */}
             {activeTab === 'deliveries' && (
-              <div className="bg-[#11151D] rounded-2xl border border-[#283142] p-6 shadow-xl space-y-4">
-                <div className="pb-3 border-b border-[#283142]">
-                  <h3 className="font-heading font-extrabold text-base uppercase tracking-tight text-[#F3F5F8]">
+              <div className="bg-[#151C25] rounded-2xl border border-[#2B3745] p-6 shadow-xl space-y-4">
+                <div className="pb-3 border-b border-[#2B3745]">
+                  <h3 className="font-heading font-extrabold text-base uppercase tracking-tight text-[#F3F6FA]">
                     Digital Credentials Vault
                   </h3>
-                  <p className="text-xs text-[#8793A6] mt-0.5">
+                  <p className="text-xs text-[#8996A7] mt-0.5">
                     Your unsealed game usernames, passwords, recovery codes, and digital keys
                   </p>
                 </div>
 
                 {deliveredOrders.length === 0 ? (
                   <div className="py-12 text-center space-y-3">
-                    <Key className="w-10 h-10 text-neutral-600 mx-auto" />
-                    <p className="text-xs text-[#8793A6]">No digital credentials have been delivered yet.</p>
+                    <Key className="w-10 h-10 text-[#8996A7] mx-auto" />
+                    <p className="text-xs text-[#8996A7]">No digital credentials have been delivered yet.</p>
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                     {deliveredOrders.map((ord) => (
-                      <div key={ord.id} className="p-5 rounded-2xl bg-[#0E1017] border border-[#283142] space-y-3">
+                      <div key={ord.id} className="p-5 rounded-2xl bg-[#11151C] border border-[#2B3745] space-y-3">
                         <div className="flex justify-between items-center">
-                          <span className="font-extrabold text-sm text-[#F3F5F8]">{ord.order_number}</span>
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-[#A78BFA] bg-[#8B5CF6]/20 border border-[#8B5CF6]/30 px-2 py-0.5 rounded-md">
+                          <span className="font-extrabold text-sm text-[#F3F6FA] font-mono">{ord.order_number}</span>
+                          <span className="badge-verified">
                             Unlocked
                           </span>
                         </div>
-                        <p className="text-xs text-[#8793A6] line-clamp-1">{ord.customer_name || 'Delivered Item'}</p>
+                        <p className="text-xs text-[#8996A7] line-clamp-1">{ord.customer_name || 'Delivered Item'}</p>
                         <button
                           onClick={() => navigate('delivery', { id: ord.order_number })}
-                          className="w-full py-2.5 bg-[#F3F5F8] hover:bg-white text-[#0B0D12] border border-white/20 text-xs font-bold uppercase tracking-wider rounded-xl transition flex items-center justify-center gap-1.5 shadow-md cursor-pointer"
+                          className="btn-primary w-full py-2.5 text-xs"
                         >
                           <Key className="w-3.5 h-3.5" />
                           <span>Access Credentials</span>
@@ -405,13 +406,13 @@ export default function AccountDashboardPage() {
 
             {/* WISHLIST TAB */}
             {activeTab === 'wishlist' && (
-              <div className="bg-[#11151D] rounded-2xl border border-[#283142] p-6 shadow-xl space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b border-[#283142]">
+              <div className="bg-[#151C25] rounded-2xl border border-[#2B3745] p-6 shadow-xl space-y-4">
+                <div className="flex items-center justify-between pb-3 border-b border-[#2B3745]">
                   <div>
-                    <h3 className="font-heading font-extrabold text-base uppercase tracking-tight text-[#F3F5F8]">
+                    <h3 className="font-heading font-extrabold text-base uppercase tracking-tight text-[#F3F6FA]">
                       My Wishlist ({wishlist.length})
                     </h3>
-                    <p className="text-xs text-[#8793A6] mt-0.5">
+                    <p className="text-xs text-[#8996A7] mt-0.5">
                       Saved listings you are watching for price drops or inventory availability
                     </p>
                   </div>
@@ -428,15 +429,15 @@ export default function AccountDashboardPage() {
 
                 {wishlist.length === 0 ? (
                   <div className="py-12 text-center space-y-3">
-                    <Heart className="w-10 h-10 text-neutral-600 mx-auto" />
-                    <h4 className="font-heading font-bold text-sm text-[#F3F5F8]">Your Wishlist is Empty</h4>
-                    <p className="text-xs text-[#8793A6] max-w-sm mx-auto">
+                    <Heart className="w-10 h-10 text-[#8996A7] mx-auto" />
+                    <h4 className="font-heading font-bold text-sm text-[#F3F6FA]">Your Wishlist is Empty</h4>
+                    <p className="text-xs text-[#8996A7] max-w-sm mx-auto">
                       Click the heart icon on any product card in the catalog to save listings for later.
                     </p>
                     <div className="pt-2">
                       <button
                         onClick={() => navigate('games')}
-                        className="px-6 py-2.5 bg-[#8B5CF6] hover:bg-[#7C3AED] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition cursor-pointer"
+                        className="btn-primary px-6 py-2.5 text-xs"
                       >
                         Explore Games
                       </button>
@@ -445,20 +446,21 @@ export default function AccountDashboardPage() {
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
                     {wishlist.map((item) => (
-                      <div key={item.id} className="flex flex-col bg-[#0E1017] border border-[#283142] rounded-2xl overflow-hidden shadow-lg hover:border-[#8B5CF6]/50 transition">
+                      <div key={item.id} className="flex flex-col bg-[#11151C] border border-[#2B3745] rounded-2xl overflow-hidden shadow-lg hover:border-[#3D4D61] transition">
                         <ProductCard product={item} />
-                        <div className="p-3 bg-[#171C26] border-t border-[#283142] flex items-center justify-between gap-2">
+                        <div className="p-3 bg-[#1C2632] border-t border-[#2B3745] flex items-center justify-between gap-2">
                           <button
                             onClick={() => moveToCart(item)}
-                            className="flex-1 py-2 bg-[#F3F5F8] hover:bg-white text-[#0B0D12] border border-white/20 text-xs font-bold uppercase tracking-wider rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer shadow-md"
+                            className="btn-primary flex-1 py-2 text-xs min-h-0"
                           >
                             <ShoppingBag className="w-3.5 h-3.5" />
                             <span>Move to Cart</span>
                           </button>
                           <button
                             onClick={() => removeFromWishlist(item.id)}
-                            className="p-2 text-neutral-400 hover:text-rose-400 hover:bg-rose-950/30 rounded-xl transition cursor-pointer"
+                            className="p-2 text-[#8996A7] hover:text-rose-400 hover:bg-rose-500/10 rounded-xl transition cursor-pointer"
                             title="Remove from wishlist"
+                            aria-label="Remove from wishlist"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -472,19 +474,19 @@ export default function AccountDashboardPage() {
 
             {/* SUPPORT DESK TAB */}
             {activeTab === 'support' && (
-              <div className="bg-[#11151D] rounded-2xl border border-[#283142] p-6 shadow-xl space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b border-[#283142]">
+              <div className="bg-[#151C25] rounded-2xl border border-[#2B3745] p-6 shadow-xl space-y-4">
+                <div className="flex items-center justify-between pb-3 border-b border-[#2B3745]">
                   <div>
-                    <h3 className="font-heading font-extrabold text-base uppercase tracking-tight text-[#F3F5F8]">
+                    <h3 className="font-heading font-extrabold text-base uppercase tracking-tight text-[#F3F6FA]">
                       Support Desk ({tickets.length})
                     </h3>
-                    <p className="text-xs text-[#8793A6] mt-0.5">
+                    <p className="text-xs text-[#8996A7] mt-0.5">
                       Need help with an order, verification, or credentials? Submit a ticket anytime.
                     </p>
                   </div>
                   <button
-                    onClick={() => setSupportModalData({ order_id: null })}
-                    className="px-4 py-2 bg-[#8B5CF6] hover:bg-[#7C3AED] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition flex items-center gap-1.5 cursor-pointer shadow-md"
+                    onClick={() => setSupportModalData({ isOpen: true, orderId: null })}
+                    className="btn-primary px-4 py-2 text-xs min-h-0"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>New Ticket</span>
@@ -493,26 +495,26 @@ export default function AccountDashboardPage() {
 
                 {tickets.length === 0 ? (
                   <div className="py-12 text-center space-y-3">
-                    <Headphones className="w-10 h-10 text-neutral-600 mx-auto" />
-                    <p className="text-xs text-[#8793A6]">No support tickets filed. Our desk is ready if you need help.</p>
+                    <Headphones className="w-10 h-10 text-[#8996A7] mx-auto" />
+                    <p className="text-xs text-[#8996A7]">No support tickets filed. Our desk is ready if you need help.</p>
                   </div>
                 ) : (
-                  <div className="divide-y divide-[#222738]">
+                  <div className="divide-y divide-[#1E2836]">
                     {tickets.map(t => (
                       <div key={t.id} className="py-4 text-xs space-y-1.5">
                         <div className="flex justify-between font-bold">
-                          <span className="text-[#F3F5F8] font-heading text-sm">{t.subject}</span>
-                          <span className="text-[#A78BFA] uppercase font-bold text-[10px] bg-[#8B5CF6]/20 border border-[#8B5CF6]/30 px-2 py-0.5 rounded">
+                          <span className="text-[#F3F6FA] font-heading text-sm">{t.subject}</span>
+                          <span className="badge-tag">
                             {t.status}
                           </span>
                         </div>
-                        <p className="text-[#8793A6] leading-relaxed">{t.message}</p>
+                        <p className="text-[#8996A7] leading-relaxed">{t.message}</p>
                         {t.admin_reply && (
-                          <div className="mt-2 p-3 bg-[#171C26] rounded-xl text-[#F3F5F8] font-medium border border-[#2A3146] space-y-1">
-                            <span className="font-bold text-[#8B5CF6] block text-[10px] uppercase tracking-wider">
+                          <div className="mt-2 p-3 bg-[#1C2632] rounded-xl text-[#F3F6FA] font-medium border border-[#2B3745] space-y-1">
+                            <span className="font-bold text-[#2DD4BF] block text-[10px] uppercase tracking-wider">
                               Support Desk Reply:
                             </span>
-                            <p className="text-xs text-[#B0BAC9]">{t.admin_reply}</p>
+                            <p className="text-xs text-[#B7C2D0]">{t.admin_reply}</p>
                           </div>
                         )}
                       </div>
@@ -524,42 +526,42 @@ export default function AccountDashboardPage() {
 
             {/* SETTINGS / PROFILE TAB */}
             {activeTab === 'profile' && (
-              <div className="bg-[#11151D] rounded-2xl border border-[#283142] p-6 shadow-xl space-y-4">
-                <div className="pb-3 border-b border-[#283142]">
-                  <h3 className="font-heading font-extrabold text-base uppercase tracking-tight text-[#F3F5F8]">
+              <div className="bg-[#151C25] rounded-2xl border border-[#2B3745] p-6 shadow-xl space-y-4">
+                <div className="pb-3 border-b border-[#2B3745]">
+                  <h3 className="font-heading font-extrabold text-base uppercase tracking-tight text-[#F3F6FA]">
                     Profile & Account Settings
                   </h3>
-                  <p className="text-xs text-[#8793A6] mt-0.5">
+                  <p className="text-xs text-[#8996A7] mt-0.5">
                     Your personal customer details registered on ValorVault
                   </p>
                 </div>
 
                 <div className="space-y-4 text-xs max-w-md pt-2">
                   <div>
-                    <label className="font-bold text-[#B0BAC9] uppercase text-[11px] block mb-1.5">Full Name</label>
+                    <label className="font-bold text-[#B7C2D0] uppercase text-[11px] block mb-1.5">Full Name</label>
                     <input
                       type="text"
                       disabled
                       value={currentUser.name}
-                      className="w-full bg-[#0E1017] border border-[#283142] rounded-xl p-3 text-xs text-[#8793A6] cursor-not-allowed opacity-80"
+                      className="w-full bg-[#11151C] border border-[#2B3745] rounded-xl p-3 text-xs text-[#8996A7] cursor-not-allowed opacity-80"
                     />
                   </div>
                   <div>
-                    <label className="font-bold text-[#B0BAC9] uppercase text-[11px] block mb-1.5">Verified Email</label>
+                    <label className="font-bold text-[#B7C2D0] uppercase text-[11px] block mb-1.5">Verified Email</label>
                     <input
                       type="email"
                       disabled
                       value={currentUser.email}
-                      className="w-full bg-[#0E1017] border border-[#283142] rounded-xl p-3 text-xs text-[#8793A6] cursor-not-allowed opacity-80"
+                      className="w-full bg-[#11151C] border border-[#2B3745] rounded-xl p-3 text-xs text-[#8996A7] cursor-not-allowed opacity-80"
                     />
                   </div>
                   <div>
-                    <label className="font-bold text-[#B0BAC9] uppercase text-[11px] block mb-1.5">Mobile Phone</label>
+                    <label className="font-bold text-[#B7C2D0] uppercase text-[11px] block mb-1.5">Mobile Phone</label>
                     <input
                       type="text"
                       disabled
                       value={currentUser.phone || 'Not provided'}
-                      className="w-full bg-[#0E1017] border border-[#283142] rounded-xl p-3 text-xs text-[#8793A6] cursor-not-allowed opacity-80"
+                      className="w-full bg-[#11151C] border border-[#2B3745] rounded-xl p-3 text-xs text-[#8996A7] cursor-not-allowed opacity-80"
                     />
                   </div>
                 </div>

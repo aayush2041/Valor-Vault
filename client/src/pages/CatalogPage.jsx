@@ -12,7 +12,10 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
-  PackageX
+  PackageX,
+  Zap,
+  SlidersHorizontal,
+  Tag
 } from 'lucide-react';
 
 const ITEMS_PER_PAGE = 12;
@@ -48,6 +51,14 @@ export default function CatalogPage() {
     { label: 'Instant Code / Key', value: 'code' },
     { label: 'Manual Escrow Transfer', value: 'manual' },
     { label: 'In-Game Currency', value: 'currency' }
+  ];
+
+  const quickFilters = [
+    { label: 'Under ₹2,000', action: () => { setMaxPrice(2000); setCurrentPage(1); } },
+    { label: '⚡ Instant Codes', action: () => { setSelectedDeliveryType('code'); setCurrentPage(1); } },
+    { label: 'In Stock Only', action: () => { setInStockOnly(true); setCurrentPage(1); } },
+    { label: 'Valorant Skins', action: () => { setSelectedCategory('valorant'); setCurrentPage(1); } },
+    { label: 'BGMI Mythic', action: () => { setSelectedCategory('bgmi'); setCurrentPage(1); } }
   ];
 
   useEffect(() => {
@@ -169,21 +180,24 @@ export default function CatalogPage() {
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6">
         
         {/* Title Bar & Search */}
-        <div className="border-b border-[#1C2632] pb-6 mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="border-b border-[#1E2836] pb-6 mb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <span className="text-xs font-extrabold uppercase tracking-widest text-[#2DD4BF]">
-              Official Catalog
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-extrabold uppercase tracking-widest text-[#2DD4BF]">
+                Official Catalog
+              </span>
+              <span className="w-1.5 h-1.5 rounded-full bg-[#34D399]" />
+            </div>
             <h1 className="font-heading font-extrabold text-2xl sm:text-3xl lg:text-4xl uppercase tracking-tight text-[#F3F6FA] mt-1">
               Verified Gaming Inventory
             </h1>
-            <p className="text-xs sm:text-sm text-[#8996A7] mt-1">
+            <p className="text-xs sm:text-sm text-[#8996A7] mt-1 font-sans">
               Showing {sortedProducts.length} {sortedProducts.length === 1 ? 'verified listing' : 'verified listings'} with instant digital escrow release
             </p>
           </div>
 
           {/* Search Box */}
-          <div className="relative w-full md:w-80">
+          <div className="relative w-full md:w-84">
             <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8996A7]" />
             <input
               type="text"
@@ -201,6 +215,7 @@ export default function CatalogPage() {
                   setSearchQuery('');
                   setCurrentPage(1);
                 }}
+                aria-label="Clear search input"
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8996A7] hover:text-[#F3F6FA] cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
@@ -209,8 +224,25 @@ export default function CatalogPage() {
           </div>
         </div>
 
+        {/* Quick Filter Tag Chips */}
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-4 -mx-4 px-4 sm:mx-0 sm:px-0">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#8996A7] shrink-0 mr-1 flex items-center gap-1">
+            <Tag className="w-3 h-3 text-[#2DD4BF]" />
+            Quick:
+          </span>
+          {quickFilters.map((qf, idx) => (
+            <button
+              key={idx}
+              onClick={qf.action}
+              className="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-[#151C25] hover:bg-[#1C2632] text-[#B7C2D0] hover:text-[#F3F6FA] border border-[#2B3745] hover:border-[#3D4D61] transition-all cursor-pointer shrink-0"
+            >
+              {qf.label}
+            </button>
+          ))}
+        </div>
+
         {/* Filters and Sort Controls Toolbar */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 mb-8 border-b border-[#1C2632]">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 mb-6 border-b border-[#1E2836]">
           
           {/* Category Pill Buttons */}
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap">
@@ -223,7 +255,7 @@ export default function CatalogPage() {
                 }}
                 className={`text-xs font-bold uppercase tracking-wider px-3.5 py-2 rounded-xl transition-all duration-150 cursor-pointer shrink-0 ${
                   selectedCategory === cat.value
-                    ? 'bg-[#F3F6FA] text-[#0B0F14] shadow-xs font-bold'
+                    ? 'bg-[#2DD4BF] text-[#0B0F14] shadow-xs font-extrabold'
                     : 'bg-[#151C25] text-[#B7C2D0] border border-[#2B3745] hover:border-[#3D4D61] hover:text-[#F3F6FA]'
                 }`}
               >
@@ -251,7 +283,7 @@ export default function CatalogPage() {
                   setSortBy(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="px-3.5 py-2 border border-[#2B3745] focus:border-[#3D4D61] rounded-xl text-xs font-bold uppercase bg-[#151C25] text-[#F3F6FA] outline-none cursor-pointer"
+                className="px-3.5 py-2 border border-[#2B3745] focus:border-[#2DD4BF] rounded-xl text-xs font-bold uppercase bg-[#151C25] text-[#F3F6FA] outline-none cursor-pointer"
               >
                 <option value="featured">Featured</option>
                 <option value="newest">Newest First</option>
@@ -270,7 +302,7 @@ export default function CatalogPage() {
                   : 'bg-[#151C25] text-[#F3F6FA] border-[#2B3745] hover:border-[#3D4D61]'
               }`}
             >
-              <Filter className="w-3.5 h-3.5 text-[#2DD4BF]" />
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[#2DD4BF]" />
               <span>Filters</span>
             </button>
           </div>
@@ -320,7 +352,7 @@ export default function CatalogPage() {
                     setSelectedDeliveryType(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="w-full px-3 py-2 border border-[#2B3745] focus:border-[#3D4D61] rounded-xl text-xs font-semibold bg-[#11151C] text-[#F3F6FA] outline-none cursor-pointer"
+                  className="w-full px-3 py-2 border border-[#2B3745] focus:border-[#2DD4BF] rounded-xl text-xs font-semibold bg-[#11151C] text-[#F3F6FA] outline-none cursor-pointer"
                 >
                   {deliveryTypes.map(d => (
                     <option key={d.value} value={d.value}>{d.label}</option>
@@ -359,6 +391,43 @@ export default function CatalogPage() {
           </div>
         )}
 
+        {/* Active Filters Bar */}
+        {hasActiveFilters && (
+          <div className="flex items-center gap-2 flex-wrap mb-6 text-xs">
+            <span className="text-[#8996A7] text-[11px] font-bold uppercase tracking-wider">Active:</span>
+            {selectedCategory !== 'all' && (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#1C2632] border border-[#2B3745] text-[#F3F6FA] text-xs font-semibold">
+                <span>Category: {selectedCategory}</span>
+                <X className="w-3 h-3 text-[#8996A7] hover:text-white cursor-pointer" onClick={() => setSelectedCategory('all')} />
+              </span>
+            )}
+            {searchQuery && (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#1C2632] border border-[#2B3745] text-[#F3F6FA] text-xs font-semibold">
+                <span>"{searchQuery}"</span>
+                <X className="w-3 h-3 text-[#8996A7] hover:text-white cursor-pointer" onClick={() => setSearchQuery('')} />
+              </span>
+            )}
+            {selectedDeliveryType !== 'all' && (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#1C2632] border border-[#2B3745] text-[#F3F6FA] text-xs font-semibold">
+                <span>Delivery: {selectedDeliveryType}</span>
+                <X className="w-3 h-3 text-[#8996A7] hover:text-white cursor-pointer" onClick={() => setSelectedDeliveryType('all')} />
+              </span>
+            )}
+            {inStockOnly && (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#1C2632] border border-[#2B3745] text-[#F3F6FA] text-xs font-semibold">
+                <span>In Stock Only</span>
+                <X className="w-3 h-3 text-[#8996A7] hover:text-white cursor-pointer" onClick={() => setInStockOnly(false)} />
+              </span>
+            )}
+            {maxPrice < 100000 && (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#1C2632] border border-[#2B3745] text-[#F3F6FA] text-xs font-semibold">
+                <span>Max ₹{maxPrice.toLocaleString('en-IN')}</span>
+                <X className="w-3 h-3 text-[#8996A7] hover:text-white cursor-pointer" onClick={() => setMaxPrice(100000)} />
+              </span>
+            )}
+          </div>
+        )}
+
         {/* Product Grid / Loading / Empty States */}
         {loading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -375,15 +444,15 @@ export default function CatalogPage() {
         ) : sortedProducts.length === 0 ? (
           <div className="py-20 text-center border border-dashed border-[#2B3745] bg-[#151C25] rounded-3xl p-8 max-w-lg mx-auto space-y-4">
             <div className="w-14 h-14 rounded-2xl bg-[#1C2632] text-[#B7C2D0] border border-[#2B3745] flex items-center justify-center mx-auto">
-              <PackageX className="w-7 h-7" />
+              <PackageX className="w-7 h-7 text-[#2DD4BF]" />
             </div>
             <h3 className="font-heading font-extrabold text-xl uppercase text-[#F3F6FA]">
               No matching listings found
             </h3>
-            <p className="text-xs text-[#8996A7] leading-relaxed">
-              We couldn't find any products matching your current search or filters. Try clearing your filters or searching with different keywords.
+            <p className="text-xs text-[#8996A7] leading-relaxed font-sans">
+              We couldn't find any products matching your current search or filters. Try clearing your filters or exploring our top game categories below.
             </p>
-            <div className="pt-2">
+            <div className="pt-2 flex flex-wrap justify-center gap-2">
               <button
                 onClick={clearFilters}
                 className="btn-primary text-xs font-bold uppercase tracking-wider px-6 py-2.5"
@@ -402,7 +471,7 @@ export default function CatalogPage() {
 
             {/* Responsive Pagination Controls */}
             {totalPages > 1 && (
-              <div className="mt-12 pt-6 border-t border-[#1C2632] flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="mt-12 pt-6 border-t border-[#1E2836] flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div className="text-xs text-[#8996A7] font-medium order-2 sm:order-1">
                   Showing {Math.min((currentPage - 1) * ITEMS_PER_PAGE + 1, sortedProducts.length)}–{Math.min(currentPage * ITEMS_PER_PAGE, sortedProducts.length)} of {sortedProducts.length} items
                 </div>
@@ -434,7 +503,7 @@ export default function CatalogPage() {
                           aria-label={`Page ${pageNum}`}
                           className={`w-8 h-8 rounded-xl flex items-center justify-center transition cursor-pointer ${
                             currentPage === pageNum
-                              ? 'bg-[#F3F6FA] text-[#0B0F14] shadow-xs font-bold'
+                              ? 'bg-[#2DD4BF] text-[#0B0F14] shadow-xs font-extrabold'
                               : 'bg-[#151C25] text-[#B7C2D0] border border-[#2B3745] hover:border-[#3D4D61] hover:text-[#F3F6FA]'
                           }`}
                         >

@@ -53,26 +53,27 @@ export default function SupportTicketModal() {
       {/* Backdrop */}
       <div
         onClick={() => setSupportModalData(null)}
-        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+        className="absolute inset-0 bg-black/75 backdrop-blur-sm"
       />
 
-      <div className="relative bg-[#11151D] border border-[#283142] rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-2xl z-10 animate-in fade-in zoom-in-95 duration-150 text-[#F3F5F8]">
+      <div className="relative bg-[#151C25] border border-[#2B3745] rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-2xl z-10 animate-in fade-in zoom-in-95 duration-150 text-[#F3F6FA]">
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-[#283142]">
+        <div className="flex items-center justify-between pb-4 border-b border-[#2B3745]">
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-xl bg-[#8B5CF6]/20 text-[#8B5CF6] border border-[#8B5CF6]/30 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-[#2DD4BF]/15 text-[#2DD4BF] border border-[#2DD4BF]/30 flex items-center justify-center">
               <Headphones className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-[#F3F5F8] tracking-tight">
+              <h3 className="text-lg font-heading font-extrabold text-[#F3F6FA] uppercase tracking-tight">
                 Create Support Ticket
               </h3>
-              <p className="text-[11px] text-[#8793A6]">Our support desk is active 09:00 - 23:30 IST</p>
+              <p className="text-[11px] text-[#8996A7]">Official support desk active 09:00 - 23:30 IST</p>
             </div>
           </div>
           <button
             onClick={() => setSupportModalData(null)}
-            className="text-[#8793A6] hover:text-[#F3F5F8] p-1.5 rounded-lg hover:bg-[#171C26] transition cursor-pointer"
+            className="text-[#8996A7] hover:text-[#F3F6FA] p-1.5 rounded-lg hover:bg-[#1C2632] transition cursor-pointer"
+            aria-label="Close dialog"
           >
             <X className="w-5 h-5" />
           </button>
@@ -81,11 +82,13 @@ export default function SupportTicketModal() {
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4 pt-4 text-xs">
           <div>
-            <label className="block text-[#B0BAC9] font-bold mb-1.5">Issue Category *</label>
+            <label className="block text-[#B7C2D0] font-bold uppercase tracking-wider text-[11px] mb-1.5">
+              Issue Category <span className="text-rose-400">*</span>
+            </label>
             <select
               value={issueType}
               onChange={(e) => setIssueType(e.target.value)}
-              className="w-full bg-[#0E1017] border border-[#283142] text-[#F3F5F8] rounded-xl px-3.5 py-2.5 text-xs font-medium focus:border-[#8B5CF6] outline-none cursor-pointer"
+              className="w-full bg-[#11151C] border border-[#2B3745] text-[#F3F6FA] rounded-xl px-3.5 py-2.5 text-xs font-semibold focus:border-[#2DD4BF] focus:ring-1 focus:ring-[#2DD4BF]/30 outline-none cursor-pointer"
             >
               <option value="payment_verification">Payment Verification Delay</option>
               <option value="payment_problem">Payment Problem / Bank Transfer Issue</option>
@@ -98,42 +101,50 @@ export default function SupportTicketModal() {
           </div>
 
           <div>
-            <label className="block text-[#B0BAC9] font-bold mb-1.5">Related Order ID (Optional)</label>
+            <label className="block text-[#B7C2D0] font-bold uppercase tracking-wider text-[11px] mb-1.5">
+              Related Order ID <span className="text-[#8996A7] font-normal">(Optional)</span>
+            </label>
             <input
               type="text"
-              placeholder="e.g. ord_xxx or VV-10248"
+              placeholder="e.g. VV-10248"
               value={orderId}
               onChange={(e) => setOrderId(e.target.value)}
-              className="w-full bg-[#0E1017] border border-[#283142] text-[#F3F5F8] placeholder-[#64748B] rounded-xl px-3.5 py-2.5 text-xs font-medium focus:border-[#8B5CF6] outline-none"
+              className="w-full bg-[#11151C] border border-[#2B3745] text-[#F3F6FA] placeholder-[#8996A7] rounded-xl px-3.5 py-2.5 text-xs font-mono font-medium focus:border-[#2DD4BF] focus:ring-1 focus:ring-[#2DD4BF]/30 outline-none transition"
             />
           </div>
 
           <div>
-            <label className="block text-[#B0BAC9] font-bold mb-1.5">Subject *</label>
+            <label className="block text-[#B7C2D0] font-bold uppercase tracking-wider text-[11px] mb-1.5">
+              Subject <span className="text-rose-400">*</span>
+            </label>
             <input
               type="text"
               placeholder="Brief summary of your inquiry"
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
               required
-              className="w-full bg-[#0E1017] border border-[#283142] text-[#F3F5F8] placeholder-[#64748B] rounded-xl px-3.5 py-2.5 text-xs font-medium focus:border-[#8B5CF6] outline-none"
+              className="w-full bg-[#11151C] border border-[#2B3745] text-[#F3F6FA] placeholder-[#8996A7] rounded-xl px-3.5 py-2.5 text-xs font-medium focus:border-[#2DD4BF] focus:ring-1 focus:ring-[#2DD4BF]/30 outline-none transition"
             />
           </div>
 
           <div>
-            <label className="block text-[#B0BAC9] font-bold mb-1.5">Detailed Message *</label>
+            <label className="block text-[#B7C2D0] font-bold uppercase tracking-wider text-[11px] mb-1.5">
+              Detailed Message <span className="text-rose-400">*</span>
+            </label>
             <textarea
               rows={4}
               placeholder="Please describe your query with any relevant transaction numbers or error details..."
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               required
-              className="w-full bg-[#0E1017] border border-[#283142] text-[#F3F5F8] placeholder-[#64748B] rounded-xl p-3 text-xs font-medium focus:border-[#8B5CF6] outline-none resize-none"
+              className="w-full bg-[#11151C] border border-[#2B3745] text-[#F3F6FA] placeholder-[#8996A7] rounded-xl p-3 text-xs font-medium focus:border-[#2DD4BF] focus:ring-1 focus:ring-[#2DD4BF]/30 outline-none resize-none transition"
             />
           </div>
 
           <div className="form-group">
-            <label className="block text-[#B7C2D0] font-bold text-xs mb-1">Attachment Link (Optional)</label>
+            <label className="block text-[#B7C2D0] font-bold uppercase tracking-wider text-[11px] mb-1.5">
+              Attachment Link <span className="text-[#8996A7] font-normal">(Optional)</span>
+            </label>
             <div className="input-wrapper has-leading-icon">
               <span className="input-icon-leading">
                 <Paperclip className="w-4 h-4 text-[#8996A7]" />
@@ -148,18 +159,18 @@ export default function SupportTicketModal() {
             </div>
           </div>
 
-          <div className="pt-2 flex justify-end gap-2.5">
+          <div className="pt-2 flex justify-end gap-3">
             <button
               type="button"
               onClick={() => setSupportModalData(null)}
-              className="px-4 py-2.5 rounded-xl border border-[#283142] hover:bg-[#171C26] text-[#8793A6] hover:text-[#F3F5F8] font-bold cursor-pointer transition"
+              className="btn-secondary px-5 py-2.5 text-xs"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2.5 rounded-xl bg-[#F3F5F8] hover:bg-white text-[#0B0D12] border border-white/20 font-bold flex items-center gap-2 transition shadow-lg cursor-pointer disabled:opacity-50"
+              className="btn-primary px-6 py-2.5 text-xs"
             >
               <Send className="w-3.5 h-3.5" />
               <span>{isSubmitting ? 'Submitting...' : 'Submit Ticket'}</span>

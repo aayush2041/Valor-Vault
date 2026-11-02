@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useStore } from '../context/StoreContext';
-import { ShoppingBag, Check, ShieldCheck, Play, Heart, Star } from 'lucide-react';
+import { ShoppingBag, Check, ShieldCheck, Play, Heart, Star, Zap } from 'lucide-react';
 import { getOptimizedImageUrl } from '../utils/mediaUtils';
 
 export default function ProductCard({
@@ -61,14 +61,14 @@ export default function ProductCard({
   return (
     <div
       onClick={() => navigate('product', { id: product.id })}
-      className="group relative bg-[#151C25] border border-[#2B3745] hover:border-[#3D4D61] rounded-2xl transition-all duration-200 ease-out hover:-translate-y-1 hover:shadow-[0_12px_30px_-8px_rgba(0,0,0,0.5)] flex flex-col cursor-pointer select-none overflow-hidden"
+      className="group relative bg-[#151C25] border border-[#2B3745] hover:border-[#2DD4BF]/50 rounded-2xl transition-all duration-200 ease-out hover:-translate-y-1 hover:shadow-[0_14px_35px_-8px_rgba(0,0,0,0.6)] flex flex-col cursor-pointer select-none overflow-hidden"
     >
-      {/* Product Image Container with Enforced 16:10 Ratio & Skeleton Loader to prevent CLS */}
+      {/* Product Image Container with Enforced 16:10 Ratio & Skeleton Loader */}
       <div className="relative w-full aspect-[16/10] bg-[#0B0F14] overflow-hidden flex items-center justify-center">
         {/* Shimmer skeleton before image resolves */}
         {!imgLoaded && (
           <div className="absolute inset-0 bg-[#151C25] animate-pulse flex items-center justify-center">
-            <span className="w-8 h-8 rounded-full border-2 border-[#2B3745] border-t-[#F3F6FA] animate-spin" />
+            <span className="w-8 h-8 rounded-full border-2 border-[#2B3745] border-t-[#2DD4BF] animate-spin" />
           </div>
         )}
 
@@ -89,6 +89,14 @@ export default function ProductCard({
           }}
         />
 
+        {/* Top Left: Instant Delivery Badge */}
+        <div className="absolute top-2.5 left-2.5 z-10 pointer-events-none">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-[#0B0F14]/85 text-[#2DD4BF] border border-[#2DD4BF]/40 backdrop-blur-md shadow-xs">
+            <Zap className="w-3 h-3 fill-[#2DD4BF]" />
+            <span>Instant Vault</span>
+          </span>
+        </div>
+
         {/* Top Right: Wishlist Heart Button */}
         <div className="absolute top-2.5 right-2.5 z-10">
           <button
@@ -97,7 +105,7 @@ export default function ProductCard({
             className={`w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-md transition-all duration-150 cursor-pointer shadow-xs ${
               isFavorited
                 ? 'bg-rose-500/20 text-rose-400 border border-rose-500/40'
-                : 'bg-[#0B0F14]/80 hover:bg-[#0B0F14] text-slate-400 hover:text-rose-400 border border-[#2B3745]'
+                : 'bg-[#0B0F14]/80 hover:bg-[#0B0F14] text-[#8996A7] hover:text-rose-400 border border-[#2B3745]'
             }`}
           >
             <Heart
@@ -107,8 +115,7 @@ export default function ProductCard({
             />
           </button>
         </div>
-
-        </div>
+      </div>
 
       {/* Product Details Section */}
       <div className="p-4 flex-1 flex flex-col justify-between">
@@ -140,7 +147,7 @@ export default function ProductCard({
           </div>
 
           {/* Product Name */}
-          <h3 className="font-heading font-bold text-[14px] sm:text-[15px] text-[#F3F6FA] group-hover:text-white transition-colors line-clamp-2 leading-snug">
+          <h3 className="font-heading font-bold text-[14px] sm:text-[15px] text-[#F3F6FA] group-hover:text-[#2DD4BF] transition-colors line-clamp-2 leading-snug">
             {product.name || product.title}
           </h3>
 
@@ -187,12 +194,12 @@ export default function ProductCard({
             >
               {added ? (
                 <>
-                  <Check className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Added</span>
+                  <Check className="w-3.5 h-3.5 text-white" />
+                  <span className="hidden sm:inline text-white">Added</span>
                 </>
               ) : (
                 <>
-                  <ShoppingBag className="w-3.5 h-3.5" />
+                  <ShoppingBag className="w-3.5 h-3.5 text-[#2DD4BF]" />
                   <span>Add</span>
                 </>
               )}

@@ -38,18 +38,18 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="w-full bg-[#0B0D12] text-[#F3F5F8] min-h-screen py-12 lg:py-20">
-      <div className="max-w-[1240px] mx-auto px-6">
+    <div className="w-full bg-[#0B0F14] text-[#B7C2D0] min-h-screen py-12 lg:py-20">
+      <div className="max-w-[1240px] mx-auto px-4 sm:px-6">
         
         {/* Header */}
-        <div className="border-b border-[#283142] pb-6 mb-10 max-w-4xl">
-          <span className="text-xs uppercase tracking-widest text-[#8B5CF6] font-bold">
+        <div className="border-b border-[#1E2836] pb-6 mb-10 max-w-4xl">
+          <span className="text-xs uppercase tracking-widest text-[#2DD4BF] font-extrabold">
             Customer Support & Assistance
           </span>
-          <h1 className="font-heading font-extrabold text-3xl sm:text-5xl uppercase tracking-tight text-[#F3F5F8] mt-2">
+          <h1 className="font-heading font-extrabold text-3xl sm:text-5xl uppercase tracking-tight text-[#F3F6FA] mt-2">
             Contact Us
           </h1>
-          <p className="text-sm font-semibold text-[#8793A6] mt-2">
+          <p className="text-sm font-semibold text-[#8996A7] mt-2">
             Have questions about accounts, verification, or payments? We respond within minutes.
           </p>
         </div>
@@ -59,29 +59,29 @@ export default function ContactPage() {
           {/* Left Form */}
           <div className="lg:col-span-7">
             {submitted ? (
-              <div className="p-8 border border-[#283142] rounded-2xl bg-[#11151D] text-center space-y-4 shadow-xl">
-                <div className="w-12 h-12 bg-emerald-950/40 text-emerald-400 border border-emerald-500/30 rounded-full flex items-center justify-center mx-auto">
+              <div className="p-8 border border-[#2B3745] rounded-2xl bg-[#151C25] text-center space-y-4 shadow-xl">
+                <div className="w-12 h-12 bg-emerald-500/10 text-[#34D399] border border-emerald-500/30 rounded-full flex items-center justify-center mx-auto">
                   <CheckCircle2 className="w-6 h-6" />
                 </div>
-                <h3 className="font-heading font-bold text-xl uppercase text-[#F3F5F8]">Message Received</h3>
-                <p className="text-sm text-[#8793A6]">
-                  Thank you for reaching out. A ValorVault support agent will respond to <strong className="text-white">{formData.email}</strong> within 15 minutes.
+                <h3 className="font-heading font-bold text-xl uppercase text-[#F3F6FA]">Message Received</h3>
+                <p className="text-sm text-[#8996A7]">
+                  Thank you for reaching out. A ValorVault support agent will respond to <strong className="text-[#F3F6FA]">{formData.email}</strong> within 15 minutes.
                 </p>
                 <button
                   onClick={() => {
                     setSubmitted(false);
                     setFormData({ name: '', email: '', phone: '', comment: '' });
                   }}
-                  className="px-6 py-2.5 bg-[#8B5CF6] hover:bg-[#7C3AED] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition cursor-pointer shadow-md"
+                  className="btn-primary px-6 py-2.5 text-xs"
                 >
                   Send Another Message
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-5 bg-[#11151D] border border-[#283142] rounded-2xl p-6 sm:p-8 shadow-xl">
+              <form onSubmit={handleSubmit} className="space-y-5 bg-[#151C25] border border-[#2B3745] rounded-2xl p-6 sm:p-8 shadow-xl">
                 <div>
-                  <label className="block text-xs uppercase font-bold tracking-wider mb-2 text-[#B0BAC9]">
-                    Name <span className="text-red-400">*</span>
+                  <label className="block text-xs uppercase font-bold tracking-wider mb-2 text-[#B7C2D0]">
+                    Name <span className="text-rose-400">*</span>
                   </label>
                   <input
                     type="text"
@@ -89,14 +89,14 @@ export default function ContactPage() {
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     placeholder="Your Name"
-                    className="w-full px-4 py-3 border border-[#283142] focus:border-[#3B475E] focus:ring-1 focus:ring-[#3B475E] rounded-xl text-sm outline-none font-sans bg-[#0E1017] text-[#F3F5F8] placeholder-[#64748B] transition"
+                    className="w-full px-4 py-3 border border-[#2B3745] focus:border-[#2DD4BF] focus:ring-1 focus:ring-[#2DD4BF]/30 rounded-xl text-sm outline-none font-sans bg-[#11151C] text-[#F3F6FA] placeholder-[#8996A7] transition"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs uppercase font-bold tracking-wider mb-2 text-[#B0BAC9]">
-                      Email <span className="text-red-400">*</span>
+                    <label className="block text-xs uppercase font-bold tracking-wider mb-2 text-[#B7C2D0]">
+                      Email <span className="text-rose-400">*</span>
                     </label>
                     <input
                       type="email"
@@ -104,12 +104,12 @@ export default function ContactPage() {
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       placeholder="you@email.com"
-                      className="w-full px-4 py-3 border border-[#283142] focus:border-[#3B475E] focus:ring-1 focus:ring-[#3B475E] rounded-xl text-sm outline-none font-sans bg-[#0E1017] text-[#F3F5F8] placeholder-[#64748B] transition"
+                      className="w-full px-4 py-3 border border-[#2B3745] focus:border-[#2DD4BF] focus:ring-1 focus:ring-[#2DD4BF]/30 rounded-xl text-sm outline-none font-sans bg-[#11151C] text-[#F3F6FA] placeholder-[#8996A7] transition"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs uppercase font-bold tracking-wider mb-2 text-[#B0BAC9]">
+                    <label className="block text-xs uppercase font-bold tracking-wider mb-2 text-[#B7C2D0]">
                       Phone Number
                     </label>
                     <input
@@ -117,14 +117,14 @@ export default function ContactPage() {
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                       placeholder="+91 XXXXX XXXXX"
-                      className="w-full px-4 py-3 border border-[#283142] focus:border-[#3B475E] focus:ring-1 focus:ring-[#3B475E] rounded-xl text-sm outline-none font-sans bg-[#0E1017] text-[#F3F5F8] placeholder-[#64748B] transition"
+                      className="w-full px-4 py-3 border border-[#2B3745] focus:border-[#2DD4BF] focus:ring-1 focus:ring-[#2DD4BF]/30 rounded-xl text-sm outline-none font-sans bg-[#11151C] text-[#F3F6FA] placeholder-[#8996A7] transition"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs uppercase font-bold tracking-wider mb-2 text-[#B0BAC9]">
-                    Comment / Details <span className="text-red-400">*</span>
+                  <label className="block text-xs uppercase font-bold tracking-wider mb-2 text-[#B7C2D0]">
+                    Comment / Details <span className="text-rose-400">*</span>
                   </label>
                   <textarea
                     required
@@ -132,14 +132,14 @@ export default function ContactPage() {
                     value={formData.comment}
                     onChange={(e) => setFormData({ ...formData, comment: e.target.value })}
                     placeholder="Include your Order ID or question about accounts/payments..."
-                    className="w-full px-4 py-3 border border-[#283142] focus:border-[#3B475E] focus:ring-1 focus:ring-[#3B475E] rounded-xl text-sm outline-none font-sans resize-y bg-[#0E1017] text-[#F3F5F8] placeholder-[#64748B] transition"
+                    className="w-full px-4 py-3 border border-[#2B3745] focus:border-[#2DD4BF] focus:ring-1 focus:ring-[#2DD4BF]/30 rounded-xl text-sm outline-none font-sans resize-y bg-[#11151C] text-[#F3F6FA] placeholder-[#8996A7] transition"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-3.5 bg-[#F3F5F8] hover:bg-white text-[#0B0D12] border border-white/20 font-bold text-xs uppercase tracking-widest rounded-xl transition cursor-pointer flex items-center justify-center gap-2 shadow-lg"
+                  className="btn-primary w-full py-3.5 text-xs uppercase tracking-wider"
                 >
                   <span>{loading ? 'Sending...' : 'Send Message'}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -150,19 +150,21 @@ export default function ContactPage() {
 
           {/* Right Direct Contact Info */}
           <div className="lg:col-span-5 space-y-6">
-            <div className="p-6 bg-[#11151D] border border-[#283142] rounded-2xl space-y-4 shadow-xl">
-              <h3 className="font-heading font-bold text-base uppercase text-[#F3F5F8]">
+            <div className="p-6 bg-[#151C25] border border-[#2B3745] rounded-2xl space-y-4 shadow-xl">
+              <h3 className="font-heading font-bold text-base uppercase text-[#F3F6FA]">
                 Direct Contacts
               </h3>
               
-              <div className="space-y-3 text-xs">
+              <div className="space-y-3.5 text-xs">
                 <div className="flex items-start gap-3">
-                  <Mail className="w-4 h-4 text-[#8B5CF6] shrink-0 mt-0.5" />
+                  <div className="w-8 h-8 rounded-lg bg-[#1C2632] flex items-center justify-center shrink-0 mt-0.5 border border-[#2B3745]">
+                    <Mail className="w-4 h-4 text-[#2DD4BF]" />
+                  </div>
                   <div>
-                    <span className="font-bold text-[#F3F5F8] block">Email Support</span>
+                    <span className="font-bold text-[#F3F6FA] block">Email Support</span>
                     <a
                       href={`mailto:${settings?.support_email || 'iushyt12@gmail.com'}`}
-                      className="text-[#8793A6] hover:text-[#8B5CF6] font-medium transition-colors"
+                      className="text-[#8996A7] hover:text-[#2DD4BF] font-medium transition-colors"
                     >
                       {settings?.support_email || 'iushyt12@gmail.com'}
                     </a>
@@ -171,38 +173,44 @@ export default function ContactPage() {
 
                 {settings?.support_phone && (
                   <div className="flex items-start gap-3">
-                    <Phone className="w-4 h-4 text-[#8B5CF6] shrink-0 mt-0.5" />
+                    <div className="w-8 h-8 rounded-lg bg-[#1C2632] flex items-center justify-center shrink-0 mt-0.5 border border-[#2B3745]">
+                      <Phone className="w-4 h-4 text-[#2DD4BF]" />
+                    </div>
                     <div>
-                      <span className="font-bold text-[#F3F5F8] block">Helpline</span>
-                      <span className="text-[#8793A6] font-medium">{settings.support_phone}</span>
+                      <span className="font-bold text-[#F3F6FA] block">Helpline</span>
+                      <span className="text-[#8996A7] font-medium">{settings.support_phone}</span>
                     </div>
                   </div>
                 )}
 
                 <div className="flex items-start gap-3">
-                  <Headphones className="w-4 h-4 text-[#8B5CF6] shrink-0 mt-0.5" />
+                  <div className="w-8 h-8 rounded-lg bg-[#1C2632] flex items-center justify-center shrink-0 mt-0.5 border border-[#2B3745]">
+                    <Headphones className="w-4 h-4 text-[#2DD4BF]" />
+                  </div>
                   <div>
-                    <span className="font-bold text-[#F3F5F8] block">Live Hours</span>
-                    <span className="text-[#8793A6]">{settings?.support_hours || '09:00 AM – 11:30 PM IST (7 Days/Week)'}</span>
+                    <span className="font-bold text-[#F3F6FA] block">Live Desk Hours</span>
+                    <span className="text-[#8996A7]">{settings?.support_hours || '09:00 AM – 11:30 PM IST (7 Days/Week)'}</span>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <MessageSquare className="w-4 h-4 text-[#8B5CF6] shrink-0 mt-0.5" />
+                  <div className="w-8 h-8 rounded-lg bg-[#1C2632] flex items-center justify-center shrink-0 mt-0.5 border border-[#2B3745]">
+                    <MessageSquare className="w-4 h-4 text-[#2DD4BF]" />
+                  </div>
                   <div>
-                    <span className="font-bold text-[#F3F5F8] block">Direct Turnaround</span>
-                    <span className="text-[#8793A6]">Tickets reviewed within 15 minutes</span>
+                    <span className="font-bold text-[#F3F6FA] block">Direct Turnaround</span>
+                    <span className="text-[#8996A7]">Tickets reviewed within 15 minutes</span>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="p-5 border border-emerald-500/30 bg-emerald-950/30 rounded-2xl space-y-2">
-              <div className="flex items-center gap-2 text-emerald-400 font-bold text-xs uppercase">
-                <ShieldCheck className="w-4 h-4 text-emerald-400" />
+            <div className="p-5 border border-emerald-500/30 bg-emerald-500/10 rounded-2xl space-y-2">
+              <div className="flex items-center gap-2 text-[#34D399] font-bold text-xs uppercase">
+                <ShieldCheck className="w-4 h-4 text-[#34D399]" />
                 <span>Buyer Protection Guarantee</span>
               </div>
-              <p className="text-xs text-emerald-200/80 leading-relaxed font-sans">
+              <p className="text-xs text-[#8996A7] leading-relaxed font-sans">
                 Every transaction on ValorVault is backed by our customer protection fund. If credentials fail verification within warranty, you are eligible for immediate replacement or full refund.
               </p>
             </div>
