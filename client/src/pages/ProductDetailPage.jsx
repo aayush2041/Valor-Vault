@@ -33,6 +33,7 @@ import {
 } from 'lucide-react';
 import { getYouTubeEmbedUrl, isDirectVideoUrl, parseProductImages, getYouTubeThumbnailUrl, getOptimizedImageUrl } from '../utils/mediaUtils';
 import ProductDescriptionRenderer from '../components/ProductDescriptionRenderer';
+import ProductImageGallery from '../components/ProductImageGallery';
 
 /**
  * Intelligent presentation helper to format raw product descriptions / uppercase text
@@ -159,21 +160,6 @@ export default function ProductDetailPage() {
   // Mobile Sticky Bar Trigger Ref
   const mainCtaRef = useRef(null);
   const [showStickyBar, setShowStickyBar] = useState(false);
-
-  // Mobile Touch Swipe Refs for Gallery and Lightbox
-  const touchStartXRef = useRef(0);
-  const touchStartYRef = useRef(0);
-  const touchEndXRef = useRef(0);
-  const touchEndYRef = useRef(0);
-
-  const lightboxTouchStartXRef = useRef(0);
-  const lightboxTouchStartYRef = useRef(0);
-  const lightboxTouchEndXRef = useRef(0);
-  const lightboxTouchEndYRef = useRef(0);
-
-  // Thumbnail Auto-scroll Ref
-  const thumbnailContainerRef = useRef(null);
-  const thumbnailRefs = useRef([]);
 
   // Safe image array derivation
   const rawImages = product ? parseProductImages(product.images) : [];
@@ -305,110 +291,7 @@ export default function ProductDetailPage() {
     };
   }, [product, reviews]);
 
-  // 4. Lock body scroll for lightbox
-  useEffect(() => {
-    if (lightboxOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [lightboxOpen]);
-
-  // 5. Keyboard navigation for lightbox
-  useEffect(() => {
-    if (!lightboxOpen) return;
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        setLightboxOpen(false);
-      } else if (e.key === 'ArrowRight') {
-        setLightboxIndex((prev) => (prev + 1) % imagesCount);
-        setIsZoomed(false);
-      } else if (e.key === 'ArrowLeft') {
-        setLightboxIndex((prev) => (prev - 1 + imagesCount) % imagesCount);
-        setIsZoomed(false);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [lightboxOpen, imagesCount]);
-
-  // 5b. Keep active thumbnail visible via smooth auto-scroll
-  useEffect(() => {
-    if (thumbnailRefs.current[selectedImage]) {
-      thumbnailRefs.current[selectedImage].scrollIntoView({
-        behavior: 'smooth',
-        block: 'nearest',
-        inline: 'center'
-      });
-    }
-  }, [selectedImage]);
-
-  // Touch Swipe Handlers for Main Gallery Viewport
-  const handleMainTouchStart = (e) => {
-    touchStartXRef.current = e.touches[0].clientX;
-    touchStartYRef.current = e.touches[0].clientY;
-    touchEndXRef.current = e.touches[0].clientX;
-    touchEndYRef.current = e.touches[0].clientY;
-  };
-
-  const handleMainTouchMove = (e) => {
-    touchEndXRef.current = e.touches[0].clientX;
-    touchEndYRef.current = e.touches[0].clientY;
-  };
-
-  const handleMainTouchEnd = () => {
-    const diffX = touchEndXRef.current - touchStartXRef.current;
-    const diffY = touchEndYRef.current - touchStartYRef.current;
-    // Check horizontal swipe dominates vertical scrolling and exceeds threshold
-    if (Math.abs(diffX) > Math.abs(diffY) * 1.2 && Math.abs(diffX) > 35) {
-      if (diffX < 0) {
-        // Swipe Left -> Next Image
-        if (imagesCount > 1) {
-          setSelectedImage((prev) => (prev + 1) % imagesCount);
-          setActiveMediaType('image');
-        }
-      } else {
-        // Swipe Right -> Previous Image
-        if (imagesCount > 1) {
-          setSelectedImage((prev) => (prev - 1 + imagesCount) % imagesCount);
-          setActiveMediaType('image');
-        }
-      }
-    }
-  };
-
-  // Touch Swipe Handlers for Full-Screen Lightbox
-  const handleLightboxTouchStart = (e) => {
-    lightboxTouchStartXRef.current = e.touches[0].clientX;
-    lightboxTouchStartYRef.current = e.touches[0].clientY;
-    lightboxTouchEndXRef.current = e.touches[0].clientX;
-    lightboxTouchEndYRef.current = e.touches[0].clientY;
-  };
-
-  const handleLightboxTouchMove = (e) => {
-    lightboxTouchEndXRef.current = e.touches[0].clientX;
-    lightboxTouchEndYRef.current = e.touches[0].clientY;
-  };
-
-  const handleLightboxTouchEnd = () => {
-    if (isZoomed) return; // Do not swipe while zoomed
-    const diffX = lightboxTouchEndXRef.current - lightboxTouchStartXRef.current;
-    const diffY = lightboxTouchEndYRef.current - lightboxTouchStartYRef.current;
-    if (Math.abs(diffX) > Math.abs(diffY) * 1.2 && Math.abs(diffX) > 35) {
-      if (diffX < 0) {
-        // Swipe Left -> Next
-        handleNextImage();
-      } else {
-        // Swipe Right -> Prev
-        handlePrevImage();
-      }
-    }
-  };
-
-  // 6. Intersection Observer for Mobile Sticky Purchase Bar
+  // 4. Intersection Observer for Mobile Sticky Purchase Bar
   useEffect(() => {
     const el = mainCtaRef.current;
     if (!el) return;
@@ -425,36 +308,7 @@ export default function ProductDetailPage() {
     return () => observer.disconnect();
   }, [product]);
 
-  // Lightbox Handlers
-  const openLightboxAt = (index) => {
-    setLightboxIndex(index);
-    setIsZoomed(false);
-    setLightboxOpen(true);
-  };
-
-  const handlePrevImage = (e) => {
-    if (e) e.stopPropagation();
-    setIsZoomed(false);
-    setLightboxIndex((prev) => (prev - 1 + imagesCount) % imagesCount);
-  };
-
-  const handleNextImage = (e) => {
-    if (e) e.stopPropagation();
-    setIsZoomed(false);
-    setLightboxIndex((prev) => (prev + 1) % imagesCount);
-  };
-
-  const handleMainPrev = (e) => {
-    e.stopPropagation();
-    setSelectedImage((prev) => (prev - 1 + imagesCount) % imagesCount);
-  };
-
-  const handleMainNext = (e) => {
-    e.stopPropagation();
-    setSelectedImage((prev) => (prev + 1) % imagesCount);
-  };
-
-  // Review Submission
+// Review Submission
   const handleReviewSubmit = async (e) => {
     e.preventDefault();
     if (!newReviewComment.trim() || !product?.id) return;
@@ -640,229 +494,19 @@ export default function ProductDetailPage() {
           {/* ------------------------------------------------------- */}
           {/* LEFT COLUMN: PRODUCT GALLERY & ESCROW GUARANTEE (Cols 6) */}
           {/* ------------------------------------------------------- */}
-          <div className="lg:col-span-6 space-y-3.5">
-            
-            {/* Main Media Viewport with Controlled, Balanced Height & Zero CLS */}
-            {activeMediaType === 'video' && hasVideo ? (
-              <div className="relative w-full h-[300px] sm:h-[360px] lg:h-[390px] xl:h-[410px] max-h-[420px] bg-black border border-[#2B3745] rounded-2xl overflow-hidden shadow-md">
-                {ytEmbedUrl ? (
-                  <iframe
-                    src={`${ytEmbedUrl}&autoplay=1`}
-                    title={product.title || product.name || 'Product Video Showcase'}
-                    className="w-full h-full border-0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
-                ) : isDirectVideo ? (
-                  <video
-                    src={product.video_url}
-                    controls
-                    autoPlay
-                    className="w-full h-full object-contain"
-                  >
-                    Your browser does not support HTML video.
-                  </video>
-                ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center text-white">
-                    <Video className="w-10 h-10 text-white/50 mb-2" />
-                    <p className="text-sm font-bold">External Video Source</p>
-                    <a
-                      href={product.video_url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-3 px-4 py-2 rounded-xl bg-[#F3F6FA] text-[#0B0F14] text-xs font-bold hover:bg-white transition"
-                    >
-                      Watch Video in New Tab
-                    </a>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div
-                onClick={() => openLightboxAt(selectedImage)}
-                onTouchStart={handleMainTouchStart}
-                onTouchMove={handleMainTouchMove}
-                onTouchEnd={handleMainTouchEnd}
-                className="relative w-full h-[300px] sm:h-[360px] lg:h-[390px] xl:h-[410px] max-h-[420px] bg-[#11151C] border border-[#2B3745] rounded-2xl overflow-hidden flex items-center justify-center shadow-md group cursor-zoom-in select-none touch-pan-y"
-              >
-                {/* Subtle Ambient Backdrop to prevent harsh black letterboxing on transparent or banner images */}
-                <img
-                  src={getOptimizedImageUrl(images[selectedImage] || product.image || '/shopify_assets/hero.webp', { width: 160, quality: 50, format: 'webp' })}
-                  alt=""
-                  aria-hidden="true"
-                  className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-15 scale-105 pointer-events-none"
-                />
-
-                {/* Main sharp image with object-contain so NO account specs/tiers/skins are cropped or distorted */}
-                <img
-                  src={getOptimizedImageUrl(images[selectedImage] || product.image || '/shopify_assets/hero.webp', { width: 1280, quality: 85, format: 'webp' })}
-                  alt={product.title || product.name}
-                  fetchPriority="high"
-                  loading="eager"
-                  decoding="async"
-                  className="relative z-1 max-w-full max-h-full object-contain p-2 sm:p-3 transition-transform duration-300 group-hover:scale-[1.01]"
-                  onError={(e) => {
-                    e.currentTarget.src = '/shopify_assets/hero.webp';
-                  }}
-                />
-
-                {/* Top-Right: Click to Zoom Glass Badge */}
-                <div className="absolute top-3 right-3 z-10 bg-black/75 hover:bg-black/90 text-white px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold flex items-center gap-1.5 backdrop-blur-md transition shadow-md border border-white/15">
-                  <ZoomIn className="w-3.5 h-3.5 text-[#2DD4BF]" />
-                  <span>Zoom</span>
-                </div>
-
-                {/* Top-Left: Image Counter (Only for Multi-Image Products) */}
-                {images.length > 1 && (
-                  <div className="absolute top-3 left-3 z-10 bg-black/75 text-white px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold backdrop-blur-md border border-white/15">
-                    {selectedImage + 1} / {images.length}
-                  </div>
-                )}
-
-                {/* Prev / Next Navigation Arrows (Only for Multi-Image Products) */}
-                {images.length > 1 && (
-                  <>
-                    <button
-                      type="button"
-                      aria-label="Previous image"
-                      onClick={handleMainPrev}
-                      className="absolute left-2.5 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/70 hover:bg-black text-white flex items-center justify-center backdrop-blur-md transition shadow-md border border-white/20 hover:scale-105 cursor-pointer opacity-90 sm:opacity-0 group-hover:opacity-100"
-                    >
-                      <ChevronLeft className="w-5 h-5" />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Next image"
-                      onClick={handleMainNext}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/70 hover:bg-black text-white flex items-center justify-center backdrop-blur-md transition shadow-md border border-white/20 hover:scale-105 cursor-pointer opacity-90 sm:opacity-0 group-hover:opacity-100"
-                    >
-                      <ChevronRight className="w-5 h-5" />
-                    </button>
-                  </>
-                )}
-
-                {/* Floating "Watch Video" quick pill if video is attached */}
-                {hasVideo && (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setActiveMediaType('video');
-                    }}
-                    className="absolute bottom-3 right-3 z-10 bg-black/80 hover:bg-black text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 backdrop-blur-xs transition shadow-md border border-white/20 cursor-pointer"
-                  >
-                    <Play className="w-3 h-3 fill-white text-white" />
-                    <span>Watch Video</span>
-                  </button>
-                )}
-              </div>
-            )}
-
-            {/* Horizontal Thumbnail Gallery - Directly below main image with larger, recognizable dimensions */}
-            {(images.length > 1 || hasVideo) && (
-              <div
-                ref={thumbnailContainerRef}
-                className="flex items-center gap-2.5 sm:gap-3 overflow-x-auto pb-1 pt-1 no-scrollbar scroll-smooth"
-              >
-                {images.map((img, idx) => (
-                  <button
-                    key={idx}
-                    ref={(el) => (thumbnailRefs.current[idx] = el)}
-                    type="button"
-                    onClick={() => {
-                      setSelectedImage(idx);
-                      setActiveMediaType('image');
-                    }}
-                    aria-label={`View screenshot ${idx + 1}`}
-                    className={`relative w-20 h-16 sm:w-24 sm:h-18 lg:w-24 lg:h-18 rounded-xl border shrink-0 overflow-hidden cursor-pointer transition-all ${
-                      activeMediaType === 'image' && selectedImage === idx
-                        ? 'border-2 border-[#2DD4BF] ring-2 ring-[#2DD4BF]/30 shadow-md'
-                        : 'border-[#2B3745] opacity-75 hover:opacity-100 hover:border-[#3D4D61]'
-                    }`}
-                  >
-                    <img
-                      src={getOptimizedImageUrl(img, { width: 160, quality: 75, format: 'webp' })}
-                      alt={`Thumbnail ${idx + 1}`}
-                      loading="lazy"
-                      decoding="async"
-                      className="w-full h-full object-cover"
-                      onError={(e) => {
-                        e.currentTarget.src = '/shopify_assets/hero.webp';
-                      }}
-                    />
-                  </button>
-                ))}
-
-                {/* Video Thumbnail Tile */}
-                {hasVideo && (
-                  <button
-                    type="button"
-                    onClick={() => setActiveMediaType('video')}
-                    aria-label="Play video showcase"
-                    className={`relative w-20 h-16 sm:w-24 sm:h-18 lg:w-24 lg:h-18 rounded-xl border shrink-0 overflow-hidden cursor-pointer transition-all bg-neutral-900 flex items-center justify-center ${
-                      activeMediaType === 'video'
-                        ? 'border-2 border-[#2DD4BF] ring-2 ring-[#2DD4BF]/30 shadow-md'
-                        : 'border-[#2B3745] opacity-75 hover:opacity-100 hover:border-[#3D4D61]'
-                    }`}
-                  >
-                    {ytThumb ? (
-                      <img src={ytThumb} alt="Video thumbnail" className="w-full h-full object-cover opacity-60" />
-                    ) : images[0] ? (
-                      <img src={images[0]} alt="Video thumbnail" className="w-full h-full object-cover opacity-50" />
-                    ) : (
-                      <div className="w-full h-full bg-neutral-800" />
-                    )}
-                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40">
-                      <div className="w-6 h-6 rounded-full bg-[#2B3745] text-white flex items-center justify-center shadow-xs">
-                        <Play className="w-3 h-3 fill-white translate-x-0.2" />
-                      </div>
-                      <span className="text-[8px] font-black text-white uppercase tracking-wider mt-0.5">
-                        VIDEO
-                      </span>
-                    </div>
-                  </button>
-                )}
-              </div>
-            )}
-
-            {/* Escrow Guarantee & Trust Signals - Placed under gallery to eliminate empty vertical void */}
-            <div className="bg-[#151C25] border border-[#2B3745] rounded-2xl p-4 sm:p-4.5 space-y-3 mt-3">
-              <h3 className="font-heading font-bold text-xs uppercase tracking-wider text-[#F3F6FA] flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                <span>ValorVault Escrow & Buyer Protection</span>
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#B7C2D0]">
-                <div className="flex items-start gap-2 bg-[#11151C] p-2.5 rounded-xl border border-[#1E2836]">
-                  <Zap className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
-                  <div>
-                    <p className="font-bold text-[#F3F6FA] text-[11px]">Instant Vault Release</p>
-                    <p className="text-[10px] text-[#8996A7] leading-tight">Automated credentials released upon payment.</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-2 bg-[#11151C] p-2.5 rounded-xl border border-[#1E2836]">
-                  <Lock className="w-3.5 h-3.5 text-[#2DD4BF] shrink-0 mt-0.5" />
-                  <div>
-                    <p className="font-bold text-[#F3F6FA] text-[11px]">48h Inspection Period</p>
-                    <p className="text-[10px] text-[#8996A7] leading-tight">Funds held in escrow until verified by you.</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-2 bg-[#11151C] p-2.5 rounded-xl border border-[#1E2836]">
-                  <BadgeCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
-                  <div>
-                    <p className="font-bold text-[#F3F6FA] text-[11px]">100% Ban-Free ID</p>
-                    <p className="text-[10px] text-[#8996A7] leading-tight">Full first email access handover guaranteed.</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-2 bg-[#11151C] p-2.5 rounded-xl border border-[#1E2836]">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-sky-400 shrink-0 mt-0.5" />
-                  <div>
-                    <p className="font-bold text-[#F3F6FA] text-[11px]">24/7 Priority Support</p>
-                    <p className="text-[10px] text-[#8996A7] leading-tight">Direct Indian resolution desk assistance.</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
+          <div className="lg:col-span-6">
+            <ProductImageGallery
+              product={product}
+              images={images}
+              hasVideo={hasVideo}
+              ytEmbedUrl={ytEmbedUrl}
+              isDirectVideo={isDirectVideo}
+              ytThumb={ytThumb}
+              selectedImage={selectedImage}
+              setSelectedImage={setSelectedImage}
+              activeMediaType={activeMediaType}
+              setActiveMediaType={setActiveMediaType}
+            />
           </div>
 
           {/* ------------------------------------------------------- */}
@@ -1025,7 +669,7 @@ export default function ProductDetailPage() {
                   <button
                     type="button"
                     onClick={handleBuyNow}
-                    className="w-full py-3.5 px-6 bg-[#2DD4BF] hover:bg-[#14B8A6] text-[#0B0F14] font-extrabold text-xs uppercase tracking-wider rounded-xl transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer shadow-sm hover:-translate-y-0.5 active:translate-y-0"
+                    className="w-full btn-primary py-3.5 px-6 font-extrabold text-xs uppercase tracking-wider rounded-xl transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer shadow-sm hover:-translate-y-0.5 active:translate-y-0"
                   >
                     <span>Buy Now</span>
                     <ArrowRight className="w-4 h-4 shrink-0" />
@@ -1505,163 +1149,7 @@ export default function ProductDetailPage() {
       )}
 
       {/* ========================================================= */}
-      {/* 7. FULLSCREEN ZOOM LIGHTBOX MODAL                         */}
-      {/* ========================================================= */}
-      {lightboxOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-[9999] bg-black/95 backdrop-blur-md flex flex-col justify-between select-none animate-fadeIn"
-          onClick={() => setLightboxOpen(false)}
-        >
-          {/* Top Bar */}
-          <div
-            className="flex items-center justify-between p-3.5 sm:px-8 border-b border-white/10 bg-black/50 z-20"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center gap-2.5 sm:gap-3 text-white">
-              <span className="font-heading font-extrabold text-sm sm:text-base text-white tracking-wide truncate max-w-[180px] sm:max-w-md">
-                {product.title || product.name}
-              </span>
-              {images.length > 1 && (
-                <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#151C25]/15 text-white/90 font-mono font-bold">
-                  {lightboxIndex + 1} / {images.length}
-                </span>
-              )}
-            </div>
-
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              {/* Zoom toggle button */}
-              <button
-                type="button"
-                onClick={() => setIsZoomed(!isZoomed)}
-                title={isZoomed ? "Zoom Out" : "Zoom In (2x)"}
-                className="px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-[#151C25]/10 hover:bg-[#151C25]/20 text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer"
-              >
-                {isZoomed ? <ZoomOut className="w-4 h-4 text-[#2DD4BF]" /> : <ZoomIn className="w-4 h-4" />}
-                <span className="hidden sm:inline">{isZoomed ? 'Zoom Out' : '2x Zoom'}</span>
-              </button>
-
-              {/* Open in new tab button */}
-              <a
-                href={images[lightboxIndex]}
-                target="_blank"
-                rel="noreferrer"
-                title="Open original high-res image in new tab"
-                className="px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-[#151C25]/10 hover:bg-[#151C25]/20 text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer"
-              >
-                <ExternalLink className="w-4 h-4" />
-                <span className="hidden sm:inline">Original</span>
-              </a>
-
-              {/* Close button */}
-              <button
-                type="button"
-                onClick={() => setLightboxOpen(false)}
-                title="Close (Esc)"
-                className="p-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 hover:text-white font-bold text-xs flex items-center gap-1 transition cursor-pointer ml-1"
-              >
-                <X className="w-5 h-5" />
-                <span className="hidden sm:inline">Close</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Central Image Viewport with Arrows & Touch Gestures */}
-          <div
-            className="relative flex-1 flex items-center justify-center p-2 sm:p-6 overflow-auto touch-pan-y"
-            onClick={() => setLightboxOpen(false)}
-            onTouchStart={handleLightboxTouchStart}
-            onTouchMove={handleLightboxTouchMove}
-            onTouchEnd={handleLightboxTouchEnd}
-          >
-            {/* Prev Arrow */}
-            {images.length > 1 && (
-              <button
-                type="button"
-                aria-label="Previous image"
-                onClick={handlePrevImage}
-                className="absolute left-2.5 sm:left-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/60 hover:bg-black/90 text-white flex items-center justify-center backdrop-blur-md transition border border-white/20 hover:scale-110 cursor-pointer shadow-xl"
-              >
-                <ChevronLeft className="w-6 h-6 sm:w-7 sm:h-7" />
-              </button>
-            )}
-
-            {/* Next Arrow */}
-            {images.length > 1 && (
-              <button
-                type="button"
-                aria-label="Next image"
-                onClick={handleNextImage}
-                className="absolute right-2.5 sm:right-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/60 hover:bg-black/90 text-white flex items-center justify-center backdrop-blur-md transition border border-white/20 hover:scale-110 cursor-pointer shadow-xl"
-              >
-                <ChevronRight className="w-6 h-6 sm:w-7 sm:h-7" />
-              </button>
-            )}
-
-            {/* Displayed Image */}
-            <div
-              className="max-w-full max-h-full flex items-center justify-center transition-all duration-200"
-              onClick={(e) => {
-                e.stopPropagation();
-                setIsZoomed(!isZoomed);
-              }}
-            >
-              <img
-                src={getOptimizedImageUrl(images[lightboxIndex], { width: 1920, quality: 90, format: 'webp' })}
-                alt={`Screenshot ${lightboxIndex + 1}`}
-                className={`transition-transform duration-200 rounded-lg shadow-2xl select-none ${
-                  isZoomed
-                    ? 'cursor-zoom-out scale-[1.75] sm:scale-[2.2] my-auto'
-                    : 'cursor-zoom-in max-h-[72vh] sm:max-h-[82vh] max-w-[95vw] object-contain'
-                }`}
-                onError={(e) => {
-                  e.currentTarget.src = '/shopify_assets/hero.webp';
-                }}
-              />
-            </div>
-          </div>
-
-          {/* Bottom Thumbnails Strip (only for multi-image listings) */}
-          {images.length > 1 && (
-            <div
-              className="p-2.5 sm:p-4 border-t border-white/10 bg-black/50 z-20 flex flex-col items-center gap-1.5"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex gap-2 overflow-x-auto max-w-full py-1 px-2 no-scrollbar">
-              {images.map((img, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => {
-                    setLightboxIndex(idx);
-                    setIsZoomed(false);
-                  }}
-                  className={`relative w-14 h-10 sm:w-20 sm:h-13 rounded-lg overflow-hidden shrink-0 border-2 transition cursor-pointer ${
-                    lightboxIndex === idx
-                      ? 'border-2 border-[#2DD4BF] scale-105'
-                      : 'border-white/20 opacity-60 hover:opacity-100'
-                  }`}
-                >
-                  <img
-                    src={getOptimizedImageUrl(img, { width: 160, quality: 70, format: 'webp' })}
-                    alt={`Thumb ${idx + 1}`}
-                    className="w-full h-full object-cover"
-                    onError={(e) => {
-                      e.currentTarget.src = '/shopify_assets/hero.webp';
-                    }}
-                  />
-                </button>
-              ))}
-            </div>
-            <p className="text-[11px] text-white/50 text-center">
-              Tap image to {isZoomed ? 'zoom out' : 'zoom in'} • Swipe or use arrows to navigate • Tap Close to exit
-            </p>
-          </div>
-        )}
-      </div>
-    )}
-
+      
     </div>
   );
 }
