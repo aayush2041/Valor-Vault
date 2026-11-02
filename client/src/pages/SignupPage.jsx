@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useStore } from '../context/StoreContext';
 import { api } from '../api';
-import { Lock, Mail, User, Phone, ShieldCheck, ArrowRight } from 'lucide-react';
+import { Lock, Mail, User, Phone, ArrowRight, Eye, EyeOff } from 'lucide-react';
 
 export default function SignupPage() {
   const { loginUser, navigate, addToast } = useStore();
@@ -10,6 +10,8 @@ export default function SignupPage() {
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e) => {
@@ -36,25 +38,29 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="bg-[#0B0D12] min-h-[85vh] flex items-center justify-center px-4 py-16 text-[#F3F5F8]">
-      <div className="w-full max-w-md bg-[#11151D] border border-[#283142] rounded-2xl p-8 space-y-6 shadow-xl">
+    <div className="bg-[#0B0F14] min-h-[85vh] flex items-center justify-center px-4 py-12 sm:py-16 text-[#F3F6FA]">
+      <div className="w-full max-w-md bg-[#151C25] border border-[#2B3745] rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl">
         {/* Brand Emblem & Heading */}
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#8B5CF6]/20 text-[#8B5CF6] border border-[#8B5CF6]/30 mb-2 shadow-md">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#1C2632] text-[#2DD4BF] border border-[#2B3745] mb-2 shadow-md">
             <User className="w-6 h-6" />
           </div>
-          <h1 className="text-2xl font-black text-[#F3F5F8] tracking-tight">Create Account</h1>
-          <p className="text-xs text-[#8793A6] leading-relaxed max-w-xs mx-auto">
+          <h1 className="text-2xl font-black text-[#F3F6FA] tracking-tight">Create Account</h1>
+          <p className="text-xs text-[#8996A7] leading-relaxed max-w-xs mx-auto">
             Your email is used for order verification and authenticated digital vault delivery.
           </p>
         </div>
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-3.5 text-xs">
-          <div>
-            <label htmlFor="signup-name-input" className="block text-[#B0BAC9] mb-1 font-bold">Full Name</label>
-            <div className="relative">
-              <User className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <div className="form-group">
+            <label htmlFor="signup-name-input" className="block text-[#B7C2D0] font-bold">
+              Full Name
+            </label>
+            <div className="input-wrapper has-leading-icon">
+              <span className="input-icon-leading">
+                <User className="w-4 h-4" />
+              </span>
               <input
                 id="signup-name-input"
                 name="name"
@@ -63,15 +69,19 @@ export default function SignupPage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Your Full Name"
-                className="w-full bg-[#0E1017] border border-[#283142] focus:border-[#3B475E] focus:ring-1 focus:ring-[#3B475E] text-xs font-semibold text-[#F3F5F8] placeholder-[#64748B] rounded-xl pl-10 pr-4 py-2.5 outline-none transition"
+                className="input-field input-with-icon"
               />
             </div>
           </div>
 
-          <div>
-            <label htmlFor="signup-email-input" className="block text-[#B0BAC9] mb-1 font-bold">Email Address</label>
-            <div className="relative">
-              <Mail className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <div className="form-group">
+            <label htmlFor="signup-email-input" className="block text-[#B7C2D0] font-bold">
+              Email Address
+            </label>
+            <div className="input-wrapper has-leading-icon">
+              <span className="input-icon-leading">
+                <Mail className="w-4 h-4" />
+              </span>
               <input
                 id="signup-email-input"
                 name="email"
@@ -80,15 +90,19 @@ export default function SignupPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@domain.com"
-                className="w-full bg-[#0E1017] border border-[#283142] focus:border-[#3B475E] focus:ring-1 focus:ring-[#3B475E] text-xs font-semibold text-[#F3F5F8] placeholder-[#64748B] rounded-xl pl-10 pr-4 py-2.5 outline-none transition"
+                className="input-field input-with-icon"
               />
             </div>
           </div>
 
-          <div>
-            <label htmlFor="signup-phone-input" className="block text-[#B0BAC9] mb-1 font-bold">Mobile Phone Number</label>
-            <div className="relative">
-              <Phone className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <div className="form-group">
+            <label htmlFor="signup-phone-input" className="block text-[#B7C2D0] font-bold">
+              Mobile Phone Number
+            </label>
+            <div className="input-wrapper has-leading-icon">
+              <span className="input-icon-leading">
+                <Phone className="w-4 h-4" />
+              </span>
               <input
                 id="signup-phone-input"
                 name="phone"
@@ -97,42 +111,66 @@ export default function SignupPage() {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+91 98000 00000"
-                className="w-full bg-[#0E1017] border border-[#283142] focus:border-[#3B475E] focus:ring-1 focus:ring-[#3B475E] text-xs font-semibold text-[#F3F5F8] placeholder-[#64748B] rounded-xl pl-10 pr-4 py-2.5 outline-none transition"
+                className="input-field input-with-icon"
               />
             </div>
           </div>
 
-          <div>
-            <label htmlFor="signup-password-input" className="block text-[#B0BAC9] mb-1 font-bold">Password</label>
-            <div className="relative">
-              <Lock className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <div className="form-group">
+            <label htmlFor="signup-password-input" className="block text-[#B7C2D0] font-bold">
+              Password
+            </label>
+            <div className="input-wrapper has-leading-icon has-trailing-action">
+              <span className="input-icon-leading">
+                <Lock className="w-4 h-4" />
+              </span>
               <input
                 id="signup-password-input"
                 name="password"
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full bg-[#0E1017] border border-[#283142] focus:border-[#3B475E] focus:ring-1 focus:ring-[#3B475E] text-xs font-semibold text-[#F3F5F8] placeholder-[#64748B] rounded-xl pl-10 pr-4 py-2.5 outline-none transition"
+                className="input-field input-with-icon input-with-action"
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="input-icon-trailing"
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
             </div>
           </div>
 
-          <div>
-            <label htmlFor="signup-confirm-password-input" className="block text-[#B0BAC9] mb-1 font-bold">Confirm Password</label>
-            <div className="relative">
-              <Lock className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <div className="form-group">
+            <label htmlFor="signup-confirm-password-input" className="block text-[#B7C2D0] font-bold">
+              Confirm Password
+            </label>
+            <div className="input-wrapper has-leading-icon has-trailing-action">
+              <span className="input-icon-leading">
+                <Lock className="w-4 h-4" />
+              </span>
               <input
                 id="signup-confirm-password-input"
                 name="confirmPassword"
-                type="password"
+                type={showConfirmPassword ? 'text' : 'password'}
                 required
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full bg-[#0E1017] border border-[#283142] focus:border-[#3B475E] focus:ring-1 focus:ring-[#3B475E] text-xs font-semibold text-[#F3F5F8] placeholder-[#64748B] rounded-xl pl-10 pr-4 py-2.5 outline-none transition"
+                className="input-field input-with-icon input-with-action"
               />
+              <button
+                type="button"
+                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                className="input-icon-trailing"
+              >
+                {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
             </div>
           </div>
 
@@ -140,19 +178,19 @@ export default function SignupPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3.5 px-4 rounded-xl bg-[#F3F5F8] hover:bg-white text-[#0B0D12] border border-white/20 font-extrabold text-xs transition shadow-lg flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              className="w-full btn-primary py-3.5 px-4 text-xs uppercase font-extrabold tracking-wider"
             >
-              <span>{loading ? 'Creating...' : 'Register Account'}</span>
+              <span>{loading ? 'Creating Account...' : 'Create Account'}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
         </form>
 
-        <div className="pt-2 border-t border-[#283142] text-center text-xs text-[#8793A6]">
-          <span>Already have an account? </span>
+        <div className="pt-2 border-t border-[#2B3745] text-center text-xs text-[#8996A7]">
+          <span>Already registered? </span>
           <button
             onClick={() => navigate('login')}
-            className="text-[#8B5CF6] font-bold hover:underline cursor-pointer"
+            className="text-[#2DD4BF] font-bold hover:underline cursor-pointer"
           >
             Sign In
           </button>

@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { useStore } from '../context/StoreContext';
 import { api } from '../api';
-import { Lock, Mail, ArrowRight, ShieldCheck, User } from 'lucide-react';
+import { Lock, Mail, ArrowRight, Eye, EyeOff } from 'lucide-react';
 
 export default function LoginPage() {
   const { loginUser, navigate, addToast } = useStore();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e) => {
@@ -33,25 +34,29 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="bg-[#0B0D12] min-h-[80vh] flex items-center justify-center px-4 py-16 text-[#F3F5F8]">
-      <div className="w-full max-w-md bg-[#11151D] border border-[#283142] rounded-2xl p-8 space-y-6 shadow-xl">
+    <div className="bg-[#0B0F14] min-h-[80vh] flex items-center justify-center px-4 py-12 sm:py-16 text-[#F3F6FA]">
+      <div className="w-full max-w-md bg-[#151C25] border border-[#2B3745] rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl">
         {/* Brand Emblem & Heading */}
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#8B5CF6]/20 text-[#8B5CF6] border border-[#8B5CF6]/30 mb-2 shadow-md">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#1C2632] text-[#2DD4BF] border border-[#2B3745] mb-2 shadow-md">
             <Lock className="w-6 h-6" />
           </div>
-          <h1 className="text-2xl font-black text-[#F3F5F8] tracking-tight">Welcome Back</h1>
-          <p className="text-xs text-[#8793A6] leading-relaxed max-w-xs mx-auto">
+          <h1 className="text-2xl font-black text-[#F3F6FA] tracking-tight">Welcome Back</h1>
+          <p className="text-xs text-[#8996A7] leading-relaxed max-w-xs mx-auto">
             Login to your ValorVault account to manage orders and access your digital vault.
           </p>
         </div>
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
-          <div>
-            <label htmlFor="login-email-input" className="block text-[#B0BAC9] mb-1.5 font-bold">Email Address</label>
-            <div className="relative">
-              <Mail className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <div className="form-group">
+            <label htmlFor="login-email-input" className="block text-[#B7C2D0] font-bold">
+              Email Address
+            </label>
+            <div className="input-wrapper has-leading-icon">
+              <span className="input-icon-leading">
+                <Mail className="w-4 h-4" />
+              </span>
               <input
                 id="login-email-input"
                 name="email"
@@ -60,34 +65,46 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@domain.com"
-                className="w-full bg-[#0E1017] border border-[#283142] focus:border-[#3B475E] focus:ring-1 focus:ring-[#3B475E] text-xs font-semibold text-[#F3F5F8] placeholder-[#64748B] rounded-xl pl-10 pr-4 py-3 outline-none transition"
+                className="input-field input-with-icon"
               />
             </div>
           </div>
 
-          <div>
-            <div className="flex justify-between items-center mb-1.5">
-              <label htmlFor="login-password-input" className="text-[#B0BAC9] font-bold">Password</label>
+          <div className="form-group">
+            <div className="flex justify-between items-center">
+              <label htmlFor="login-password-input" className="text-[#B7C2D0] font-bold">
+                Password
+              </label>
               <button
                 type="button"
                 onClick={() => addToast('Please reach out via the Support Desk to reset your password.', 'info')}
-                className="text-[11px] text-[#8B5CF6] hover:underline font-bold cursor-pointer"
+                className="text-[11px] text-[#2DD4BF] hover:underline font-bold cursor-pointer"
               >
                 Forgot?
               </button>
             </div>
-            <div className="relative">
-              <Lock className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <div className="input-wrapper has-leading-icon has-trailing-action">
+              <span className="input-icon-leading">
+                <Lock className="w-4 h-4" />
+              </span>
               <input
                 id="login-password-input"
                 name="password"
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full bg-[#0E1017] border border-[#283142] focus:border-[#3B475E] focus:ring-1 focus:ring-[#3B475E] text-xs font-semibold text-[#F3F5F8] placeholder-[#64748B] rounded-xl pl-10 pr-4 py-3 outline-none transition"
+                className="input-field input-with-icon input-with-action"
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="input-icon-trailing"
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
             </div>
           </div>
 
@@ -95,7 +112,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3.5 px-4 rounded-xl bg-[#F3F5F8] hover:bg-white text-[#0B0D12] border border-white/20 font-extrabold text-xs transition shadow-lg flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              className="w-full btn-primary py-3.5 px-4 text-xs uppercase font-extrabold tracking-wider"
             >
               <span>{loading ? 'Authenticating...' : 'Sign In'}</span>
               <ArrowRight className="w-4 h-4" />
@@ -103,11 +120,11 @@ export default function LoginPage() {
           </div>
         </form>
 
-        <div className="pt-2 border-t border-[#283142] text-center text-xs text-[#8793A6]">
+        <div className="pt-2 border-t border-[#2B3745] text-center text-xs text-[#8996A7]">
           <span>Don't have an account? </span>
           <button
             onClick={() => navigate('signup')}
-            className="text-[#8B5CF6] font-bold hover:underline cursor-pointer"
+            className="text-[#2DD4BF] font-bold hover:underline cursor-pointer"
           >
             Create an Account
           </button>

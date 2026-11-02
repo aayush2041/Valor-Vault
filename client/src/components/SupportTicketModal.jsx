@@ -132,17 +132,19 @@ export default function SupportTicketModal() {
             />
           </div>
 
-          <div>
-            <label className="block text-[#B0BAC9] font-bold mb-1.5">Attachment Link (Optional)</label>
-            <div className="relative">
+          <div className="form-group">
+            <label className="block text-[#B7C2D0] font-bold text-xs mb-1">Attachment Link (Optional)</label>
+            <div className="input-wrapper has-leading-icon">
+              <span className="input-icon-leading">
+                <Paperclip className="w-4 h-4 text-[#8996A7]" />
+              </span>
               <input
                 type="text"
                 placeholder="https://... or image receipt link"
                 value={attachmentUrl}
                 onChange={(e) => setAttachmentUrl(e.target.value)}
-                className="w-full bg-[#0E1017] border border-[#283142] text-[#F3F5F8] placeholder-[#64748B] rounded-xl px-3.5 py-2.5 pl-8 text-xs font-medium focus:border-[#8B5CF6] outline-none"
+                className="input-field input-with-icon text-xs"
               />
-              <Paperclip className="w-3.5 h-3.5 text-[#64748B] absolute left-2.5 top-3" />
             </div>
           </div>
 

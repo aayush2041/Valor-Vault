@@ -137,7 +137,7 @@ export default function Navbar() {
             {/* Wishlist Button */}
             <button
               onClick={() => navigate('account', { tab: 'wishlist' })}
-              className="relative p-2 text-[#B7C2D0] hover:text-[#F3F6FA] hover:bg-[#1C2632] rounded-xl cursor-pointer transition-colors flex items-center justify-center"
+              className="relative hidden sm:flex p-2 text-[#B7C2D0] hover:text-[#F3F6FA] hover:bg-[#1C2632] rounded-xl cursor-pointer transition-colors items-center justify-center"
               title="Saved items"
               aria-label={`Wishlist with ${wishlistCount || 0} items`}
             >

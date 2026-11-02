@@ -13,13 +13,14 @@ export default function MobileBottomNav() {
   };
 
   return (
-    <nav className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#0E1017]/95 backdrop-blur-md border-t border-[#283142] px-2 py-1.5 flex items-center justify-around shadow-[0_-4px_20px_rgba(0,0,0,0.5)]">
+    <nav className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#10151C]/95 backdrop-blur-md border-t border-[#2B3745] px-2 py-1.5 flex items-center justify-around shadow-[0_-4px_20px_rgba(0,0,0,0.5)]">
       {/* Home */}
       <button
+        type="button"
         onClick={() => navigate('home')}
         aria-label="Home"
         className={`flex flex-col items-center justify-center gap-1 p-1 min-h-[44px] min-w-[48px] transition cursor-pointer ${
-          isActive('home') ? 'text-[#F3F5F8]' : 'text-[#8793A6] hover:text-[#F3F5F8]'
+          isActive('home') ? 'text-[#2DD4BF]' : 'text-[#8996A7] hover:text-[#F3F6FA]'
         }`}
       >
         <Home className="w-5 h-5" />
@@ -28,10 +29,11 @@ export default function MobileBottomNav() {
 
       {/* Catalog */}
       <button
+        type="button"
         onClick={() => navigate('games', { category: 'all' })}
         aria-label="Browse Catalog"
         className={`flex flex-col items-center justify-center gap-1 p-1 min-h-[44px] min-w-[48px] transition cursor-pointer ${
-          isActive('games') || isActive('catalog') ? 'text-[#F3F5F8]' : 'text-[#8793A6] hover:text-[#F3F5F8]'
+          isActive('games') || isActive('catalog') ? 'text-[#2DD4BF]' : 'text-[#8996A7] hover:text-[#F3F6FA]'
         }`}
       >
         <Gamepad2 className="w-5 h-5" />
@@ -40,10 +42,11 @@ export default function MobileBottomNav() {
 
       {/* Wishlist */}
       <button
+        type="button"
         onClick={() => navigate('account', { tab: 'wishlist' })}
         aria-label={`Wishlist with ${wishlistCount || 0} items`}
         className={`relative flex flex-col items-center justify-center gap-1 p-1 min-h-[44px] min-w-[48px] transition cursor-pointer ${
-          isActive('account', 'wishlist') ? 'text-[#F3F5F8]' : 'text-[#8793A6] hover:text-[#F3F5F8]'
+          isActive('account', 'wishlist') ? 'text-[#2DD4BF]' : 'text-[#8996A7] hover:text-[#F3F6FA]'
         }`}
       >
         <Heart className="w-5 h-5" />
@@ -57,13 +60,14 @@ export default function MobileBottomNav() {
 
       {/* Cart Drawer Trigger */}
       <button
+        type="button"
         onClick={() => setIsCartOpen(true)}
         aria-label={`Open Cart with ${cartCount || 0} items`}
-        className="relative flex flex-col items-center justify-center gap-1 p-1 min-h-[44px] min-w-[48px] transition cursor-pointer text-[#8793A6] hover:text-[#F3F5F8]"
+        className="relative flex flex-col items-center justify-center gap-1 p-1 min-h-[44px] min-w-[48px] transition cursor-pointer text-[#8996A7] hover:text-[#F3F6FA]"
       >
         <ShoppingBag className="w-5 h-5" />
         {cartCount > 0 && (
-          <span className="absolute top-0.5 right-1.5 bg-[#F3F5F8] text-[#0B0D12] text-[9px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center">
+          <span className="absolute top-0.5 right-1.5 bg-[#2DD4BF] text-[#0B0F14] text-[9px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center">
             {cartCount}
           </span>
         )}
@@ -72,6 +76,7 @@ export default function MobileBottomNav() {
 
       {/* Account / Profile */}
       <button
+        type="button"
         onClick={() => {
           if (currentUser) {
             navigate('account');
@@ -81,7 +86,7 @@ export default function MobileBottomNav() {
         }}
         aria-label="User Account"
         className={`flex flex-col items-center justify-center gap-1 p-1 min-h-[44px] min-w-[48px] transition cursor-pointer ${
-          isActive('account') && !currentRoute.params?.tab ? 'text-[#A78BFA]' : 'text-[#8793A6] hover:text-[#F3F5F8]'
+          isActive('account') && !currentRoute.params?.tab ? 'text-[#2DD4BF]' : 'text-[#8996A7] hover:text-[#F3F6FA]'
         }`}
       >
         <User className="w-5 h-5" />
