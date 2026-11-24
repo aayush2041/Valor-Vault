@@ -468,7 +468,7 @@ export default function AdminProductModal({
         {/* Header */}
         <div className="px-6 py-4 border-b border-[#E4E4E7] flex items-center justify-between shrink-0 bg-white">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#7C4DFF]/10 text-[#7C4DFF] flex items-center justify-center font-bold">
+            <div className="w-10 h-10 rounded-2xl bg-teal-50 text-teal-600 border border-teal-200/60 flex items-center justify-center font-bold">
               <Package className="w-5 h-5" />
             </div>
             <div>
@@ -519,7 +519,7 @@ export default function AdminProductModal({
                 onClick={() => setActiveTab(tab.id)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                   active
-                    ? 'bg-[#7C4DFF] text-white shadow-xs'
+                    ? 'bg-teal-600 text-white shadow-xs'
                     : 'text-[#52525B] hover:text-[#09090B] hover:bg-white'
                 }`}
               >
@@ -557,7 +557,7 @@ export default function AdminProductModal({
                     setName(e.target.value);
                     markDirty();
                   }}
-                  className="w-full bg-[#F8F9FC] border border-[#E4E4E7] focus:border-[#7C4DFF] text-[#09090B] font-semibold rounded-xl px-3.5 py-2.5 text-sm outline-none transition"
+                  className="w-full bg-[#F8F9FC] border border-[#E4E4E7] focus:border-teal-500 text-[#09090B] font-semibold rounded-xl px-3.5 py-2.5 text-sm outline-none transition"
                   required
                 />
                 <p className="text-[11px] text-[#71717A] mt-1">
@@ -578,7 +578,7 @@ export default function AdminProductModal({
                       if (mode === 'create') setSku(generateSku(e.target.value));
                       markDirty();
                     }}
-                    className="w-full bg-[#F8F9FC] border border-[#E4E4E7] focus:border-[#7C4DFF] text-[#09090B] font-semibold rounded-xl px-3.5 py-2.5 text-xs outline-none cursor-pointer"
+                    className="w-full bg-[#F8F9FC] border border-[#E4E4E7] focus:border-teal-500 text-[#09090B] font-semibold rounded-xl px-3.5 py-2.5 text-xs outline-none cursor-pointer"
                   >
                     {categories.map((cat) => (
                       <option key={cat.id} value={cat.id}>
@@ -596,7 +596,7 @@ export default function AdminProductModal({
                       setProductType(e.target.value);
                       markDirty();
                     }}
-                    className="w-full bg-[#F8F9FC] border border-[#E4E4E7] focus:border-[#7C4DFF] text-[#09090B] font-semibold rounded-xl px-3.5 py-2.5 text-xs outline-none cursor-pointer"
+                    className="w-full bg-[#F8F9FC] border border-[#E4E4E7] focus:border-teal-500 text-[#09090B] font-semibold rounded-xl px-3.5 py-2.5 text-xs outline-none cursor-pointer"
                   >
                     <option value="account">Game Account</option>
                     <option value="code">Digital Code / Key</option>
@@ -613,7 +613,7 @@ export default function AdminProductModal({
                       setStatus(e.target.value);
                       markDirty();
                     }}
-                    className="w-full bg-[#F8F9FC] border border-[#E4E4E7] focus:border-[#7C4DFF] text-[#09090B] font-semibold rounded-xl px-3.5 py-2.5 text-xs outline-none cursor-pointer"
+                    className="w-full bg-[#F8F9FC] border border-[#E4E4E7] focus:border-teal-500 text-[#09090B] font-semibold rounded-xl px-3.5 py-2.5 text-xs outline-none cursor-pointer"
                   >
                     <option value="active">Active (Visible on Storefront)</option>
                     <option value="draft">Draft (Hidden)</option>
@@ -625,7 +625,7 @@ export default function AdminProductModal({
               {/* Pricing & Stock Card */}
               <div className="bg-[#F8F9FC] border border-[#E4E4E7] rounded-2xl p-4 sm:p-5 space-y-4">
                 <div className="flex items-center gap-2 text-xs font-extrabold text-[#09090B]">
-                  <DollarSign className="w-4 h-4 text-[#7C4DFF]" />
+                  <DollarSign className="w-4 h-4 text-teal-600" />
                   <span>Pricing & Available Stock</span>
                 </div>
 
@@ -644,7 +644,7 @@ export default function AdminProductModal({
                           setPrice(e.target.value);
                           markDirty();
                         }}
-                        className="w-full bg-white border border-[#E4E4E7] focus:border-[#7C4DFF] text-[#09090B] font-bold rounded-xl pl-7 pr-3 py-2 text-sm outline-none"
+                        className="w-full bg-white border border-[#E4E4E7] focus:border-teal-500 text-[#09090B] font-bold rounded-xl pl-7 pr-3 py-2 text-sm outline-none"
                         required
                         min="0"
                       />
@@ -665,7 +665,7 @@ export default function AdminProductModal({
                           setOriginalPrice(e.target.value);
                           markDirty();
                         }}
-                        className="w-full bg-white border border-[#E4E4E7] focus:border-[#7C4DFF] text-[#09090B] font-semibold rounded-xl pl-7 pr-3 py-2 text-sm outline-none"
+                        className="w-full bg-white border border-[#E4E4E7] focus:border-teal-500 text-[#09090B] font-semibold rounded-xl pl-7 pr-3 py-2 text-sm outline-none"
                         min="0"
                       />
                     </div>
@@ -682,7 +682,7 @@ export default function AdminProductModal({
                         setStock(Math.max(0, parseInt(e.target.value) || 0));
                         markDirty();
                       }}
-                      className="w-full bg-white border border-[#E4E4E7] focus:border-[#7C4DFF] text-[#09090B] font-bold rounded-xl px-3 py-2 text-sm outline-none"
+                      className="w-full bg-white border border-[#E4E4E7] focus:border-teal-500 text-[#09090B] font-bold rounded-xl px-3 py-2 text-sm outline-none"
                       required
                       min="0"
                     />
@@ -713,7 +713,7 @@ export default function AdminProductModal({
                       Select an image to serve as the explicit Cover Image across cards, carousels, and search.
                     </p>
                   </div>
-                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#7C4DFF]/10 text-[#7C4DFF] font-bold">
+                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200/60 font-bold">
                     {images.length} images added
                   </span>
                 </div>
@@ -749,11 +749,11 @@ export default function AdminProductModal({
                     onClick={() => !uploading && fileInputRef.current?.click()}
                     className={`rounded-2xl border-2 border-dashed p-4 text-center cursor-pointer transition flex flex-col items-center justify-center gap-1.5 ${
                       isDragging
-                        ? 'border-[#7C4DFF] bg-[#7C4DFF]/10'
-                        : 'border-[#CBD5E1] hover:border-[#7C4DFF] bg-[#F8F9FC] hover:bg-white'
+                        ? 'border-teal-500 bg-teal-50/70'
+                        : 'border-[#CBD5E1] hover:border-teal-500 bg-[#F8F9FC] hover:bg-white'
                     }`}
                   >
-                    <div className="w-8 h-8 rounded-full bg-[#7C4DFF]/10 text-[#7C4DFF] flex items-center justify-center">
+                    <div className="w-8 h-8 rounded-full bg-teal-50 text-teal-600 flex items-center justify-center">
                       {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
                     </div>
                     <span className="text-xs font-bold text-[#09090B]">
@@ -780,13 +780,13 @@ export default function AdminProductModal({
                             handleAddImageUrl();
                           }
                         }}
-                        className="flex-1 bg-white border border-[#E4E4E7] focus:border-[#7C4DFF] rounded-xl px-3 py-1.5 text-xs outline-none"
+                        className="flex-1 bg-white border border-[#E4E4E7] focus:border-teal-500 rounded-xl px-3 py-1.5 text-xs outline-none"
                       />
                       <button
                         type="button"
                         onClick={() => handleAddImageUrl()}
                         disabled={!newImageUrl.trim()}
-                        className="px-3 py-1.5 rounded-xl bg-[#7C4DFF] hover:bg-[#6D3DF5] disabled:opacity-40 text-white font-bold text-xs flex items-center gap-1 cursor-pointer transition shrink-0"
+                        className="px-3 py-1.5 rounded-xl bg-teal-500 hover:bg-teal-600 disabled:opacity-40 text-[#0B0F14] font-bold text-xs flex items-center gap-1 cursor-pointer transition shrink-0"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         <span>Add</span>
@@ -804,7 +804,7 @@ export default function AdminProductModal({
                         <div
                           key={`${imgUrl}-${idx}`}
                           className={`group relative rounded-2xl overflow-hidden border-2 transition shadow-xs bg-white ${
-                            isCover ? 'border-[#7C4DFF] ring-2 ring-[#7C4DFF]/20' : 'border-[#E4E4E7] hover:border-[#7C4DFF]/40'
+                            isCover ? 'border-teal-500 ring-2 ring-teal-500/20' : 'border-[#E4E4E7] hover:border-teal-500/40'
                           }`}
                         >
                           <div className="aspect-[16/10] bg-neutral-100 overflow-hidden">
@@ -821,7 +821,7 @@ export default function AdminProductModal({
                           {/* Cover Badge */}
                           <div className="absolute top-2 left-2 z-10">
                             {isCover ? (
-                              <span className="bg-[#7C4DFF] text-white text-[10px] font-black uppercase px-2 py-0.5 rounded-md shadow-xs flex items-center gap-1">
+                              <span className="bg-teal-600 text-white text-[10px] font-black uppercase px-2 py-0.5 rounded-md shadow-xs flex items-center gap-1">
                                 <Star className="w-2.5 h-2.5 fill-white" />
                                 <span>Cover Image</span>
                               </span>
@@ -838,13 +838,13 @@ export default function AdminProductModal({
                               <button
                                 type="button"
                                 onClick={() => handleSetCover(imgUrl)}
-                                className="px-2 py-1 rounded-lg bg-[#F8F9FC] hover:bg-[#7C4DFF]/10 text-[#52525B] hover:text-[#7C4DFF] text-[11px] font-bold transition flex items-center gap-1 cursor-pointer"
+                                className="px-2 py-1 rounded-lg bg-[#F8F9FC] hover:bg-teal-50 text-[#52525B] hover:text-teal-700 text-[11px] font-bold transition flex items-center gap-1 cursor-pointer"
                               >
                                 <Star className="w-3 h-3 text-amber-500" />
                                 <span>Set as Cover</span>
                               </button>
                             ) : (
-                              <span className="text-[11px] font-bold text-[#7C4DFF] px-1 flex items-center gap-1">
+                              <span className="text-[11px] font-bold text-teal-600 px-1 flex items-center gap-1">
                                 <Check className="w-3 h-3" />
                                 <span>Primary</span>
                               </span>
@@ -912,7 +912,7 @@ export default function AdminProductModal({
                       setVideoUrl(e.target.value);
                       markDirty();
                     }}
-                    className="w-full bg-[#F8F9FC] border border-[#E4E4E7] focus:border-[#7C4DFF] text-[#09090B] rounded-xl pl-9 pr-3 py-2 text-xs outline-none"
+                    className="w-full bg-[#F8F9FC] border border-[#E4E4E7] focus:border-teal-500 text-[#09090B] rounded-xl pl-9 pr-3 py-2 text-xs outline-none"
                   />
                 </div>
 
@@ -928,7 +928,7 @@ export default function AdminProductModal({
                         href={videoUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-[#7C4DFF] hover:underline flex items-center gap-1 text-[11px]"
+                        className="text-teal-600 hover:underline flex items-center gap-1 text-[11px]"
                       >
                         <span>Open Link</span>
                         <ExternalLink className="w-3 h-3" />
@@ -972,7 +972,7 @@ export default function AdminProductModal({
                       Bullet points shown prominently on product cards and the PDP header checklist.
                     </p>
                   </div>
-                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#7C4DFF]/10 text-[#7C4DFF] font-bold">
+                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200/60 font-bold">
                     {highlights.length} highlights
                   </span>
                 </div>
@@ -990,13 +990,13 @@ export default function AdminProductModal({
                         handleAddHighlight();
                       }
                     }}
-                    className="flex-1 bg-[#F8F9FC] border border-[#E4E4E7] focus:border-[#7C4DFF] text-[#09090B] rounded-xl px-3.5 py-2 text-xs outline-none"
+                    className="flex-1 bg-[#F8F9FC] border border-[#E4E4E7] focus:border-teal-500 text-[#09090B] rounded-xl px-3.5 py-2 text-xs outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => handleAddHighlight()}
                     disabled={!newHighlightText.trim()}
-                    className="px-4 py-2 rounded-xl bg-[#7C4DFF] hover:bg-[#6D3DF5] disabled:opacity-40 text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shrink-0"
+                    className="px-4 py-2 rounded-xl bg-teal-500 hover:bg-teal-600 disabled:opacity-40 text-[#0B0F14] font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shrink-0"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add Bullet</span>
@@ -1017,7 +1017,7 @@ export default function AdminProductModal({
                         className={`text-[11px] px-2.5 py-1 rounded-lg font-semibold transition cursor-pointer border ${
                           alreadyAdded
                             ? 'bg-neutral-100 text-[#A1A1AA] border-[#E4E4E7] opacity-60'
-                            : 'bg-white hover:bg-[#F8F9FC] text-[#52525B] hover:text-[#7C4DFF] border-[#E4E4E7]'
+                            : 'bg-white hover:bg-[#F8F9FC] text-[#52525B] hover:text-teal-700 border-[#E4E4E7]'
                         }`}
                       >
                         + {preset}
@@ -1063,7 +1063,7 @@ export default function AdminProductModal({
                   <button
                     type="button"
                     onClick={() => handleAddSpecRow('')}
-                    className="px-3 py-1.5 rounded-xl bg-[#7C4DFF]/10 hover:bg-[#7C4DFF]/20 text-[#7C4DFF] font-bold text-xs flex items-center gap-1.5 cursor-pointer transition"
+                    className="px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200/50 font-bold text-xs flex items-center gap-1.5 cursor-pointer transition"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add Specification</span>
@@ -1078,7 +1078,7 @@ export default function AdminProductModal({
                       key={preset}
                       type="button"
                       onClick={() => handleAddSpecRow(preset)}
-                      className="text-[11px] px-2 py-0.5 rounded-md bg-white border border-[#E4E4E7] text-[#52525B] hover:text-[#7C4DFF] hover:border-[#7C4DFF] font-semibold transition cursor-pointer"
+                      className="text-[11px] px-2 py-0.5 rounded-md bg-white border border-[#E4E4E7] text-[#52525B] hover:text-teal-700 hover:border-teal-400 font-semibold transition cursor-pointer"
                     >
                       + {preset}
                     </button>
@@ -1102,7 +1102,7 @@ export default function AdminProductModal({
                             placeholder="e.g. Rank, Region, Skins"
                             value={row.key}
                             onChange={(e) => handleUpdateSpecRow(row.id, 'key', e.target.value)}
-                            className="w-full bg-[#F8F9FC] border border-[#E4E4E7] focus:border-[#7C4DFF] text-[#09090B] font-bold text-xs rounded-lg px-2.5 py-1.5 outline-none"
+                            className="w-full bg-[#F8F9FC] border border-[#E4E4E7] focus:border-teal-500 text-[#09090B] font-bold text-xs rounded-lg px-2.5 py-1.5 outline-none"
                           />
                         </div>
                         <div className="col-span-6">
@@ -1111,7 +1111,7 @@ export default function AdminProductModal({
                             placeholder="e.g. Immortal 3, AP / Mumbai, 42"
                             value={row.value}
                             onChange={(e) => handleUpdateSpecRow(row.id, 'value', e.target.value)}
-                            className="w-full bg-white border border-[#E4E4E7] focus:border-[#7C4DFF] text-[#09090B] text-xs rounded-lg px-2.5 py-1.5 outline-none"
+                            className="w-full bg-white border border-[#E4E4E7] focus:border-teal-500 text-[#09090B] text-xs rounded-lg px-2.5 py-1.5 outline-none"
                           />
                         </div>
                         <div className="col-span-1 text-center">
@@ -1153,7 +1153,7 @@ export default function AdminProductModal({
                     setShortDesc(e.target.value);
                     markDirty();
                   }}
-                  className="w-full bg-[#F8F9FC] border border-[#E4E4E7] focus:border-[#7C4DFF] text-[#09090B] rounded-xl px-3.5 py-2 text-xs outline-none"
+                  className="w-full bg-[#F8F9FC] border border-[#E4E4E7] focus:border-teal-500 text-[#09090B] rounded-xl px-3.5 py-2 text-xs outline-none"
                 />
               </div>
 
@@ -1174,7 +1174,7 @@ export default function AdminProductModal({
                       onClick={() => setDescPreviewMode('edit')}
                       className={`px-2.5 py-1 rounded-lg font-bold transition cursor-pointer ${
                         descPreviewMode === 'edit'
-                          ? 'bg-white text-[#7C4DFF] shadow-2xs'
+                          ? 'bg-white text-teal-700 shadow-2xs font-bold'
                           : 'text-[#71717A] hover:text-[#09090B]'
                       }`}
                     >
@@ -1185,7 +1185,7 @@ export default function AdminProductModal({
                       onClick={() => setDescPreviewMode('preview')}
                       className={`px-2.5 py-1 rounded-lg font-bold transition cursor-pointer ${
                         descPreviewMode === 'preview'
-                          ? 'bg-white text-[#7C4DFF] shadow-2xs'
+                          ? 'bg-white text-teal-700 shadow-2xs font-bold'
                           : 'text-[#71717A] hover:text-[#09090B]'
                       }`}
                     >
@@ -1204,7 +1204,7 @@ export default function AdminProductModal({
                         setDescription(e.target.value);
                         markDirty();
                       }}
-                      className="w-full bg-[#F8F9FC] border border-[#E4E4E7] focus:border-[#7C4DFF] text-[#09090B] rounded-xl p-3 text-xs outline-none leading-relaxed"
+                      className="w-full bg-[#F8F9FC] border border-[#E4E4E7] focus:border-teal-500 text-[#09090B] rounded-xl p-3 text-xs outline-none leading-relaxed"
                     />
                     <div className="flex items-center justify-between text-[11px] text-[#71717A]">
                       <span>💡 You can write normal text with line breaks — no coding or Markdown required.</span>
@@ -1213,7 +1213,7 @@ export default function AdminProductModal({
                   </div>
                 ) : (
                   <div className="p-4 rounded-xl bg-white border border-[#E4E4E7] min-h-[140px] max-h-[320px] overflow-y-auto space-y-2">
-                    <div className="text-[10px] uppercase font-bold text-[#7C4DFF] tracking-wider mb-2 border-b border-[#F4F4F5] pb-1">
+                    <div className="text-[10px] uppercase font-bold text-teal-700 tracking-wider mb-2 border-b border-[#F4F4F5] pb-1">
                       Customer View Preview
                     </div>
                     <ProductDescriptionRenderer content={description} />
@@ -1234,7 +1234,7 @@ export default function AdminProductModal({
                     setWhatsIncluded(e.target.value);
                     markDirty();
                   }}
-                  className="w-full bg-[#F8F9FC] border border-[#E4E4E7] focus:border-[#7C4DFF] text-[#09090B] rounded-xl p-3 text-xs outline-none font-mono"
+                  className="w-full bg-[#F8F9FC] border border-[#E4E4E7] focus:border-teal-500 text-[#09090B] rounded-xl p-3 text-xs outline-none font-mono"
                 />
               </div>
             </div>
@@ -1261,7 +1261,7 @@ export default function AdminProductModal({
                         setSku(generateSku(categoryId));
                         markDirty();
                       }}
-                      className="text-[11px] font-bold text-[#7C4DFF] hover:underline cursor-pointer"
+                      className="text-[11px] font-bold text-teal-600 hover:underline cursor-pointer"
                     >
                       Regenerate
                     </button>
@@ -1273,7 +1273,7 @@ export default function AdminProductModal({
                       setSku(e.target.value.toUpperCase());
                       markDirty();
                     }}
-                    className="w-full bg-[#F8F9FC] border border-[#E4E4E7] focus:border-[#7C4DFF] text-[#09090B] font-mono rounded-xl px-3.5 py-2 text-xs outline-none uppercase"
+                    className="w-full bg-[#F8F9FC] border border-[#E4E4E7] focus:border-teal-500 text-[#09090B] font-mono rounded-xl px-3.5 py-2 text-xs outline-none uppercase"
                   />
                 </div>
 
@@ -1286,7 +1286,7 @@ export default function AdminProductModal({
                       setDeliveryType(e.target.value);
                       markDirty();
                     }}
-                    className="w-full bg-[#F8F9FC] border border-[#E4E4E7] focus:border-[#7C4DFF] text-[#09090B] font-semibold rounded-xl px-3.5 py-2 text-xs outline-none cursor-pointer"
+                    className="w-full bg-[#F8F9FC] border border-[#E4E4E7] focus:border-teal-500 text-[#09090B] font-semibold rounded-xl px-3.5 py-2 text-xs outline-none cursor-pointer"
                   >
                     <option value="account">Account Credentials (Automated Vault)</option>
                     <option value="code">Digital Voucher / Redeem Code</option>
@@ -1304,7 +1304,7 @@ export default function AdminProductModal({
                       setLowStockThreshold(Math.max(1, parseInt(e.target.value) || 1));
                       markDirty();
                     }}
-                    className="w-full bg-[#F8F9FC] border border-[#E4E4E7] focus:border-[#7C4DFF] text-[#09090B] font-semibold rounded-xl px-3.5 py-2 text-xs outline-none"
+                    className="w-full bg-[#F8F9FC] border border-[#E4E4E7] focus:border-teal-500 text-[#09090B] font-semibold rounded-xl px-3.5 py-2 text-xs outline-none"
                     min="1"
                   />
                 </div>
@@ -1320,7 +1320,7 @@ export default function AdminProductModal({
                       setBadge(e.target.value);
                       markDirty();
                     }}
-                    className="w-full bg-[#F8F9FC] border border-[#E4E4E7] focus:border-[#7C4DFF] text-[#09090B] font-semibold rounded-xl px-3.5 py-2 text-xs outline-none"
+                    className="w-full bg-[#F8F9FC] border border-[#E4E4E7] focus:border-teal-500 text-[#09090B] font-semibold rounded-xl px-3.5 py-2 text-xs outline-none"
                   />
                 </div>
               </div>
@@ -1335,7 +1335,7 @@ export default function AdminProductModal({
                     setIsFeatured(e.target.checked);
                     markDirty();
                   }}
-                  className="w-4 h-4 rounded-md accent-[#7C4DFF] cursor-pointer"
+                  className="w-4 h-4 rounded-md accent-teal-600 cursor-pointer"
                 />
                 <label htmlFor="featuredToggle" className="font-bold text-xs text-[#09090B] cursor-pointer flex items-center gap-1.5">
                   <Sparkles className="w-4 h-4 text-amber-500" />
@@ -1345,8 +1345,8 @@ export default function AdminProductModal({
 
               {/* Initial Vault Item Secret Data (Only shown when creating or stock > 0) */}
               {mode === 'create' && (
-                <div className="p-4 rounded-2xl bg-[#7C4DFF]/5 border border-[#7C4DFF]/20 space-y-2">
-                  <div className="flex items-center gap-2 text-xs font-extrabold text-[#7C4DFF]">
+                <div className="p-4 rounded-2xl bg-teal-50/60 border border-teal-200 space-y-2">
+                  <div className="flex items-center gap-2 text-xs font-extrabold text-teal-700">
                     <Key className="w-4 h-4" />
                     <span>Initial Inventory Item Secret Data (Optional)</span>
                   </div>
@@ -1361,7 +1361,7 @@ export default function AdminProductModal({
                       setInitialVaultItem(e.target.value);
                       markDirty();
                     }}
-                    className="w-full bg-white border border-[#E4E4E7] focus:border-[#7C4DFF] font-mono text-xs rounded-xl p-2.5 outline-none"
+                    className="w-full bg-white border border-[#E4E4E7] focus:border-teal-500 font-mono text-xs rounded-xl p-2.5 outline-none"
                   />
                 </div>
               )}
@@ -1398,7 +1398,7 @@ export default function AdminProductModal({
               type="button"
               onClick={handleSubmit}
               disabled={saving}
-              className="px-6 py-2.5 rounded-xl bg-[#7C4DFF] hover:bg-[#6D3DF5] text-white font-bold text-xs transition shadow-sm hover:shadow cursor-pointer flex items-center gap-2 disabled:opacity-50"
+              className="px-6 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-600 text-[#0B0F14] font-bold text-xs transition shadow-sm hover:shadow cursor-pointer flex items-center gap-2 disabled:opacity-50"
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
               <span>{mode === 'create' ? 'Create Product Listing' : 'Save Changes'}</span>
