@@ -139,7 +139,7 @@ export default function ProductImageGallery({
       {/* 1. MAIN MEDIA VIEWPORT                                   */}
       {/* ========================================================= */}
       {activeMediaType === 'video' && hasVideo ? (
-        <div className="relative w-full h-[300px] sm:h-[360px] lg:h-[390px] xl:h-[410px] max-h-[420px] bg-black border border-[#2B3745] rounded-2xl overflow-hidden shadow-md">
+        <div className="relative w-full h-[300px] sm:h-[360px] lg:h-[390px] xl:h-[410px] max-h-[420px] bg-black border border-[#27313D] rounded-2xl overflow-hidden shadow-md">
           {ytEmbedUrl ? (
             <iframe
               src={`${ytEmbedUrl}&autoplay=1`}
@@ -165,7 +165,7 @@ export default function ProductImageGallery({
                 href={product.video_url}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-3 px-4 py-2 rounded-xl bg-[#F3F6FA] text-[#0B0F14] text-xs font-bold hover:bg-white transition"
+                className="mt-3 px-4 py-2 rounded-xl bg-[#F4F7FA] text-[#0B0F14] text-xs font-bold hover:bg-white transition"
               >
                 Watch Video in New Tab
               </a>
@@ -188,13 +188,13 @@ export default function ProductImageGallery({
               openFullscreen(1.0);
             }
           }}
-          className="relative w-full h-[300px] sm:h-[360px] lg:h-[390px] xl:h-[410px] max-h-[420px] bg-[#11151C] border border-[#2B3745] hover:border-[#3D4D61] rounded-2xl overflow-hidden flex items-center justify-center shadow-md group cursor-zoom-in select-none touch-pan-y transition-colors"
+          className="relative w-full h-[300px] sm:h-[360px] lg:h-[390px] xl:h-[410px] max-h-[420px] bg-[#141A22] border border-[#27313D] hover:border-[#354252] rounded-2xl overflow-hidden flex items-center justify-center shadow-md group cursor-zoom-in select-none touch-pan-y transition-colors"
         >
           {/* Skeleton Shimmer Loading State */}
           {!imgLoaded && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#11151C] z-5 pointer-events-none">
-              <Loader2 className="w-7 h-7 text-[#2DD4BF] animate-spin" />
-              <span className="text-[11px] text-[#8996A7]">Loading screenshot...</span>
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#141A22] z-5 pointer-events-none">
+              <Loader2 className="w-7 h-7 text-[#25D3C0] animate-spin" />
+              <span className="text-[11px] text-[#718096]">Loading screenshot...</span>
             </div>
           )}
 
@@ -224,8 +224,8 @@ export default function ProductImageGallery({
           />
 
           {/* Top-Right: Click to Zoom Glass Badge */}
-          <div className="absolute top-3 right-3 z-10 bg-black/75 hover:bg-black/90 text-white px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold flex items-center gap-1.5 backdrop-blur-md transition shadow-md border border-white/15 group-hover:border-[#2DD4BF]/50">
-            <ZoomIn className="w-3.5 h-3.5 text-[#2DD4BF]" />
+          <div className="absolute top-3 right-3 z-10 bg-black/75 hover:bg-black/90 text-white px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold flex items-center gap-1.5 backdrop-blur-md transition shadow-md border border-white/15 group-hover:border-[#25D3C0]/50">
+            <ZoomIn className="w-3.5 h-3.5 text-[#25D3C0]" />
             <span>Inspect & Zoom</span>
           </div>
 
@@ -243,7 +243,7 @@ export default function ProductImageGallery({
                 type="button"
                 aria-label="Previous image"
                 onClick={handlePrev}
-                className="absolute left-2.5 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/70 hover:bg-black text-white hover:text-[#2DD4BF] flex items-center justify-center backdrop-blur-md transition shadow-md border border-white/20 hover:scale-105 cursor-pointer opacity-90 sm:opacity-0 group-hover:opacity-100"
+                className="absolute left-2.5 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/70 hover:bg-black text-white hover:text-[#25D3C0] flex items-center justify-center backdrop-blur-md transition shadow-md border border-white/20 hover:scale-105 cursor-pointer opacity-90 sm:opacity-0 group-hover:opacity-100"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
@@ -251,7 +251,7 @@ export default function ProductImageGallery({
                 type="button"
                 aria-label="Next image"
                 onClick={handleNext}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/70 hover:bg-black text-white hover:text-[#2DD4BF] flex items-center justify-center backdrop-blur-md transition shadow-md border border-white/20 hover:scale-105 cursor-pointer opacity-90 sm:opacity-0 group-hover:opacity-100"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/70 hover:bg-black text-white hover:text-[#25D3C0] flex items-center justify-center backdrop-blur-md transition shadow-md border border-white/20 hover:scale-105 cursor-pointer opacity-90 sm:opacity-0 group-hover:opacity-100"
               >
                 <ChevronRight className="w-5 h-5" />
               </button>
@@ -295,8 +295,8 @@ export default function ProductImageGallery({
               aria-label={`View screenshot ${idx + 1}`}
               className={`relative w-20 h-16 sm:w-24 sm:h-18 lg:w-24 lg:h-18 rounded-xl border shrink-0 overflow-hidden cursor-pointer transition-all ${
                 activeMediaType === 'image' && selectedImage === idx
-                  ? 'border-2 border-[#2DD4BF] ring-2 ring-[#2DD4BF]/30 shadow-md scale-102'
-                  : 'border-[#2B3745] opacity-75 hover:opacity-100 hover:border-[#3D4D61]'
+                  ? 'border-2 border-[#25D3C0] ring-2 ring-[#25D3C0]/30 shadow-md scale-102'
+                  : 'border-[#27313D] opacity-75 hover:opacity-100 hover:border-[#354252]'
               }`}
             >
               <img
@@ -320,8 +320,8 @@ export default function ProductImageGallery({
               aria-label="Play video showcase"
               className={`relative w-20 h-16 sm:w-24 sm:h-18 lg:w-24 lg:h-18 rounded-xl border shrink-0 overflow-hidden cursor-pointer transition-all bg-neutral-900 flex items-center justify-center ${
                 activeMediaType === 'video'
-                  ? 'border-2 border-[#2DD4BF] ring-2 ring-[#2DD4BF]/30 shadow-md scale-102'
-                  : 'border-[#2B3745] opacity-75 hover:opacity-100 hover:border-[#3D4D61]'
+                  ? 'border-2 border-[#25D3C0] ring-2 ring-[#25D3C0]/30 shadow-md scale-102'
+                  : 'border-[#27313D] opacity-75 hover:opacity-100 hover:border-[#354252]'
               }`}
             >
               {ytThumb ? (
@@ -332,7 +332,7 @@ export default function ProductImageGallery({
                 <div className="w-full h-full bg-neutral-800" />
               )}
               <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40">
-                <div className="w-6 h-6 rounded-full bg-[#2B3745] text-white flex items-center justify-center shadow-xs">
+                <div className="w-6 h-6 rounded-full bg-[#27313D] text-white flex items-center justify-center shadow-xs">
                   <Play className="w-3 h-3 fill-white translate-x-0.2" />
                 </div>
                 <span className="text-[8px] font-black text-white uppercase tracking-wider mt-0.5">
@@ -347,38 +347,38 @@ export default function ProductImageGallery({
       {/* ========================================================= */}
       {/* 3. ESCROW GUARANTEE & BUYER PROTECTION                   */}
       {/* ========================================================= */}
-      <div className="bg-[#151C25] border border-[#2B3745] rounded-2xl p-4 sm:p-4.5 space-y-3 mt-3">
-        <h3 className="font-heading font-bold text-xs uppercase tracking-wider text-[#F3F6FA] flex items-center gap-2">
+      <div className="bg-[#141A22] border border-[#27313D] rounded-2xl p-4 sm:p-4.5 space-y-3 mt-3">
+        <h3 className="font-heading font-bold text-xs uppercase tracking-wider text-[#F4F7FA] flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-emerald-400" />
           <span>ValorVault Escrow & Buyer Protection</span>
         </h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#B7C2D0]">
-          <div className="flex items-start gap-2 bg-[#11151C] p-2.5 rounded-xl border border-[#1E2836]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#98A4B5]">
+          <div className="flex items-start gap-2 bg-[#141A22] p-2.5 rounded-xl border border-[#27313D]">
             <Zap className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
             <div>
-              <p className="font-bold text-[#F3F6FA] text-[11px]">Instant Vault Release</p>
-              <p className="text-[10px] text-[#8996A7] leading-tight">Automated credentials released upon payment.</p>
+              <p className="font-bold text-[#F4F7FA] text-[11px]">Instant Vault Release</p>
+              <p className="text-[10px] text-[#718096] leading-tight">Automated credentials released upon payment.</p>
             </div>
           </div>
-          <div className="flex items-start gap-2 bg-[#11151C] p-2.5 rounded-xl border border-[#1E2836]">
-            <Lock className="w-3.5 h-3.5 text-[#2DD4BF] shrink-0 mt-0.5" />
+          <div className="flex items-start gap-2 bg-[#141A22] p-2.5 rounded-xl border border-[#27313D]">
+            <Lock className="w-3.5 h-3.5 text-[#25D3C0] shrink-0 mt-0.5" />
             <div>
-              <p className="font-bold text-[#F3F6FA] text-[11px]">48h Inspection Period</p>
-              <p className="text-[10px] text-[#8996A7] leading-tight">Funds held in escrow until verified by you.</p>
+              <p className="font-bold text-[#F4F7FA] text-[11px]">48h Inspection Period</p>
+              <p className="text-[10px] text-[#718096] leading-tight">Funds held in escrow until verified by you.</p>
             </div>
           </div>
-          <div className="flex items-start gap-2 bg-[#11151C] p-2.5 rounded-xl border border-[#1E2836]">
+          <div className="flex items-start gap-2 bg-[#141A22] p-2.5 rounded-xl border border-[#27313D]">
             <BadgeCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
             <div>
-              <p className="font-bold text-[#F3F6FA] text-[11px]">100% Ban-Free ID</p>
-              <p className="text-[10px] text-[#8996A7] leading-tight">Full first email access handover guaranteed.</p>
+              <p className="font-bold text-[#F4F7FA] text-[11px]">100% Ban-Free ID</p>
+              <p className="text-[10px] text-[#718096] leading-tight">Full first email access handover guaranteed.</p>
             </div>
           </div>
-          <div className="flex items-start gap-2 bg-[#11151C] p-2.5 rounded-xl border border-[#1E2836]">
+          <div className="flex items-start gap-2 bg-[#141A22] p-2.5 rounded-xl border border-[#27313D]">
             <CheckCircle2 className="w-3.5 h-3.5 text-sky-400 shrink-0 mt-0.5" />
             <div>
-              <p className="font-bold text-[#F3F6FA] text-[11px]">24/7 Priority Support</p>
-              <p className="text-[10px] text-[#8996A7] leading-tight">Direct Indian resolution desk assistance.</p>
+              <p className="font-bold text-[#F4F7FA] text-[11px]">24/7 Priority Support</p>
+              <p className="text-[10px] text-[#718096] leading-tight">Direct Indian resolution desk assistance.</p>
             </div>
           </div>
         </div>

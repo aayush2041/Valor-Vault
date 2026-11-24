@@ -160,12 +160,12 @@ export default function HomePage() {
   const newArrivals = [...productList].reverse().slice(0, 4);
 
   return (
-    <div className="w-full bg-[#0B0F14] text-[#B7C2D0] min-h-screen">
+    <div className="w-full bg-[#0B0F14] text-[#98A4B5] min-h-screen">
       
       {/* ==================================================
           1. HERO & MAIN CTA
           ================================================== */}
-      <section className="relative w-full min-h-[460px] sm:min-h-[500px] lg:h-[580px] bg-[#0B0F14] overflow-hidden flex items-center border-b border-[#1E2836]">
+      <section className="relative w-full min-h-[460px] sm:min-h-[500px] lg:h-[580px] bg-[#0B0F14] overflow-hidden flex items-center border-b border-[#27313D]">
         {/* Right Artwork Container */}
         <div className="absolute inset-y-0 right-0 w-full lg:w-[62%] z-0 overflow-hidden pointer-events-none">
           <picture>
@@ -176,7 +176,7 @@ export default function HomePage() {
               fetchPriority="high"
               loading="eager"
               decoding="async"
-              className="w-full h-full object-cover object-right-top opacity-75 sm:opacity-85 mix-blend-screen"
+              className="w-full h-full object-cover object-right-top opacity-85 sm:opacity-95"
             />
           </picture>
           <div
@@ -204,22 +204,22 @@ export default function HomePage() {
           <div className="w-full lg:w-[54%] flex flex-col items-start justify-center py-10 sm:py-14 lg:py-0">
             
             {/* Small Badge */}
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold tracking-wide uppercase bg-[#1C2632] text-[#B7C2D0] border border-[#2B3745] mb-4">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#34D399] animate-pulse" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold tracking-wide uppercase bg-[#202936] text-[#98A4B5] border border-[#27313D] mb-4">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#25D3C0] animate-pulse" />
               <span>⚡ #1 Verified Gaming Escrow Marketplace</span>
             </div>
 
             {/* Hero Heading */}
-            <h1 className="font-heading font-extrabold text-[32px] xs:text-4xl sm:text-5xl lg:text-[58px] text-[#F3F6FA] tracking-[-0.035em] leading-[1.04] sm:leading-[0.98] uppercase max-w-[650px]">
+            <h1 className="font-heading font-extrabold text-[32px] xs:text-4xl sm:text-5xl lg:text-[58px] text-[#F4F7FA] tracking-[-0.035em] leading-[1.04] sm:leading-[0.98] uppercase max-w-[650px]">
               YOUR GAMING.
               <br />
-              <span className="text-[#2DD4BF]">
+              <span className="text-[#25D3C0]">
                 YOUR VAULT.
               </span>
             </h1>
 
             {/* Description */}
-            <p className="text-[14px] sm:text-[16px] text-[#8996A7] leading-relaxed max-w-lg mt-3 sm:mt-4 font-sans">
+            <p className="text-[14px] sm:text-[16px] text-[#98A4B5] leading-relaxed max-w-lg mt-3 sm:mt-4 font-sans">
               Buy and sell audited Valorant accounts, BGMI profiles, and digital gaming assets with automated escrow protection and instant encrypted delivery.
             </p>
 
@@ -242,18 +242,18 @@ export default function HomePage() {
             </div>
 
             {/* Mini Trust Bar */}
-            <div className="flex flex-wrap items-center gap-4 sm:gap-6 mt-8 pt-6 border-t border-[#1E2836] text-xs text-[#8996A7]">
+            <div className="flex flex-wrap items-center gap-4 sm:gap-6 mt-8 pt-6 border-t border-[#27313D] text-xs text-[#718096]">
               <div className="flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-[#34D399]" />
-                <span className="font-bold text-[#F3F6FA]">48h Inspection Warranty</span>
+                <ShieldCheck className="w-4 h-4 text-[#25D3C0]" />
+                <span className="font-bold text-[#F4F7FA]">48h Inspection Warranty</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-[#34D399]" />
-                <span className="font-bold text-[#F3F6FA]">100% Verified Ownership</span>
+                <CheckCircle2 className="w-4 h-4 text-[#25D3C0]" />
+                <span className="font-bold text-[#F4F7FA]">100% Verified Ownership</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <Zap className="w-4 h-4 text-[#2DD4BF]" />
-                <span className="font-bold text-[#F3F6FA]">Instant Vault Release</span>
+                <Zap className="w-4 h-4 text-[#25D3C0]" />
+                <span className="font-bold text-[#F4F7FA]">Instant Vault Release</span>
               </div>
             </div>
 
@@ -264,20 +264,20 @@ export default function HomePage() {
       {/* ==================================================
           1B. LIVE RECENT DISPATCHES TICKER
           ================================================== */}
-      <section className="w-full bg-[#11151C] border-b border-[#1E2836] py-3 text-xs overflow-hidden">
+      <section className="w-full bg-[#141A22] border-b border-[#27313D] py-3 text-xs overflow-hidden">
         <div className="max-w-[1240px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2 shrink-0 text-[#2DD4BF] font-extrabold uppercase tracking-wider text-[11px]">
+          <div className="flex items-center gap-2 shrink-0 text-[#25D3C0] font-extrabold uppercase tracking-wider text-[11px]">
             <Activity className="w-3.5 h-3.5 animate-pulse" />
             <span>Live Vault Dispatches:</span>
           </div>
 
-          <div className="flex items-center gap-4 sm:gap-8 overflow-x-auto no-scrollbar text-[12px] text-[#8996A7]">
+          <div className="flex items-center gap-4 sm:gap-8 overflow-x-auto no-scrollbar text-[12px] text-[#718096]">
             {liveFeed.map((f, i) => (
               <div key={i} className="flex items-center gap-2 shrink-0">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#34D399]" />
-                <span className="font-medium text-[#F3F6FA] truncate max-w-[200px]">{f.item}</span>
-                <span className="font-mono font-bold text-[#2DD4BF]">{f.price}</span>
-                <span className="text-[10px] text-[#8996A7]">({f.time})</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-[#25D3C0]" />
+                <span className="font-medium text-[#F4F7FA] truncate max-w-[200px]">{f.item}</span>
+                <span className="font-mono font-bold text-[#25D3C0]">{f.price}</span>
+                <span className="text-[10px] text-[#718096]">({f.time})</span>
               </div>
             ))}
           </div>
@@ -288,7 +288,7 @@ export default function HomePage() {
       {/* ==================================================
           2. TRUST SECTION
           ================================================== */}
-      <section className="w-full py-10 bg-[#0B0F14] border-b border-[#1E2836]">
+      <section className="w-full py-10 bg-[#0B0F14] border-b border-[#27313D]">
         <div className="max-w-[1240px] mx-auto px-4 sm:px-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {trustBadges.map((badge, idx) => {
@@ -296,16 +296,16 @@ export default function HomePage() {
               return (
                 <div
                   key={idx}
-                  className="bg-[#151C25] border border-[#2B3745] hover:border-[#3D4D61] rounded-2xl p-5 flex items-start gap-3.5 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
+                  className="bg-[#141A22] border border-[#27313D] hover:border-[#354252] rounded-2xl p-5 flex items-start gap-3.5 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-[#1C2632] text-[#2DD4BF] border border-[#2B3745] flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="w-10 h-10 rounded-xl bg-[#202936] text-[#25D3C0] border border-[#27313D] flex items-center justify-center shrink-0 mt-0.5">
                     <Icon className="w-5 h-5" strokeWidth={2} />
                   </div>
                   <div>
-                    <h3 className="font-heading font-bold text-sm text-[#F3F6FA] uppercase tracking-tight">
+                    <h3 className="font-heading font-bold text-sm text-[#F4F7FA] uppercase tracking-tight">
                       {badge.title}
                     </h3>
-                    <p className="text-xs text-[#8996A7] mt-1 leading-relaxed">
+                    <p className="text-xs text-[#718096] mt-1 leading-relaxed">
                       {badge.desc}
                     </p>
                   </div>
@@ -320,22 +320,22 @@ export default function HomePage() {
       {/* ==================================================
           3. CATEGORIES / POPULAR GAMES
           ================================================== */}
-      <section className="w-full py-12 lg:py-16 bg-[#0B0F14] border-b border-[#1E2836]">
+      <section className="w-full py-12 lg:py-16 bg-[#0B0F14] border-b border-[#27313D]">
         <div className="max-w-[1240px] mx-auto px-4 sm:px-6">
           
           <div className="flex items-end justify-between gap-4 mb-8">
             <div>
-              <span className="text-xs font-extrabold uppercase tracking-widest text-[#2DD4BF]">
+              <span className="text-xs font-extrabold uppercase tracking-widest text-[#25D3C0]">
                 Game Hub
               </span>
-              <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#F3F6FA] uppercase tracking-tight mt-1">
+              <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#F4F7FA] uppercase tracking-tight mt-1">
                 Browse By Game
               </h2>
             </div>
 
             <button
               onClick={() => navigate('games')}
-              className="text-xs font-bold uppercase tracking-wider text-[#2DD4BF] hover:text-[#5EEAD4] flex items-center gap-1.5 transition-colors cursor-pointer group"
+              className="text-xs font-bold uppercase tracking-wider text-[#25D3C0] hover:text-[#32E2CE] flex items-center gap-1.5 transition-colors cursor-pointer group"
             >
               <span>View All</span>
               <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
@@ -350,9 +350,9 @@ export default function HomePage() {
                   setSelectedGame(game.slug);
                   navigate('games', { category: game.category });
                 }}
-                className="bg-[#151C25] border border-[#2B3745] hover:border-[#2DD4BF]/50 rounded-2xl p-4 flex flex-col items-center justify-center text-center cursor-pointer select-none group transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"
+                className="bg-[#141A22] border border-[#27313D] hover:border-[#25D3C0]/40 rounded-2xl p-4 flex flex-col items-center justify-center text-center cursor-pointer select-none group transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"
               >
-                <div className="w-full h-18 rounded-xl bg-[#0B0F14] border border-[#1E2836] flex items-center justify-center p-3 mb-3 group-hover:border-[#2DD4BF]/40 transition-colors">
+                <div className="w-full h-18 rounded-xl bg-[#0B0F14] border border-[#27313D] flex items-center justify-center p-3 mb-3 group-hover:border-[#25D3C0]/40 transition-colors">
                   <img
                     src={game.image}
                     alt={game.name}
@@ -361,10 +361,10 @@ export default function HomePage() {
                   />
                 </div>
 
-                <h3 className="font-heading font-bold text-sm text-[#F3F6FA] group-hover:text-[#2DD4BF] uppercase tracking-wide transition-colors">
+                <h3 className="font-heading font-bold text-sm text-[#F4F7FA] group-hover:text-[#25D3C0] uppercase tracking-wide transition-colors">
                   {game.name}
                 </h3>
-                <span className="text-[11px] text-[#8996A7] mt-0.5">
+                <span className="text-[11px] text-[#718096] mt-0.5">
                   {game.listings}
                 </span>
               </div>
@@ -378,18 +378,18 @@ export default function HomePage() {
       {/* ==================================================
           4. FEATURED PRODUCTS
           ================================================== */}
-      <section className="w-full py-12 lg:py-16 bg-[#0B0F14] border-b border-[#1E2836]">
+      <section className="w-full py-12 lg:py-16 bg-[#0B0F14] border-b border-[#27313D]">
         <div className="max-w-[1240px] mx-auto px-4 sm:px-6">
           
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
             <div>
-              <span className="text-xs font-extrabold uppercase tracking-widest text-[#2DD4BF]">
+              <span className="text-xs font-extrabold uppercase tracking-widest text-[#25D3C0]">
                 Curated
               </span>
-              <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#F3F6FA] uppercase tracking-tight mt-1">
+              <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#F4F7FA] uppercase tracking-tight mt-1">
                 Featured Listings
               </h2>
-              <p className="text-xs sm:text-sm text-[#8996A7] mt-1">
+              <p className="text-xs sm:text-sm text-[#718096] mt-1">
                 Top audited gaming assets verified by our escrow team
               </p>
             </div>
@@ -415,26 +415,26 @@ export default function HomePage() {
       {/* ==================================================
           5. BEST SELLERS / HOT DEALS
           ================================================== */}
-      <section className="w-full py-12 lg:py-16 bg-[#0B0F14] border-b border-[#1E2836]">
+      <section className="w-full py-12 lg:py-16 bg-[#0B0F14] border-b border-[#27313D]">
         <div className="max-w-[1240px] mx-auto px-4 sm:px-6">
           
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
             <div>
-              <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-rose-400 bg-rose-500/15 px-2.5 py-0.5 rounded-md border border-rose-500/30 mb-1">
+              <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-[#F05B67] bg-[#F05B67]/15 px-2.5 py-0.5 rounded-md border border-[#F05B67]/30 mb-1">
                 <Sparkles className="w-3 h-3" />
                 <span>Limited Deals</span>
               </div>
-              <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#F3F6FA] uppercase tracking-tight mt-1">
+              <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#F4F7FA] uppercase tracking-tight mt-1">
                 Best Sellers & Top Discounts
               </h2>
-              <p className="text-xs sm:text-sm text-[#8996A7] mt-1">
+              <p className="text-xs sm:text-sm text-[#718096] mt-1">
                 High-tier inventory with special promotional pricing
               </p>
             </div>
 
             <button
               onClick={() => navigate('games', { is_deal: 'true' })}
-              className="text-xs font-bold uppercase tracking-wider text-[#2DD4BF] hover:text-[#5EEAD4] flex items-center gap-1.5 transition-colors cursor-pointer group"
+              className="text-xs font-bold uppercase tracking-wider text-[#25D3C0] hover:text-[#32E2CE] flex items-center gap-1.5 transition-colors cursor-pointer group"
             >
               <span>See All Deals</span>
               <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
@@ -455,25 +455,25 @@ export default function HomePage() {
           6. NEW ARRIVALS
           ================================================== */}
       {newArrivals.length > 0 && (
-        <section className="w-full py-12 lg:py-16 bg-[#0B0F14] border-b border-[#1E2836]">
+        <section className="w-full py-12 lg:py-16 bg-[#0B0F14] border-b border-[#27313D]">
           <div className="max-w-[1240px] mx-auto px-4 sm:px-6">
             
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
               <div>
-                <span className="text-xs font-extrabold uppercase tracking-widest text-[#2DD4BF]">
+                <span className="text-xs font-extrabold uppercase tracking-widest text-[#25D3C0]">
                   Just Added
                 </span>
-                <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#F3F6FA] uppercase tracking-tight mt-1">
+                <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#F4F7FA] uppercase tracking-tight mt-1">
                   New Arrivals
                 </h2>
-                <p className="text-xs sm:text-sm text-[#8996A7] mt-1">
+                <p className="text-xs sm:text-sm text-[#718096] mt-1">
                   Freshly audited inventory uploaded in the last 24 hours
                 </p>
               </div>
 
               <button
                 onClick={() => navigate('games')}
-                className="text-xs font-bold uppercase tracking-wider text-[#2DD4BF] hover:text-[#5EEAD4] flex items-center gap-1.5 transition-colors cursor-pointer group"
+                className="text-xs font-bold uppercase tracking-wider text-[#25D3C0] hover:text-[#32E2CE] flex items-center gap-1.5 transition-colors cursor-pointer group"
               >
                 <span>View Full Catalog</span>
                 <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
@@ -494,18 +494,18 @@ export default function HomePage() {
       {/* ==================================================
           7. SPECIAL PROMO / OFFER BANNER
           ================================================== */}
-      <section className="w-full py-12 lg:py-16 bg-[#0B0F14] border-b border-[#1E2836]">
+      <section className="w-full py-12 lg:py-16 bg-[#0B0F14] border-b border-[#27313D]">
         <div className="max-w-[1240px] mx-auto px-4 sm:px-6">
-          <div className="rounded-3xl bg-gradient-to-r from-[#151C25] via-[#1C2632] to-[#2B3745] border border-[#2B3745] p-8 sm:p-12 text-white relative overflow-hidden shadow-2xl flex flex-col md:flex-row md:items-center justify-between gap-8">
+          <div className="rounded-3xl bg-gradient-to-r from-[#141A22] via-[#202936] to-[#141A22] border border-[#27313D] p-8 sm:p-12 text-white relative overflow-hidden shadow-2xl flex flex-col md:flex-row md:items-center justify-between gap-8">
             <div className="space-y-3 max-w-xl z-10">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-[#1C2632] text-[#B7C2D0] border border-[#2B3745]">
-                <Tag className="w-3.5 h-3.5 text-[#2DD4BF]" />
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-[#202936] text-[#98A4B5] border border-[#27313D]">
+                <Tag className="w-3.5 h-3.5 text-[#25D3C0]" />
                 <span>Special Promotion</span>
               </div>
-              <h2 className="font-heading font-extrabold text-2xl sm:text-3xl lg:text-4xl uppercase tracking-tight text-[#F3F6FA]">
-                Use Coupon Code <span className="text-[#2DD4BF]">FIRST50</span>
+              <h2 className="font-heading font-extrabold text-2xl sm:text-3xl lg:text-4xl uppercase tracking-tight text-[#F4F7FA]">
+                Use Coupon Code <span className="text-[#25D3C0]">FIRST50</span>
               </h2>
-              <p className="text-sm text-[#8996A7] leading-relaxed font-sans">
+              <p className="text-sm text-[#98A4B5] leading-relaxed font-sans">
                 Enjoy flat ₹50 OFF on your first escrow purchase. Valid on all Valorant and BGMI verified accounts.
               </p>
             </div>
@@ -519,8 +519,8 @@ export default function HomePage() {
               </button>
             </div>
 
-            {/* Background Accent Glow */}
-            <div className="absolute right-0 top-0 w-80 h-80 bg-[#2DD4BF]/5 rounded-full blur-3xl pointer-events-none" />
+            {/* Subtle Accent Glow */}
+            <div className="absolute right-0 top-0 w-80 h-80 bg-[#25D3C0]/5 rounded-full blur-3xl pointer-events-none" />
           </div>
         </div>
       </section>
@@ -529,17 +529,17 @@ export default function HomePage() {
       {/* ==================================================
           8. REVIEWS / TESTIMONIALS
           ================================================== */}
-      <section className="w-full py-12 lg:py-16 bg-[#0B0F14] border-b border-[#1E2836]">
+      <section className="w-full py-12 lg:py-16 bg-[#0B0F14] border-b border-[#27313D]">
         <div className="max-w-[1240px] mx-auto px-4 sm:px-6">
           
           <div className="text-center max-w-xl mx-auto mb-10">
-            <span className="text-xs font-extrabold uppercase tracking-widest text-[#2DD4BF]">
+            <span className="text-xs font-extrabold uppercase tracking-widest text-[#25D3C0]">
               Trust & Transparency
             </span>
-            <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#F3F6FA] uppercase tracking-tight mt-1">
+            <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#F4F7FA] uppercase tracking-tight mt-1">
               Verified Customer Reviews
             </h2>
-            <p className="text-xs sm:text-sm text-[#8996A7] mt-1.5 font-sans">
+            <p className="text-xs sm:text-sm text-[#718096] mt-1.5 font-sans">
               Read feedback from gamers who purchased verified accounts through our escrow desk
             </p>
           </div>
@@ -548,7 +548,7 @@ export default function HomePage() {
             {reviews.map((rev, idx) => (
               <div
                 key={idx}
-                className="bg-[#151C25] border border-[#2B3745] rounded-2xl p-6 flex flex-col justify-between shadow-xs hover:border-[#3D4D61] transition-all"
+                className="bg-[#141A22] border border-[#27313D] rounded-2xl p-6 flex flex-col justify-between shadow-xs hover:border-[#354252] transition-all"
               >
                 <div>
                   <div className="flex items-center justify-between mb-3">
@@ -557,18 +557,18 @@ export default function HomePage() {
                         <Star key={i} className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
                       ))}
                     </div>
-                    <span className="text-[11px] text-[#8996A7]">{rev.date}</span>
+                    <span className="text-[11px] text-[#718096]">{rev.date}</span>
                   </div>
 
-                  <p className="text-xs text-[#B7C2D0] leading-relaxed mb-4">
+                  <p className="text-xs text-[#98A4B5] leading-relaxed mb-4">
                     "{rev.comment}"
                   </p>
                 </div>
 
-                <div className="pt-3 border-t border-[#1E2836] flex items-center justify-between text-xs">
+                <div className="pt-3 border-t border-[#27313D] flex items-center justify-between text-xs">
                   <div>
-                    <p className="font-bold text-[#F3F6FA]">{rev.name}</p>
-                    <p className="text-[11px] text-[#8996A7]">{rev.game}</p>
+                    <p className="font-bold text-[#F4F7FA]">{rev.name}</p>
+                    <p className="text-[11px] text-[#718096]">{rev.game}</p>
                   </div>
                   <span className="badge-verified">
                     Verified Buyer
@@ -589,13 +589,13 @@ export default function HomePage() {
         <div className="max-w-[800px] mx-auto px-4 sm:px-6">
           
           <div className="text-center mb-10">
-            <span className="text-xs font-extrabold uppercase tracking-widest text-[#2DD4BF]">
+            <span className="text-xs font-extrabold uppercase tracking-widest text-[#25D3C0]">
               Help & Information
             </span>
-            <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#F3F6FA] uppercase tracking-tight mt-1">
+            <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#F4F7FA] uppercase tracking-tight mt-1">
               Frequently Asked Questions
             </h2>
-            <p className="text-xs sm:text-sm text-[#8996A7] mt-1.5 font-sans">
+            <p className="text-xs sm:text-sm text-[#718096] mt-1.5 font-sans">
               Everything you need to know about our escrow protection and delivery process
             </p>
           </div>
@@ -606,22 +606,22 @@ export default function HomePage() {
               return (
                 <div
                   key={idx}
-                  className="border border-[#2B3745] bg-[#151C25] rounded-2xl overflow-hidden transition-all duration-150"
+                  className="border border-[#27313D] bg-[#141A22] rounded-2xl overflow-hidden transition-all duration-150"
                 >
                   <button
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
-                    className="w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 font-heading font-bold text-sm text-[#F3F6FA] hover:text-[#2DD4BF] transition-colors cursor-pointer bg-[#151C25]"
+                    className="w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 font-heading font-bold text-sm text-[#F4F7FA] hover:text-[#25D3C0] transition-colors cursor-pointer bg-[#141A22]"
                   >
                     <span>{faq.q}</span>
                     {isOpen ? (
-                      <ChevronUp className="w-4 h-4 text-[#2DD4BF] shrink-0" />
+                      <ChevronUp className="w-4 h-4 text-[#25D3C0] shrink-0" />
                     ) : (
-                      <ChevronDown className="w-4 h-4 text-[#8996A7] shrink-0" />
+                      <ChevronDown className="w-4 h-4 text-[#718096] shrink-0" />
                     )}
                   </button>
 
                   {isOpen && (
-                    <div className="px-4 sm:px-5 pb-5 text-xs text-[#B7C2D0] leading-relaxed border-t border-[#1E2836] pt-3 bg-[#11151C]">
+                    <div className="px-4 sm:px-5 pb-5 text-xs text-[#98A4B5] leading-relaxed border-t border-[#27313D] pt-3 bg-[#0B0F14]">
                       {faq.a}
                     </div>
                   )}
@@ -639,13 +639,13 @@ export default function HomePage() {
           ================================================== */}
       <section
         onClick={() => navigate('games')}
-        className="w-full bg-[#0B0F14] text-white py-4 overflow-hidden cursor-pointer select-none border-t border-[#1E2836] hover:bg-[#11151C] transition-colors"
+        className="w-full bg-[#0B0F14] text-white py-4 overflow-hidden cursor-pointer select-none border-t border-[#27313D] hover:bg-[#141A22] transition-colors"
       >
         <div className="animate-marquee whitespace-nowrap flex items-center gap-6 sm:gap-12 font-heading font-extrabold text-lg sm:text-2xl uppercase tracking-wider">
           {[...Array(12)].map((_, i) => (
             <span key={i} className="flex items-center gap-5 sm:gap-8">
-              <span>EXPLORE VERIFIED ACCOUNTS</span>
-              <span className="text-[#2DD4BF] text-lg sm:text-xl">•</span>
+              <span className="text-[#F4F7FA]">EXPLORE VERIFIED ACCOUNTS</span>
+              <span className="text-[#25D3C0] text-lg sm:text-xl">•</span>
             </span>
           ))}
         </div>

@@ -166,7 +166,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0B0D12] text-[#F3F5F8] flex flex-col font-sans selection:bg-[#A7B4C8]/30 selection:text-white pb-16 sm:pb-0">
+    <div className="min-h-screen bg-[#0B0F14] text-[#98A4B5] flex flex-col font-sans selection:bg-[#25D3C0] selection:text-[#0B0F14] pb-16 sm:pb-0">
       {/* Global Navbar */}
       <Navbar />
 
@@ -174,7 +174,7 @@ export default function App() {
       <main className="flex-1">
         <React.Suspense fallback={
           <div className="min-h-[50vh] flex items-center justify-center">
-            <div className="w-8 h-8 border-2 border-[#F3F5F8] border-t-transparent rounded-full animate-spin" />
+            <div className="w-8 h-8 border-2 border-[#25D3C0] border-t-transparent rounded-full animate-spin" />
           </div>
         }>
           {renderCurrentPage()}

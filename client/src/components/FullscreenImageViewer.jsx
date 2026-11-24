@@ -507,30 +507,30 @@ export default function FullscreenImageViewer({
       role="dialog"
       aria-modal="true"
       aria-label="Fullscreen Product Image Inspection Viewer"
-      className="fixed inset-0 z-[9999] bg-[#070A0E]/96 backdrop-blur-xl flex flex-col justify-between select-none animate-in fade-in duration-150 overflow-hidden"
+      className="fixed inset-0 z-[9999] bg-[#0B0F14]/96 backdrop-blur-xl flex flex-col justify-between select-none animate-in fade-in duration-150 overflow-hidden"
     >
       {/* ========================================================= */}
       {/* 1. TOP HEADER TOOLBAR                                    */}
       {/* ========================================================= */}
       <div
-        className="flex items-center justify-between px-3.5 sm:px-6 py-3 border-b border-[#2B3745]/70 bg-[#0B0F14]/90 backdrop-blur-md z-30 shrink-0"
+        className="flex items-center justify-between px-3.5 sm:px-6 py-3 border-b border-[#27313D]/70 bg-[#0B0F14]/90 backdrop-blur-md z-30 shrink-0"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Left: Product Title, Counter & Zoom Percentage */}
         <div className="flex items-center gap-2 sm:gap-3 min-w-0 pr-2">
-          <span className="font-heading font-extrabold text-xs sm:text-sm text-[#F3F6FA] tracking-wide truncate max-w-[140px] sm:max-w-xs md:max-w-md">
+          <span className="font-heading font-extrabold text-xs sm:text-sm text-[#F4F7FA] tracking-wide truncate max-w-[140px] sm:max-w-xs md:max-w-md">
             {productTitle}
           </span>
           {imagesCount > 1 && (
-            <span className="text-[11px] sm:text-xs px-2 py-0.5 rounded-full bg-[#151C25] border border-[#2B3745] text-[#B7C2D0] font-mono font-bold shrink-0">
+            <span className="text-[11px] sm:text-xs px-2 py-0.5 rounded-full bg-[#141A22] border border-[#27313D] text-[#98A4B5] font-mono font-bold shrink-0">
               {currentIndex + 1} / {imagesCount}
             </span>
           )}
           <span
             className={`text-[11px] sm:text-xs px-2 py-0.5 rounded-full font-mono font-bold shrink-0 transition-colors ${
               scale > 1.05
-                ? 'bg-[#2DD4BF]/15 border border-[#2DD4BF]/40 text-[#2DD4BF]'
-                : 'bg-[#151C25] border border-[#2B3745] text-[#8996A7]'
+                ? 'bg-[#25D3C0]/15 border border-[#25D3C0]/40 text-[#25D3C0]'
+                : 'bg-[#141A22] border border-[#27313D] text-[#718096]'
             }`}
           >
             {zoomPercent}%
@@ -546,7 +546,7 @@ export default function FullscreenImageViewer({
             disabled={scale <= 1.0}
             title="Zoom Out (-)"
             aria-label="Zoom out"
-            className="p-1.5 sm:p-2 rounded-xl bg-[#151C25] hover:bg-[#1C2632] border border-[#2B3745] text-[#B7C2D0] hover:text-[#F3F6FA] disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+            className="p-1.5 sm:p-2 rounded-xl bg-[#141A22] hover:bg-[#202936] border border-[#27313D] text-[#98A4B5] hover:text-[#F4F7FA] disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
           >
             <ZoomOut className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
           </button>
@@ -558,7 +558,7 @@ export default function FullscreenImageViewer({
             disabled={scale >= 5.0}
             title="Zoom In (+)"
             aria-label="Zoom in"
-            className="p-1.5 sm:p-2 rounded-xl bg-[#151C25] hover:bg-[#1C2632] border border-[#2B3745] text-[#B7C2D0] hover:text-[#F3F6FA] disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+            className="p-1.5 sm:p-2 rounded-xl bg-[#141A22] hover:bg-[#202936] border border-[#27313D] text-[#98A4B5] hover:text-[#F4F7FA] disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
           >
             <ZoomIn className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
           </button>
@@ -570,7 +570,7 @@ export default function FullscreenImageViewer({
             disabled={scale <= 1.0}
             title="Reset Zoom (0 / Double-click)"
             aria-label="Reset zoom"
-            className="p-1.5 sm:p-2 rounded-xl bg-[#151C25] hover:bg-[#1C2632] border border-[#2B3745] text-[#B7C2D0] hover:text-[#F3F6FA] disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+            className="p-1.5 sm:p-2 rounded-xl bg-[#141A22] hover:bg-[#202936] border border-[#27313D] text-[#98A4B5] hover:text-[#F4F7FA] disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
           >
             <RotateCcw className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
           </button>
@@ -582,7 +582,7 @@ export default function FullscreenImageViewer({
             rel="noreferrer"
             title="Open original raw image in new tab"
             aria-label="Open original raw image in new tab"
-            className="p-1.5 sm:p-2 rounded-xl bg-[#151C25] hover:bg-[#1C2632] border border-[#2B3745] text-[#B7C2D0] hover:text-[#F3F6FA] transition cursor-pointer hidden md:flex items-center gap-1 text-xs font-bold"
+            className="p-1.5 sm:p-2 rounded-xl bg-[#141A22] hover:bg-[#202936] border border-[#27313D] text-[#98A4B5] hover:text-[#F4F7FA] transition cursor-pointer hidden md:flex items-center gap-1 text-xs font-bold"
           >
             <ExternalLink className="w-4 h-4" />
             <span className="hidden lg:inline text-[11px]">Original</span>
@@ -619,8 +619,8 @@ export default function FullscreenImageViewer({
         {/* Loading Spinner Shimmer */}
         {!imgLoaded && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 z-10 pointer-events-none">
-            <Loader2 className="w-8 h-8 text-[#2DD4BF] animate-spin" />
-            <span className="text-xs font-medium text-[#8996A7]">Loading high-res screenshot...</span>
+            <Loader2 className="w-8 h-8 text-[#25D3C0] animate-spin" />
+            <span className="text-xs font-medium text-[#718096]">Loading high-res screenshot...</span>
           </div>
         )}
 
@@ -641,7 +641,7 @@ export default function FullscreenImageViewer({
               handlePrev();
             }}
             aria-label="Previous image"
-            className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 sm:w-13 sm:h-13 rounded-full bg-black/70 hover:bg-black text-white hover:text-[#2DD4BF] border border-white/20 hover:border-[#2DD4BF]/50 flex items-center justify-center backdrop-blur-md transition shadow-2xl hover:scale-105 cursor-pointer"
+            className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 sm:w-13 sm:h-13 rounded-full bg-black/70 hover:bg-black text-white hover:text-[#25D3C0] border border-white/20 hover:border-[#25D3C0]/50 flex items-center justify-center backdrop-blur-md transition shadow-2xl hover:scale-105 cursor-pointer"
           >
             <ChevronLeft className="w-6 h-6 sm:w-7 sm:h-7" />
           </button>
@@ -656,7 +656,7 @@ export default function FullscreenImageViewer({
               handleNext();
             }}
             aria-label="Next image"
-            className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 sm:w-13 sm:h-13 rounded-full bg-black/70 hover:bg-black text-white hover:text-[#2DD4BF] border border-white/20 hover:border-[#2DD4BF]/50 flex items-center justify-center backdrop-blur-md transition shadow-2xl hover:scale-105 cursor-pointer"
+            className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 sm:w-13 sm:h-13 rounded-full bg-black/70 hover:bg-black text-white hover:text-[#25D3C0] border border-white/20 hover:border-[#25D3C0]/50 flex items-center justify-center backdrop-blur-md transition shadow-2xl hover:scale-105 cursor-pointer"
           >
             <ChevronRight className="w-6 h-6 sm:w-7 sm:h-7" />
           </button>
@@ -698,7 +698,7 @@ export default function FullscreenImageViewer({
       {/* 3. BOTTOM THUMBNAIL STRIP & USER INTERACTION GUIDES      */}
       {/* ========================================================= */}
       <div
-        className="px-3 py-2.5 sm:px-6 sm:py-3.5 border-t border-[#2B3745]/70 bg-[#0B0F14]/90 backdrop-blur-md z-30 shrink-0 flex flex-col items-center gap-2"
+        className="px-3 py-2.5 sm:px-6 sm:py-3.5 border-t border-[#27313D]/70 bg-[#0B0F14]/90 backdrop-blur-md z-30 shrink-0 flex flex-col items-center gap-2"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Horizontal Thumbnail Strip for Multi-Image listings */}
@@ -715,8 +715,8 @@ export default function FullscreenImageViewer({
                 aria-label={`View screenshot ${idx + 1}`}
                 className={`relative w-14 h-10 sm:w-18 sm:h-13 rounded-lg overflow-hidden shrink-0 border-2 transition cursor-pointer ${
                   currentIndex === idx
-                    ? 'border-[#2DD4BF] ring-2 ring-[#2DD4BF]/40 scale-105 shadow-md'
-                    : 'border-[#2B3745] opacity-60 hover:opacity-100 hover:border-[#3D4D61]'
+                    ? 'border-[#25D3C0] ring-2 ring-[#25D3C0]/40 scale-105 shadow-md'
+                    : 'border-[#27313D] opacity-60 hover:opacity-100 hover:border-[#354252]'
                 }`}
               >
                 <img
@@ -733,12 +733,12 @@ export default function FullscreenImageViewer({
         )}
 
         {/* Interaction Hints Pill */}
-        <p className="text-[11px] text-[#8996A7] text-center flex items-center flex-wrap justify-center gap-x-2 gap-y-1">
+        <p className="text-[11px] text-[#718096] text-center flex items-center flex-wrap justify-center gap-x-2 gap-y-1">
           <span className="hidden sm:inline">
-            <strong className="text-[#F3F6FA]">Desktop:</strong> Mouse wheel to zoom • Drag to pan • Double-click for 2.5x • Arrow keys to switch • Esc to close
+            <strong className="text-[#F4F7FA]">Desktop:</strong> Mouse wheel to zoom • Drag to pan • Double-click for 2.5x • Arrow keys to switch • Esc to close
           </span>
           <span className="inline sm:hidden">
-            <strong className="text-[#F3F6FA]">Mobile:</strong> Pinch or double-tap to zoom • Drag to pan • Swipe to switch images
+            <strong className="text-[#F4F7FA]">Mobile:</strong> Pinch or double-tap to zoom • Drag to pan • Swipe to switch images
           </span>
         </p>
       </div>
