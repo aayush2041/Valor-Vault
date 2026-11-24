@@ -179,22 +179,46 @@ export default function HomePage() {
               className="w-full h-full object-cover object-right-top opacity-85 sm:opacity-95"
             />
           </picture>
+          {/* Left-to-right fade for text readability */}
           <div
-            className="absolute inset-0"
+            className="absolute inset-0 pointer-events-none"
             style={{
-              background: 'linear-gradient(to right, #0B0F14 0%, rgba(11, 15, 20, 0.95) 25%, rgba(11, 15, 20, 0.65) 55%, rgba(11, 15, 20, 0.15) 85%, transparent 100%)'
+              background: 'linear-gradient(to right, #0B0F14 0%, rgba(11, 15, 20, 0.96) 28%, rgba(11, 15, 20, 0.6) 58%, rgba(11, 15, 20, 0.1) 85%, transparent 100%)'
             }}
           />
+          {/* Right edge soft blend */}
+          <div
+            className="absolute inset-y-0 right-0 w-24 sm:w-36 pointer-events-none"
+            style={{
+              background: 'linear-gradient(to left, #0B0F14 0%, rgba(11, 15, 20, 0.7) 35%, transparent 100%)'
+            }}
+          />
+          {/* Top edge soft blend */}
+          <div
+            className="absolute inset-x-0 top-0 h-20 pointer-events-none"
+            style={{
+              background: 'linear-gradient(to bottom, #0B0F14 0%, rgba(11, 15, 20, 0.6) 30%, transparent 100%)'
+            }}
+          />
+          {/* Bottom edge fade */}
           <div
             className="absolute inset-x-0 bottom-0 h-32 pointer-events-none"
             style={{
               background: 'linear-gradient(to bottom, transparent 0%, rgba(11, 15, 20, 0.7) 40%, #0B0F14 100%)'
             }}
           />
+          {/* Radial dark vignette to harmonize artwork with charcoal canvas */}
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background: 'radial-gradient(circle at 65% 45%, transparent 42%, rgba(11, 15, 20, 0.45) 75%, #0B0F14 100%)'
+            }}
+          />
+          {/* Mobile dark overlay */}
           <div
             className="absolute inset-0 sm:hidden pointer-events-none"
             style={{
-              background: 'linear-gradient(to bottom, rgba(11, 15, 20, 0.95) 0%, rgba(11, 15, 20, 0.88) 55%, #0B0F14 100%)'
+              background: 'linear-gradient(to bottom, rgba(11, 15, 20, 0.94) 0%, rgba(11, 15, 20, 0.85) 55%, #0B0F14 100%)'
             }}
           />
         </div>

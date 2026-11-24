@@ -4424,14 +4424,25 @@ app.get('/sitemap.xml', (req, res) => {
 // Serve Client Static Build if present
 const clientDist = path.join(__dirname, '../client/dist');
 if (fs.existsSync(clientDist)) {
+  // Static assets (hashed js/css/images) can be cached, but index.html must NEVER be cached
   app.use(express.static(clientDist, {
-    maxAge: '1d',
-    etag: true
+    maxAge: '1h',
+    etag: true,
+    setHeaders: (res, filePath) => {
+      if (filePath.endsWith('.html')) {
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+        res.setHeader('Pragma', 'no-cache');
+        res.setHeader('Expires', '0');
+      }
+    }
   }));
   app.use((req, res, next) => {
     if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) {
       return next();
     }
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
     res.sendFile(path.join(clientDist, 'index.html'));
   });
 }

@@ -1242,7 +1242,7 @@ export default function AdminDashboardPage() {
               <div className="p-5 rounded-3xl bg-[#141A22] border border-[#27313D] shadow-xs space-y-1">
                 <div className="flex items-center justify-between">
                   <span className="text-[#98A4B5] text-xs font-bold uppercase tracking-wider">Catalog & Vault</span>
-                  <Boxes className="w-4 h-4 text-indigo-600" />
+                  <Boxes className="w-4 h-4 text-[#25D3C0]" />
                 </div>
                 <div className="text-2xl font-black text-[#F4F7FA]">
                   {stats.inventory?.total_stock ?? 0} <span className="text-xs font-normal text-[#98A4B5]">in stock</span>
