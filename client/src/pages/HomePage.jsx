@@ -12,26 +12,27 @@ import {
   ChevronDown,
   ChevronUp,
   Tag,
-  Clock,
-  Sparkles,
-  Award,
-  TrendingUp,
-  Activity
+  Check,
+  Copy,
+  Activity,
+  FileCheck2,
+  KeyRound
 } from 'lucide-react';
 
 export default function HomePage() {
   const { products, navigate } = useStore();
-  const [selectedGame, setSelectedGame] = useState('all');
+  const [activeTab, setActiveTab] = useState('all');
   const [openFaq, setOpenFaq] = useState(0);
+  const [copiedCoupon, setCopiedCoupon] = useState(false);
 
   const games = [
     {
       id: 'valorant',
-      name: 'VALORANT',
+      name: 'Valorant',
       slug: 'valorant',
       image: '/shopify_assets/logo_valorant.svg',
       category: 'Valorant',
-      listings: '1,248+ listings'
+      listings: '1,240 listings'
     },
     {
       id: 'bgmi',
@@ -39,62 +40,62 @@ export default function HomePage() {
       slug: 'bgmi',
       image: '/shopify_assets/logo_bgmi.png',
       category: 'BGMI',
-      listings: '840+ listings'
+      listings: '840 listings'
     },
     {
       id: 'youtube',
-      name: 'YOUTUBE',
+      name: 'YouTube',
       slug: 'youtube',
       image: '/shopify_assets/logo_youtube.svg',
       category: 'YouTube',
-      listings: '320+ channels'
+      listings: '320 channels'
     },
     {
       id: 'pubg',
-      name: 'PUBG MOBILE',
+      name: 'PUBG Mobile',
       slug: 'pubg',
       image: '/shopify_assets/logo_pubg.svg',
       category: 'PUBG',
-      listings: '512+ listings'
+      listings: '510 listings'
     },
     {
       id: 'freefire',
-      name: 'FREE FIRE',
+      name: 'Free Fire',
       slug: 'freefire',
       image: '/shopify_assets/logo_freefire.png',
       category: 'Free Fire',
-      listings: '430+ listings'
+      listings: '430 listings'
     }
   ];
 
   const trustBadges = [
     {
       icon: Zap,
-      title: 'Instant Delivery',
-      desc: 'Automated digital vault credential release upon verification.'
+      title: 'Instant delivery',
+      desc: 'Automated digital vault credential release immediately upon payment verification.'
     },
     {
       icon: Lock,
-      title: 'Escrow Protection',
-      desc: 'Funds are safeguarded until you inspect and verify access.'
+      title: 'Escrow protection',
+      desc: 'Your payment remains held securely until you inspect credentials and verify access.'
     },
     {
-      icon: Award,
-      title: 'Verified Ownership',
-      desc: 'All listings are audited for original email & clean status.'
+      icon: ShieldCheck,
+      title: 'Audited accounts',
+      desc: 'Every listing is verified for original first email ownership and zero penalties.'
     },
     {
       icon: Headphones,
-      title: '24/7 Human Support',
-      desc: 'Dedicated gaming support desk available 7 days a week.'
+      title: 'Human support',
+      desc: 'Direct gaming escrow support desk available 7 days a week (9:00 AM – 11:30 PM IST).'
     }
   ];
 
   const liveFeed = [
-    { item: 'VALORANT Kuronami Vandal Account', price: '₹4,499', time: '3m ago', region: 'AP' },
-    { item: 'BGMI Glacier M416 + Fool Set Profile', price: '₹7,999', time: '9m ago', region: 'Global' },
-    { item: 'YouTube 125k Monetized Channel', price: '₹18,500', time: '18m ago', region: 'Verified' },
-    { item: 'VALORANT Prime 2.0 Karambit Account', price: '₹3,200', time: '26m ago', region: 'AP' }
+    { item: 'Valorant Kuronami Vandal Account', price: '₹4,499', time: '3m ago' },
+    { item: 'BGMI Glacier M416 Profile', price: '₹7,999', time: '9m ago' },
+    { item: 'YouTube 125k Monetized Channel', price: '₹18,500', time: '18m ago' },
+    { item: 'Valorant Prime 2.0 Karambit Account', price: '₹3,200', time: '26m ago' }
   ];
 
   const faqs = [
@@ -126,47 +127,59 @@ export default function HomePage() {
       game: 'Valorant Immortal Account',
       rating: 5,
       date: '2 days ago',
-      comment: 'Super fast delivery. Got the Kurogami Vandal account within 7 minutes of UTR submission. Full email access included.'
+      comment: 'Delivery took about 7 minutes after UTR confirmation. First email was provided with full creation receipts. Checked inventory and verified rank without issues.'
     },
     {
       name: 'Aditya K.',
       game: 'BGMI Glacier M416 Profile',
       rating: 5,
       date: '4 days ago',
-      comment: 'Escrow system gave me full confidence. Checked the inventory, changed passwords, and confirmed the order. 10/10 service.'
+      comment: 'Escrow system gave me full confidence. Checked the inventory, linked my personal phone number, and confirmed order completion. Very straightforward process.'
     },
     {
       name: 'Samir V.',
       game: 'YouTube Monetized Channel',
       rating: 5,
       date: '1 week ago',
-      comment: 'Primary ownership was transferred seamlessly. Clean AdSense link with zero strikes. Very professional team.'
+      comment: 'Primary ownership was transferred seamlessly. Clean AdSense link with zero active community strikes. Clear communication throughout.'
     }
   ];
 
   const productList = Array.isArray(products) ? products : [];
-  
-  // Featured products (top items)
-  const featuredProducts = productList.filter(p => p.is_featured || p.is_deal).slice(0, 4);
-  const displayFeatured = featuredProducts.length > 0 ? featuredProducts : productList.slice(0, 4);
 
-  // Best Sellers (deals or high discount)
-  const bestSellers = productList
-    .filter(p => Number(p.original_price || 0) > Number(p.price || 0) || p.is_deal)
-    .slice(0, 4);
-  const displayBestSellers = bestSellers.length > 0 ? bestSellers : productList.slice(4, 8);
+  // Filter listings based on active tab
+  const getFilteredProducts = () => {
+    if (activeTab === 'featured') {
+      return productList.filter((p) => p.is_featured).slice(0, 8);
+    }
+    if (activeTab === 'deals') {
+      return productList.filter((p) => Number(p.original_price || 0) > Number(p.price || 0) || p.is_deal).slice(0, 8);
+    }
+    if (activeTab === 'valorant') {
+      return productList.filter((p) => (p.category || '').toLowerCase().includes('valorant')).slice(0, 8);
+    }
+    if (activeTab === 'bgmi') {
+      return productList.filter((p) => (p.category || '').toLowerCase().includes('bgmi')).slice(0, 8);
+    }
+    return productList.slice(0, 8);
+  };
 
-  // New arrivals (latest items)
-  const newArrivals = [...productList].reverse().slice(0, 4);
+  const displayedProducts = getFilteredProducts();
+
+  const handleCopyCoupon = () => {
+    navigator.clipboard?.writeText('FIRST50');
+    setCopiedCoupon(true);
+    setTimeout(() => setCopiedCoupon(false), 2000);
+  };
 
   return (
     <div className="w-full bg-[#0B0F14] text-[#98A4B5] min-h-screen">
       
       {/* ==================================================
-          1. HERO & MAIN CTA
+          1. HERO & CRAFTED VALUE PROPOSITION
           ================================================== */}
-      <section className="relative w-full min-h-[460px] sm:min-h-[500px] lg:h-[580px] bg-[#0B0F14] overflow-hidden flex items-center border-b border-[#27313D]">
-        {/* Right Artwork Container */}
+      <section className="relative w-full min-h-[460px] sm:min-h-[520px] lg:h-[580px] bg-[#0B0F14] overflow-hidden flex items-center border-b border-[#27313D]">
+        {/* Right Artwork Container with Multi-Directional Dark Vignette */}
         <div className="absolute inset-y-0 right-0 w-full lg:w-[62%] z-0 overflow-hidden pointer-events-none">
           <picture>
             <source srcSet="/shopify_assets/hero.webp" type="image/webp" />
@@ -188,14 +201,14 @@ export default function HomePage() {
           />
           {/* Right edge soft blend */}
           <div
-            className="absolute inset-y-0 right-0 w-24 sm:w-36 pointer-events-none"
+            className="absolute inset-y-0 right-0 w-28 sm:w-40 pointer-events-none"
             style={{
-              background: 'linear-gradient(to left, #0B0F14 0%, rgba(11, 15, 20, 0.7) 35%, transparent 100%)'
+              background: 'linear-gradient(to left, #0B0F14 0%, rgba(11, 15, 20, 0.75) 40%, transparent 100%)'
             }}
           />
           {/* Top edge soft blend */}
           <div
-            className="absolute inset-x-0 top-0 h-20 pointer-events-none"
+            className="absolute inset-x-0 top-0 h-24 pointer-events-none"
             style={{
               background: 'linear-gradient(to bottom, #0B0F14 0%, rgba(11, 15, 20, 0.6) 30%, transparent 100%)'
             }}
@@ -211,14 +224,14 @@ export default function HomePage() {
           <div
             className="absolute inset-0 pointer-events-none"
             style={{
-              background: 'radial-gradient(circle at 65% 45%, transparent 42%, rgba(11, 15, 20, 0.45) 75%, #0B0F14 100%)'
+              background: 'radial-gradient(circle at 65% 45%, transparent 42%, rgba(11, 15, 20, 0.5) 75%, #0B0F14 100%)'
             }}
           />
           {/* Mobile dark overlay */}
           <div
             className="absolute inset-0 sm:hidden pointer-events-none"
             style={{
-              background: 'linear-gradient(to bottom, rgba(11, 15, 20, 0.94) 0%, rgba(11, 15, 20, 0.85) 55%, #0B0F14 100%)'
+              background: 'linear-gradient(to bottom, rgba(11, 15, 20, 0.95) 0%, rgba(11, 15, 20, 0.88) 55%, #0B0F14 100%)'
             }}
           />
         </div>
@@ -227,57 +240,53 @@ export default function HomePage() {
         <div className="relative z-10 max-w-[1240px] mx-auto px-4 sm:px-6 w-full flex items-center">
           <div className="w-full lg:w-[54%] flex flex-col items-start justify-center py-10 sm:py-14 lg:py-0">
             
-            {/* Small Badge */}
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold tracking-wide uppercase bg-[#202936] text-[#98A4B5] border border-[#27313D] mb-4">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#25D3C0] animate-pulse" />
-              <span>⚡ #1 Verified Gaming Escrow Marketplace</span>
+            {/* Status Indicator */}
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-[#141A22] text-[#98A4B5] border border-[#27313D] mb-5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#25D3C0]" />
+              <span>Escrow-protected gaming marketplace</span>
             </div>
 
-            {/* Hero Heading */}
-            <h1 className="font-heading font-extrabold text-[32px] xs:text-4xl sm:text-5xl lg:text-[58px] text-[#F4F7FA] tracking-[-0.035em] leading-[1.04] sm:leading-[0.98] uppercase max-w-[650px]">
-              YOUR GAMING.
-              <br />
-              <span className="text-[#25D3C0]">
-                YOUR VAULT.
-              </span>
+            {/* Hero Heading in Sentence Case */}
+            <h1 className="font-heading font-bold text-3xl xs:text-4xl sm:text-5xl lg:text-[54px] text-[#F4F7FA] tracking-tight leading-[1.08] max-w-[620px]">
+              Verified gaming accounts, protected by escrow.
             </h1>
 
             {/* Description */}
-            <p className="text-[14px] sm:text-[16px] text-[#98A4B5] leading-relaxed max-w-lg mt-3 sm:mt-4 font-sans">
-              Buy and sell audited Valorant accounts, BGMI profiles, and digital gaming assets with automated escrow protection and instant encrypted delivery.
+            <p className="text-sm sm:text-base text-[#98A4B5] leading-relaxed max-w-lg mt-3 sm:mt-4 font-sans">
+              Browse audited Valorant profiles, BGMI accounts, and digital assets with 48-hour inspection protection, verified original ownership, and automated vault release.
             </p>
 
             {/* Main CTAs */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mt-6 sm:mt-8 w-full sm:w-auto">
               <button
                 onClick={() => navigate('games')}
-                className="btn-primary px-8 py-3.5 text-sm"
+                className="btn-primary px-7 py-3 text-sm font-semibold cursor-pointer"
               >
-                <span>Explore Catalog</span>
+                <span>Browse listings</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
 
               <button
                 onClick={() => navigate('process')}
-                className="btn-secondary px-7 py-3.5 text-sm"
+                className="btn-secondary px-6 py-3 text-sm font-semibold cursor-pointer"
               >
-                How Escrow Works
+                How escrow works
               </button>
             </div>
 
-            {/* Mini Trust Bar */}
-            <div className="flex flex-wrap items-center gap-4 sm:gap-6 mt-8 pt-6 border-t border-[#27313D] text-xs text-[#718096]">
-              <div className="flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-[#25D3C0]" />
-                <span className="font-bold text-[#F4F7FA]">48h Inspection Warranty</span>
+            {/* Quiet Trust Guarantees */}
+            <div className="flex flex-wrap items-center gap-5 sm:gap-6 mt-8 pt-6 border-t border-[#27313D] text-xs text-[#98A4B5]">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-[#25D3C0]" strokeWidth={1.75} />
+                <span className="text-[#F4F7FA]">48-hour inspection guarantee</span>
               </div>
-              <div className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-[#25D3C0]" />
-                <span className="font-bold text-[#F4F7FA]">100% Verified Ownership</span>
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-[#25D3C0]" strokeWidth={1.75} />
+                <span className="text-[#F4F7FA]">Original email verification</span>
               </div>
-              <div className="flex items-center gap-1.5">
-                <Zap className="w-4 h-4 text-[#25D3C0]" />
-                <span className="font-bold text-[#F4F7FA]">Instant Vault Release</span>
+              <div className="flex items-center gap-2">
+                <Lock className="w-4 h-4 text-[#25D3C0]" strokeWidth={1.75} />
+                <span className="text-[#F4F7FA]">Instant vault release</span>
               </div>
             </div>
 
@@ -286,22 +295,22 @@ export default function HomePage() {
       </section>
 
       {/* ==================================================
-          1B. LIVE RECENT DISPATCHES TICKER
+          2. LIVE TRANSACTIONS TICKER
           ================================================== */}
-      <section className="w-full bg-[#141A22] border-b border-[#27313D] py-3 text-xs overflow-hidden">
+      <section className="w-full bg-[#141A22] border-b border-[#27313D] py-2.5 text-xs overflow-hidden">
         <div className="max-w-[1240px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2 shrink-0 text-[#25D3C0] font-extrabold uppercase tracking-wider text-[11px]">
-            <Activity className="w-3.5 h-3.5 animate-pulse" />
-            <span>Live Vault Dispatches:</span>
+          <div className="flex items-center gap-2 shrink-0 text-[#25D3C0] font-medium text-xs">
+            <Activity className="w-3.5 h-3.5 text-[#25D3C0]" strokeWidth={1.75} />
+            <span>Recent dispatches</span>
           </div>
 
-          <div className="flex items-center gap-4 sm:gap-8 overflow-x-auto no-scrollbar text-[12px] text-[#718096]">
+          <div className="flex items-center gap-6 sm:gap-8 overflow-x-auto no-scrollbar text-xs text-[#718096]">
             {liveFeed.map((f, i) => (
               <div key={i} className="flex items-center gap-2 shrink-0">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#25D3C0]" />
-                <span className="font-medium text-[#F4F7FA] truncate max-w-[200px]">{f.item}</span>
-                <span className="font-mono font-bold text-[#25D3C0]">{f.price}</span>
-                <span className="text-[10px] text-[#718096]">({f.time})</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-[#27313D]" />
+                <span className="font-normal text-[#F4F7FA] truncate max-w-[220px]">{f.item}</span>
+                <span className="font-mono text-[#25D3C0] tabular-nums font-semibold">{f.price}</span>
+                <span className="text-[11px] text-[#718096]">({f.time})</span>
               </div>
             ))}
           </div>
@@ -310,9 +319,9 @@ export default function HomePage() {
 
 
       {/* ==================================================
-          2. TRUST SECTION
+          3. CORE ESCROW FOUNDATIONS
           ================================================== */}
-      <section className="w-full py-10 bg-[#0B0F14] border-b border-[#27313D]">
+      <section className="w-full py-12 bg-[#0B0F14] border-b border-[#27313D]">
         <div className="max-w-[1240px] mx-auto px-4 sm:px-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {trustBadges.map((badge, idx) => {
@@ -320,16 +329,16 @@ export default function HomePage() {
               return (
                 <div
                   key={idx}
-                  className="bg-[#141A22] border border-[#27313D] hover:border-[#354252] rounded-2xl p-5 flex items-start gap-3.5 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
+                  className="bg-[#141A22] border border-[#27313D] hover:border-[#354252] rounded-xl p-5 flex items-start gap-3.5 transition-colors duration-150"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-[#202936] text-[#25D3C0] border border-[#27313D] flex items-center justify-center shrink-0 mt-0.5">
-                    <Icon className="w-5 h-5" strokeWidth={2} />
+                  <div className="w-9 h-9 rounded-lg bg-[#202936] text-[#25D3C0] border border-[#27313D] flex items-center justify-center shrink-0 mt-0.5">
+                    <Icon className="w-4.5 h-4.5" strokeWidth={1.75} />
                   </div>
                   <div>
-                    <h3 className="font-heading font-bold text-sm text-[#F4F7FA] uppercase tracking-tight">
+                    <h3 className="font-heading font-semibold text-sm text-[#F4F7FA]">
                       {badge.title}
                     </h3>
-                    <p className="text-xs text-[#718096] mt-1 leading-relaxed">
+                    <p className="text-xs text-[#98A4B5] mt-1 leading-relaxed">
                       {badge.desc}
                     </p>
                   </div>
@@ -342,27 +351,27 @@ export default function HomePage() {
 
 
       {/* ==================================================
-          3. CATEGORIES / POPULAR GAMES
+          4. BROWSE BY GAME
           ================================================== */}
       <section className="w-full py-12 lg:py-16 bg-[#0B0F14] border-b border-[#27313D]">
         <div className="max-w-[1240px] mx-auto px-4 sm:px-6">
           
-          <div className="flex items-end justify-between gap-4 mb-8">
+          <div className="flex items-end justify-between gap-4 mb-6">
             <div>
-              <span className="text-xs font-extrabold uppercase tracking-widest text-[#25D3C0]">
-                Game Hub
-              </span>
-              <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#F4F7FA] uppercase tracking-tight mt-1">
-                Browse By Game
+              <h2 className="font-heading font-bold text-xl sm:text-2xl text-[#F4F7FA]">
+                Browse by game
               </h2>
+              <p className="text-xs sm:text-sm text-[#98A4B5] mt-1">
+                Select your title to view audited accounts and current pricing
+              </p>
             </div>
 
             <button
               onClick={() => navigate('games')}
-              className="text-xs font-bold uppercase tracking-wider text-[#25D3C0] hover:text-[#32E2CE] flex items-center gap-1.5 transition-colors cursor-pointer group"
+              className="text-xs font-semibold text-[#25D3C0] hover:text-[#32E2CE] flex items-center gap-1.5 transition-colors cursor-pointer group"
             >
-              <span>View All</span>
-              <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+              <span>View all games</span>
+              <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
@@ -371,24 +380,23 @@ export default function HomePage() {
               <div
                 key={game.id}
                 onClick={() => {
-                  setSelectedGame(game.slug);
                   navigate('games', { category: game.category });
                 }}
-                className="bg-[#141A22] border border-[#27313D] hover:border-[#25D3C0]/40 rounded-2xl p-4 flex flex-col items-center justify-center text-center cursor-pointer select-none group transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"
+                className="bg-[#141A22] border border-[#27313D] hover:border-[#354252] rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer select-none transition-colors duration-150"
               >
-                <div className="w-full h-18 rounded-xl bg-[#0B0F14] border border-[#27313D] flex items-center justify-center p-3 mb-3 group-hover:border-[#25D3C0]/40 transition-colors">
+                <div className="w-full h-16 rounded-lg bg-[#0B0F14] border border-[#27313D] flex items-center justify-center p-3 mb-3">
                   <img
                     src={game.image}
                     alt={game.name}
-                    className="max-h-11 max-w-[110px] w-auto h-auto object-contain transition-transform group-hover:scale-105"
+                    className="max-h-10 max-w-[100px] w-auto h-auto object-contain"
                     loading="lazy"
                   />
                 </div>
 
-                <h3 className="font-heading font-bold text-sm text-[#F4F7FA] group-hover:text-[#25D3C0] uppercase tracking-wide transition-colors">
+                <h3 className="font-heading font-medium text-sm text-[#F4F7FA]">
                   {game.name}
                 </h3>
-                <span className="text-[11px] text-[#718096] mt-0.5">
+                <span className="text-[11px] font-mono text-[#718096] tabular-nums mt-0.5">
                   {game.listings}
                 </span>
               </div>
@@ -400,179 +408,219 @@ export default function HomePage() {
 
 
       {/* ==================================================
-          4. FEATURED PRODUCTS
+          5. CURATED INVENTORY SHOWCASE (TABBED)
           ================================================== */}
       <section className="w-full py-12 lg:py-16 bg-[#0B0F14] border-b border-[#27313D]">
         <div className="max-w-[1240px] mx-auto px-4 sm:px-6">
           
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
             <div>
-              <span className="text-xs font-extrabold uppercase tracking-widest text-[#25D3C0]">
-                Curated
-              </span>
-              <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#F4F7FA] uppercase tracking-tight mt-1">
-                Featured Listings
+              <h2 className="font-heading font-bold text-xl sm:text-2xl text-[#F4F7FA]">
+                Verified listings
               </h2>
-              <p className="text-xs sm:text-sm text-[#718096] mt-1">
-                Top audited gaming assets verified by our escrow team
+              <p className="text-xs sm:text-sm text-[#98A4B5] mt-1">
+                Audited digital assets available for instant escrow transfer
               </p>
             </div>
 
-            <button
-              onClick={() => navigate('games')}
-              className="btn-secondary px-5 py-2 text-xs font-bold uppercase tracking-wider self-start sm:self-auto"
-            >
-              Browse All ({productList.length})
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {displayFeatured.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-
-        </div>
-      </section>
-
-
-      {/* ==================================================
-          5. BEST SELLERS / HOT DEALS
-          ================================================== */}
-      <section className="w-full py-12 lg:py-16 bg-[#0B0F14] border-b border-[#27313D]">
-        <div className="max-w-[1240px] mx-auto px-4 sm:px-6">
-          
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-            <div>
-              <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-[#F05B67] bg-[#F05B67]/15 px-2.5 py-0.5 rounded-md border border-[#F05B67]/30 mb-1">
-                <Sparkles className="w-3 h-3" />
-                <span>Limited Deals</span>
-              </div>
-              <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#F4F7FA] uppercase tracking-tight mt-1">
-                Best Sellers & Top Discounts
-              </h2>
-              <p className="text-xs sm:text-sm text-[#718096] mt-1">
-                High-tier inventory with special promotional pricing
-              </p>
-            </div>
-
-            <button
-              onClick={() => navigate('games', { is_deal: 'true' })}
-              className="text-xs font-bold uppercase tracking-wider text-[#25D3C0] hover:text-[#32E2CE] flex items-center gap-1.5 transition-colors cursor-pointer group"
-            >
-              <span>See All Deals</span>
-              <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {displayBestSellers.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-
-        </div>
-      </section>
-
-
-      {/* ==================================================
-          6. NEW ARRIVALS
-          ================================================== */}
-      {newArrivals.length > 0 && (
-        <section className="w-full py-12 lg:py-16 bg-[#0B0F14] border-b border-[#27313D]">
-          <div className="max-w-[1240px] mx-auto px-4 sm:px-6">
-            
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-              <div>
-                <span className="text-xs font-extrabold uppercase tracking-widest text-[#25D3C0]">
-                  Just Added
-                </span>
-                <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#F4F7FA] uppercase tracking-tight mt-1">
-                  New Arrivals
-                </h2>
-                <p className="text-xs sm:text-sm text-[#718096] mt-1">
-                  Freshly audited inventory uploaded in the last 24 hours
-                </p>
-              </div>
-
-              <button
-                onClick={() => navigate('games')}
-                className="text-xs font-bold uppercase tracking-wider text-[#25D3C0] hover:text-[#32E2CE] flex items-center gap-1.5 transition-colors cursor-pointer group"
-              >
-                <span>View Full Catalog</span>
-                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {newArrivals.map((product) => (
-                <ProductCard key={product.id} product={product} />
+            {/* Filter Tabs */}
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar p-1 bg-[#141A22] rounded-xl border border-[#27313D]">
+              {[
+                { id: 'all', label: 'All listings' },
+                { id: 'featured', label: 'Featured' },
+                { id: 'deals', label: 'Discounted' },
+                { id: 'valorant', label: 'Valorant' },
+                { id: 'bgmi', label: 'BGMI' }
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer shrink-0 ${
+                    activeTab === tab.id
+                      ? 'bg-[#202936] text-[#F4F7FA] border border-[#27313D]'
+                      : 'text-[#98A4B5] hover:text-[#F4F7FA]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
               ))}
             </div>
-
           </div>
-        </section>
-      )}
+
+          {/* Product Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {displayedProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+
+          {/* Bottom Catalog Action */}
+          <div className="mt-8 pt-6 border-t border-[#27313D] flex flex-col sm:flex-row items-center justify-between gap-4">
+            <span className="text-xs text-[#718096] font-mono tabular-nums">
+              Showing {displayedProducts.length} of {productList.length} verified listings
+            </span>
+            <button
+              onClick={() => navigate('games')}
+              className="btn-secondary px-5 py-2 text-xs font-semibold"
+            >
+              <span>Explore complete catalog</span>
+              <ArrowRight className="w-3.5 h-3.5 ml-1" />
+            </button>
+          </div>
+
+        </div>
+      </section>
 
 
       {/* ==================================================
-          7. SPECIAL PROMO / OFFER BANNER
+          6. ESCROW VERIFICATION SPOTLIGHT (Substantive Proof)
           ================================================== */}
       <section className="w-full py-12 lg:py-16 bg-[#0B0F14] border-b border-[#27313D]">
         <div className="max-w-[1240px] mx-auto px-4 sm:px-6">
-          <div className="rounded-3xl bg-gradient-to-r from-[#141A22] via-[#202936] to-[#141A22] border border-[#27313D] p-8 sm:p-12 text-white relative overflow-hidden shadow-2xl flex flex-col md:flex-row md:items-center justify-between gap-8">
-            <div className="space-y-3 max-w-xl z-10">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-[#202936] text-[#98A4B5] border border-[#27313D]">
-                <Tag className="w-3.5 h-3.5 text-[#25D3C0]" />
-                <span>Special Promotion</span>
+          <div className="rounded-2xl bg-[#141A22] border border-[#27313D] p-6 sm:p-10">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              
+              <div className="lg:col-span-6 space-y-4">
+                <span className="text-xs font-medium text-[#25D3C0]">
+                  Inspection protocol
+                </span>
+                <h3 className="font-heading font-bold text-2xl sm:text-3xl text-[#F4F7FA] leading-tight">
+                  How every transaction is secured from payment to final release.
+                </h3>
+                <p className="text-sm text-[#98A4B5] leading-relaxed">
+                  Unlike direct peer-to-peer transfers, ValorVault holds your payment in trust. You receive direct access to verify skins, rank, and bind your own email before funds ever reach the seller.
+                </p>
+
+                <div className="space-y-3 pt-2">
+                  <div className="flex items-start gap-3">
+                    <FileCheck2 className="w-4 h-4 text-[#25D3C0] shrink-0 mt-0.5" strokeWidth={1.75} />
+                    <p className="text-xs text-[#98A4B5]">
+                      <strong className="text-[#F4F7FA] font-medium">Original first email access:</strong> Listings include recovery receipts and full email handover.
+                    </p>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <ShieldCheck className="w-4 h-4 text-[#25D3C0] shrink-0 mt-0.5" strokeWidth={1.75} />
+                    <p className="text-xs text-[#98A4B5]">
+                      <strong className="text-[#F4F7FA] font-medium">48-hour warranty window:</strong> Full refund or replacement if account specs deviate from listing.
+                    </p>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <KeyRound className="w-4 h-4 text-[#25D3C0] shrink-0 mt-0.5" strokeWidth={1.75} />
+                    <p className="text-xs text-[#98A4B5]">
+                      <strong className="text-[#F4F7FA] font-medium">Encrypted vault delivery:</strong> Passwords, backup codes, and migration guides stored securely.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="pt-2">
+                  <button
+                    onClick={() => navigate('process')}
+                    className="btn-secondary px-5 py-2.5 text-xs font-semibold cursor-pointer"
+                  >
+                    <span>Read escrow documentation</span>
+                    <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                  </button>
+                </div>
               </div>
-              <h2 className="font-heading font-extrabold text-2xl sm:text-3xl lg:text-4xl uppercase tracking-tight text-[#F4F7FA]">
-                Use Coupon Code <span className="text-[#25D3C0]">FIRST50</span>
-              </h2>
-              <p className="text-sm text-[#98A4B5] leading-relaxed font-sans">
-                Enjoy flat ₹50 OFF on your first escrow purchase. Valid on all Valorant and BGMI verified accounts.
-              </p>
-            </div>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 z-10 shrink-0">
-              <button
-                onClick={() => navigate('games')}
-                className="btn-primary px-8 py-3.5 text-sm"
-              >
-                Apply Coupon Now
-              </button>
-            </div>
+              {/* Security Metrics Panel */}
+              <div className="lg:col-span-6 grid grid-cols-2 gap-3.5">
+                <div className="bg-[#0B0F14] border border-[#27313D] rounded-xl p-5">
+                  <span className="text-[11px] text-[#718096]">Inspection window</span>
+                  <p className="font-heading font-bold text-2xl text-[#F4F7FA] mt-1 font-mono tabular-nums">48 hrs</p>
+                  <p className="text-[11px] text-[#98A4B5] mt-1">Full protection to bind 2FA and test gameplay</p>
+                </div>
 
-            {/* Subtle Accent Glow */}
-            <div className="absolute right-0 top-0 w-80 h-80 bg-[#25D3C0]/5 rounded-full blur-3xl pointer-events-none" />
+                <div className="bg-[#0B0F14] border border-[#27313D] rounded-xl p-5">
+                  <span className="text-[11px] text-[#718096]">Average delivery</span>
+                  <p className="font-heading font-bold text-2xl text-[#25D3C0] mt-1 font-mono tabular-nums">7 mins</p>
+                  <p className="text-[11px] text-[#98A4B5] mt-1">Automated dispatch after UPI confirmation</p>
+                </div>
+
+                <div className="bg-[#0B0F14] border border-[#27313D] rounded-xl p-5">
+                  <span className="text-[11px] text-[#718096]">Account verification</span>
+                  <p className="font-heading font-bold text-2xl text-[#F4F7FA] mt-1 font-mono tabular-nums">100%</p>
+                  <p className="text-[11px] text-[#98A4B5] mt-1">Pre-audited for bans, locks, and original ownership</p>
+                </div>
+
+                <div className="bg-[#0B0F14] border border-[#27313D] rounded-xl p-5">
+                  <span className="text-[11px] text-[#718096]">Platform fee</span>
+                  <p className="font-heading font-bold text-2xl text-[#F4F7FA] mt-1 font-mono tabular-nums">0%</p>
+                  <p className="text-[11px] text-[#98A4B5] mt-1">Zero buyer surcharge on direct UPI transfers</p>
+                </div>
+              </div>
+
+            </div>
           </div>
         </div>
       </section>
 
 
       {/* ==================================================
-          8. REVIEWS / TESTIMONIALS
+          7. PROMOTION & COUPON CODE (CLEAN INTERACTION)
+          ================================================== */}
+      <section className="w-full py-12 lg:py-16 bg-[#0B0F14] border-b border-[#27313D]">
+        <div className="max-w-[1240px] mx-auto px-4 sm:px-6">
+          <div className="rounded-2xl bg-[#141A22] border border-[#27313D] p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="space-y-1.5 max-w-xl">
+              <span className="text-xs font-medium text-[#25D3C0]">
+                New buyer offer
+              </span>
+              <h3 className="font-heading font-bold text-xl sm:text-2xl text-[#F4F7FA]">
+                Save flat ₹50 on your first escrow purchase
+              </h3>
+              <p className="text-xs sm:text-sm text-[#98A4B5] leading-relaxed">
+                Apply coupon code during checkout on any verified Valorant, BGMI, or digital account listing.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-3 shrink-0">
+              <div
+                onClick={handleCopyCoupon}
+                className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#0B0F14] border border-[#27313D] hover:border-[#354252] cursor-pointer transition-colors select-none"
+                title="Click to copy coupon code"
+              >
+                <Tag className="w-4 h-4 text-[#25D3C0]" />
+                <span className="font-mono font-bold text-sm text-[#F4F7FA] tracking-wider">FIRST50</span>
+                {copiedCoupon ? (
+                  <Check className="w-4 h-4 text-[#25D3C0]" />
+                ) : (
+                  <Copy className="w-4 h-4 text-[#718096]" />
+                )}
+              </div>
+
+              <button
+                onClick={() => navigate('games')}
+                className="btn-primary px-5 py-2.5 text-xs font-semibold cursor-pointer"
+              >
+                Browse deals
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      {/* ==================================================
+          8. REVIEWS & VERIFIED FEEDBACK
           ================================================== */}
       <section className="w-full py-12 lg:py-16 bg-[#0B0F14] border-b border-[#27313D]">
         <div className="max-w-[1240px] mx-auto px-4 sm:px-6">
           
-          <div className="text-center max-w-xl mx-auto mb-10">
-            <span className="text-xs font-extrabold uppercase tracking-widest text-[#25D3C0]">
-              Trust & Transparency
-            </span>
-            <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#F4F7FA] uppercase tracking-tight mt-1">
-              Verified Customer Reviews
+          <div className="max-w-xl mb-8">
+            <h2 className="font-heading font-bold text-xl sm:text-2xl text-[#F4F7FA]">
+              Verified buyer reviews
             </h2>
-            <p className="text-xs sm:text-sm text-[#718096] mt-1.5 font-sans">
-              Read feedback from gamers who purchased verified accounts through our escrow desk
+            <p className="text-xs sm:text-sm text-[#98A4B5] mt-1 font-sans">
+              Feedback from gamers who completed transactions through our escrow desk
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {reviews.map((rev, idx) => (
               <div
                 key={idx}
-                className="bg-[#141A22] border border-[#27313D] rounded-2xl p-6 flex flex-col justify-between shadow-xs hover:border-[#354252] transition-all"
+                className="bg-[#141A22] border border-[#27313D] hover:border-[#354252] rounded-xl p-5 flex flex-col justify-between transition-colors duration-150"
               >
                 <div>
                   <div className="flex items-center justify-between mb-3">
@@ -581,7 +629,7 @@ export default function HomePage() {
                         <Star key={i} className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
                       ))}
                     </div>
-                    <span className="text-[11px] text-[#718096]">{rev.date}</span>
+                    <span className="text-[11px] text-[#718096] font-mono">{rev.date}</span>
                   </div>
 
                   <p className="text-xs text-[#98A4B5] leading-relaxed mb-4">
@@ -591,11 +639,11 @@ export default function HomePage() {
 
                 <div className="pt-3 border-t border-[#27313D] flex items-center justify-between text-xs">
                   <div>
-                    <p className="font-bold text-[#F4F7FA]">{rev.name}</p>
+                    <p className="font-medium text-[#F4F7FA]">{rev.name}</p>
                     <p className="text-[11px] text-[#718096]">{rev.game}</p>
                   </div>
-                  <span className="badge-verified">
-                    Verified Buyer
+                  <span className="text-[11px] text-[#25D3C0] font-medium">
+                    Verified purchase
                   </span>
                 </div>
               </div>
@@ -607,34 +655,31 @@ export default function HomePage() {
 
 
       {/* ==================================================
-          9. FREQUENTLY ASKED QUESTIONS (FAQ)
+          9. FREQUENTLY ASKED QUESTIONS
           ================================================== */}
-      <section className="w-full py-12 lg:py-16 bg-[#0B0F14]">
+      <section className="w-full py-12 lg:py-16 bg-[#0B0F14] border-b border-[#27313D]">
         <div className="max-w-[800px] mx-auto px-4 sm:px-6">
           
-          <div className="text-center mb-10">
-            <span className="text-xs font-extrabold uppercase tracking-widest text-[#25D3C0]">
-              Help & Information
-            </span>
-            <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#F4F7FA] uppercase tracking-tight mt-1">
-              Frequently Asked Questions
+          <div className="mb-8">
+            <h2 className="font-heading font-bold text-xl sm:text-2xl text-[#F4F7FA]">
+              Frequently asked questions
             </h2>
-            <p className="text-xs sm:text-sm text-[#718096] mt-1.5 font-sans">
-              Everything you need to know about our escrow protection and delivery process
+            <p className="text-xs sm:text-sm text-[#98A4B5] mt-1 font-sans">
+              Answers to common questions regarding account verification, delivery, and warranty
             </p>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {faqs.map((faq, idx) => {
               const isOpen = openFaq === idx;
               return (
                 <div
                   key={idx}
-                  className="border border-[#27313D] bg-[#141A22] rounded-2xl overflow-hidden transition-all duration-150"
+                  className="border border-[#27313D] bg-[#141A22] rounded-xl overflow-hidden transition-colors"
                 >
                   <button
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
-                    className="w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 font-heading font-bold text-sm text-[#F4F7FA] hover:text-[#25D3C0] transition-colors cursor-pointer bg-[#141A22]"
+                    className="w-full text-left p-4 sm:p-4.5 flex items-center justify-between gap-4 font-heading font-medium text-sm text-[#F4F7FA] hover:text-[#25D3C0] transition-colors cursor-pointer bg-[#141A22]"
                   >
                     <span>{faq.q}</span>
                     {isOpen ? (
@@ -645,7 +690,7 @@ export default function HomePage() {
                   </button>
 
                   {isOpen && (
-                    <div className="px-4 sm:px-5 pb-5 text-xs text-[#98A4B5] leading-relaxed border-t border-[#27313D] pt-3 bg-[#0B0F14]">
+                    <div className="px-4 sm:px-4.5 pb-4 text-xs text-[#98A4B5] leading-relaxed border-t border-[#27313D] pt-3 bg-[#0B0F14]">
                       {faq.a}
                     </div>
                   )}
@@ -659,19 +704,27 @@ export default function HomePage() {
 
 
       {/* ==================================================
-          10. MARQUEE BAR
+          10. REASSURING ESCROW FOOTER BAND (Replaces loud Marquee)
           ================================================== */}
-      <section
-        onClick={() => navigate('games')}
-        className="w-full bg-[#0B0F14] text-white py-4 overflow-hidden cursor-pointer select-none border-t border-[#27313D] hover:bg-[#141A22] transition-colors"
-      >
-        <div className="animate-marquee whitespace-nowrap flex items-center gap-6 sm:gap-12 font-heading font-extrabold text-lg sm:text-2xl uppercase tracking-wider">
-          {[...Array(12)].map((_, i) => (
-            <span key={i} className="flex items-center gap-5 sm:gap-8">
-              <span className="text-[#F4F7FA]">EXPLORE VERIFIED ACCOUNTS</span>
-              <span className="text-[#25D3C0] text-lg sm:text-xl">•</span>
-            </span>
-          ))}
+      <section className="w-full bg-[#141A22] py-10 border-t border-[#27313D]">
+        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-left">
+          <div>
+            <h3 className="font-heading font-bold text-lg sm:text-xl text-[#F4F7FA]">
+              Ready to trade with escrow protection?
+            </h3>
+            <p className="text-xs sm:text-sm text-[#98A4B5] mt-1 max-w-xl">
+              Every purchase includes our 48-hour inspection guarantee and dedicated human support desk.
+            </p>
+          </div>
+          <div className="flex items-center gap-3 shrink-0">
+            <button
+              onClick={() => navigate('games')}
+              className="btn-primary px-6 py-2.5 text-xs font-semibold cursor-pointer"
+            >
+              <span>Explore all listings</span>
+              <ArrowRight className="w-3.5 h-3.5 ml-1" />
+            </button>
+          </div>
         </div>
       </section>
 

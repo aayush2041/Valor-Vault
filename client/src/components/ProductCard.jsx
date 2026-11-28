@@ -61,7 +61,7 @@ export default function ProductCard({
   return (
     <div
       onClick={() => navigate('product', { id: product.id })}
-      className="group relative bg-[#141A22] border border-[#27313D] hover:border-[#25D3C0]/40 rounded-2xl transition-all duration-200 ease-out hover:-translate-y-1 hover:shadow-[0_12px_30px_-6px_rgba(0,0,0,0.5)] flex flex-col cursor-pointer select-none overflow-hidden"
+      className="group relative bg-[#141A22] border border-[#27313D] hover:border-[#354252] rounded-xl transition-colors duration-150 flex flex-col cursor-pointer select-none overflow-hidden"
     >
       {/* Product Image Container with Enforced 16:10 Ratio & Skeleton Loader */}
       <div className="relative w-full aspect-[16/10] bg-[#0B0F14] overflow-hidden flex items-center justify-center">
@@ -77,7 +77,7 @@ export default function ProductCard({
           alt={product.name || product.title}
           width={640}
           height={400}
-          className={`w-full h-full object-cover transition-all duration-300 ease-out group-hover:scale-105 ${
+          className={`w-full h-full object-cover transition-opacity duration-200 ${
             imgLoaded ? 'opacity-100' : 'opacity-0'
           } ${isOutOfStock ? 'opacity-50 grayscale' : ''}`}
           loading="lazy"
@@ -91,9 +91,9 @@ export default function ProductCard({
 
         {/* Top Left: Instant Delivery Badge */}
         <div className="absolute top-2.5 left-2.5 z-10 pointer-events-none">
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-[#0B0F14]/90 text-[#25D3C0] border border-[#25D3C0]/35 backdrop-blur-md shadow-xs">
-            <Zap className="w-3 h-3 fill-[#25D3C0]" />
-            <span>Instant Vault</span>
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-[#0B0F14]/90 text-[#25D3C0] border border-[#27313D] shadow-xs">
+            <Zap className="w-3 h-3 text-[#25D3C0]" />
+            <span>Instant delivery</span>
           </span>
         </div>
 
@@ -185,7 +185,7 @@ export default function ProductCard({
             <button
               onClick={handleQuickAdd}
               aria-label={added ? `Added ${product.name || product.title} to cart` : `Add ${product.name || product.title} to cart`}
-              className={`px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold transition-all duration-150 ease-out flex items-center gap-1.5 cursor-pointer hover:-translate-y-[1px] min-h-[36px] ${
+              className={`px-3 py-2 sm:py-1.5 rounded-lg text-xs font-semibold transition-colors duration-150 flex items-center gap-1.5 cursor-pointer min-h-[36px] ${
                 added
                   ? 'bg-[#25D3C0] text-[#0B0F14] font-extrabold shadow-xs'
                   : 'bg-[#202936] hover:bg-[#273242] text-[#F4F7FA] hover:text-white border border-[#27313D] hover:border-[#354252]'

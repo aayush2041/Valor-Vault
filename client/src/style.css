@@ -72,13 +72,13 @@
   background-color: #25D3C0;
   color: #0B0F14;
   font-family: var(--font-sans);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.875rem;
   padding: 0.625rem 1.25rem;
-  min-height: 2.75rem; /* 44px accessible touch target */
-  border-radius: 0.75rem;
-  border: 1px solid rgba(37, 211, 192, 0.35);
-  transition: transform 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out, box-shadow 150ms ease-out;
+  min-height: 2.625rem;
+  border-radius: 0.625rem;
+  border: 1px solid #25D3C0;
+  transition: background-color 150ms ease-out, border-color 150ms ease-out, opacity 150ms ease-out;
   cursor: pointer;
   text-decoration: none;
   user-select: none;
@@ -86,11 +86,9 @@
 .btn-primary:hover:not(:disabled) {
   background-color: #32E2CE;
   border-color: #32E2CE;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(37, 211, 192, 0.22);
 }
 .btn-primary:active:not(:disabled) {
-  transform: translateY(0);
+  transform: scale(0.98);
 }
 .btn-primary:disabled {
   opacity: 0.5;
@@ -104,28 +102,27 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  background-color: #202936;
+  background-color: #141A22;
   color: #F4F7FA;
   font-family: var(--font-sans);
-  font-weight: 600;
+  font-weight: 500;
   font-size: 0.875rem;
   padding: 0.625rem 1.25rem;
-  min-height: 2.75rem; /* 44px accessible touch target */
+  min-height: 2.625rem;
   border: 1px solid #27313D;
-  border-radius: 0.75rem;
-  transition: transform 150ms ease-out, border-color 150ms ease-out, background-color 150ms ease-out, color 150ms ease-out;
+  border-radius: 0.625rem;
+  transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out;
   cursor: pointer;
   text-decoration: none;
   user-select: none;
 }
 .btn-secondary:hover:not(:disabled) {
-  background-color: #273242;
+  background-color: #202936;
   border-color: #354252;
   color: #FFFFFF;
-  transform: translateY(-1px);
 }
 .btn-secondary:active:not(:disabled) {
-  transform: translateY(0);
+  transform: scale(0.98);
 }
 .btn-secondary:disabled {
   opacity: 0.5;

@@ -43,15 +43,15 @@ export default function Footer() {
               The trusted digital marketplace for gamers. Buying and selling verified accounts, VP, UC, and gaming assets with automated escrow protection.
             </p>
 
-            <div className="flex items-center gap-2 text-[11px] font-semibold text-[#25D3C0] bg-[#25D3C0]/10 border border-[#25D3C0]/30 p-2.5 rounded-xl max-w-sm">
-              <ShieldCheck className="w-4 h-4 text-[#25D3C0] shrink-0" />
-              <span>Instant Digital Delivery • 100% Escrow Protection</span>
+            <div className="flex items-center gap-2 text-[11px] font-medium text-[#98A4B5] bg-[#141A22] border border-[#27313D] p-2.5 rounded-lg max-w-sm">
+              <ShieldCheck className="w-4 h-4 text-[#25D3C0] shrink-0" strokeWidth={1.75} />
+              <span>Verified digital delivery • Escrow protection</span>
             </div>
           </div>
 
           {/* Quick Links */}
           <div className="md:col-span-2 space-y-3">
-            <h4 className="font-heading font-bold text-xs uppercase tracking-wider text-[#F4F7FA]">
+            <h4 className="font-heading font-semibold text-xs text-[#F4F7FA]">
               Navigation
             </h4>
             <ul className="space-y-2 text-[#718096]">

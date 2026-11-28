@@ -49,7 +49,7 @@ export default function Navbar() {
     const isActive =
       currentRoute.page === page ||
       ((page === 'games' || page === 'catalog') && (currentRoute.page === 'games' || currentRoute.page === 'catalog'));
-    return `text-[13px] font-bold tracking-wider uppercase transition-all duration-150 cursor-pointer select-none py-1.5 relative ${
+    return `text-[13px] font-medium transition-colors duration-150 cursor-pointer select-none py-1.5 relative ${
       isActive
         ? 'text-[#F4F7FA] after:content-[""] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-[#25D3C0] after:rounded-full'
         : 'text-[#98A4B5] hover:text-[#F4F7FA]'
@@ -59,12 +59,12 @@ export default function Navbar() {
   return (
     <>
       {/* Top Announcement Bar */}
-      <div className="bg-[#0B0F14] text-[#98A4B5] text-[10px] sm:text-[11px] font-semibold py-1.5 sm:py-2 px-3 sm:px-4 text-center tracking-wider uppercase border-b border-[#27313D]">
+      <div className="bg-[#0B0F14] text-[#98A4B5] text-[11px] font-medium py-1.5 px-3 sm:px-4 text-center border-b border-[#27313D]">
         <div className="max-w-[1240px] mx-auto flex items-center justify-center gap-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#25D3C0] animate-pulse shrink-0" />
+          <span className="w-1.5 h-1.5 rounded-full bg-[#25D3C0] shrink-0" />
           <span className="text-[#98A4B5] truncate">
-            <span className="hidden sm:inline">⚡ Instant Digital Delivery • Verified 24/7 Escrow Protection • Official ValorVault Store</span>
-            <span className="sm:hidden">⚡ Instant Digital Delivery • 24/7 Escrow Protection</span>
+            <span className="hidden sm:inline">Verified escrow on every trade • 48-hour inspection guarantee • Automated vault release</span>
+            <span className="sm:hidden">Verified escrow • 48h inspection guarantee</span>
           </span>
         </div>
       </div>
