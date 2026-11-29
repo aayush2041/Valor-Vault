@@ -34,15 +34,15 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="bg-[#10141D] min-h-[80vh] flex items-center justify-center px-4 py-12 sm:py-16 text-[#F7FAFC]">
-      <div className="w-full max-w-md bg-[#171D2A] border border-[#263143] rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl">
+    <div className="bg-[#09090B] min-h-[80vh] flex items-center justify-center px-4 py-12 sm:py-16 text-[#FAFAFA]">
+      <div className="w-full max-w-md bg-[#101013] border border-[#232326] rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl">
         {/* Brand Emblem & Heading */}
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#1F2737] text-[#FFB800] border border-[#263143] mb-2 shadow-md">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#17171B] text-[#E3AF35] border border-[#232326] mb-2 shadow-md">
             <Lock className="w-6 h-6" />
           </div>
-          <h1 className="text-2xl font-black text-[#F7FAFC] tracking-tight">Welcome Back</h1>
-          <p className="text-xs text-[#718096] leading-relaxed max-w-xs mx-auto">
+          <h1 className="text-2xl font-black text-[#FAFAFA] tracking-tight">Welcome Back</h1>
+          <p className="text-xs text-[#64666A] leading-relaxed max-w-xs mx-auto">
             Login to your ValorVault account to manage orders and access your digital vault.
           </p>
         </div>
@@ -50,7 +50,7 @@ export default function LoginPage() {
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           <div className="form-group">
-            <label htmlFor="login-email-input" className="block text-[#94A3B8] font-bold">
+            <label htmlFor="login-email-input" className="block text-[#9D9DA8] font-bold">
               Email Address
             </label>
             <div className="input-wrapper has-leading-icon">
@@ -72,13 +72,13 @@ export default function LoginPage() {
 
           <div className="form-group">
             <div className="flex justify-between items-center">
-              <label htmlFor="login-password-input" className="text-[#94A3B8] font-bold">
+              <label htmlFor="login-password-input" className="text-[#9D9DA8] font-bold">
                 Password
               </label>
               <button
                 type="button"
                 onClick={() => addToast('Please reach out via the Support Desk to reset your password.', 'info')}
-                className="text-[11px] text-[#FFB800] hover:underline font-bold cursor-pointer"
+                className="text-[11px] text-[#E3AF35] hover:underline font-bold cursor-pointer"
               >
                 Forgot?
               </button>
@@ -120,11 +120,11 @@ export default function LoginPage() {
           </div>
         </form>
 
-        <div className="pt-2 border-t border-[#263143] text-center text-xs text-[#718096]">
+        <div className="pt-2 border-t border-[#232326] text-center text-xs text-[#64666A]">
           <span>Don't have an account? </span>
           <button
             onClick={() => navigate('signup')}
-            className="text-[#FFB800] font-bold hover:underline cursor-pointer"
+            className="text-[#E3AF35] font-bold hover:underline cursor-pointer"
           >
             Create an Account
           </button>

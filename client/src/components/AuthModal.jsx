@@ -62,11 +62,11 @@ export default function AuthModal() {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-150 overflow-y-auto">
-      <div className="relative w-full max-w-[420px] max-h-[calc(100dvh-1.5rem)] bg-[#171D2A] border border-[#263143] rounded-2xl shadow-2xl p-4 sm:p-6 text-[#F7FAFC] flex flex-col my-auto overflow-hidden">
+      <div className="relative w-full max-w-[420px] max-h-[calc(100dvh-1.5rem)] bg-[#101013] border border-[#232326] rounded-2xl shadow-2xl p-4 sm:p-6 text-[#FAFAFA] flex flex-col my-auto overflow-hidden">
         {/* Close Button: safely positioned with clear spacing away from heading */}
         <button
           onClick={() => setAuthModalOpen(false)}
-          className="absolute top-3.5 right-3.5 p-2 rounded-xl text-[#718096] hover:text-[#F7FAFC] hover:bg-[#1F2737] transition cursor-pointer z-20"
+          className="absolute top-3.5 right-3.5 p-2 rounded-xl text-[#64666A] hover:text-[#FAFAFA] hover:bg-[#17171B] transition cursor-pointer z-20"
           aria-label="Close"
         >
           <X className="w-5 h-5" />
@@ -76,13 +76,13 @@ export default function AuthModal() {
         <div className="overflow-y-auto overflow-x-hidden pr-0.5 space-y-4 sm:space-y-4.5 flex-1">
           {/* Brand & Header */}
           <div className="text-center space-y-1 pt-1 px-8">
-            <div className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#1F2737] text-[#FFB800] border border-[#263143] mb-0.5">
+            <div className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#17171B] text-[#E3AF35] border border-[#232326] mb-0.5">
               <Lock className="w-5 h-5" />
             </div>
-            <h2 className="text-xl sm:text-2xl font-black text-[#F7FAFC] tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-black text-[#FAFAFA] tracking-tight">
               {authModalMode === 'login' ? 'Welcome Back' : 'Create an Account'}
             </h2>
-            <p className="text-xs text-[#718096] leading-relaxed max-w-xs mx-auto">
+            <p className="text-xs text-[#64666A] leading-relaxed max-w-xs mx-auto">
               {authModalMode === 'login'
                 ? 'Sign in to access your digital vault and manage orders.'
                 : 'Sign up to purchase verified accounts and digital gaming products.'}
@@ -90,14 +90,14 @@ export default function AuthModal() {
           </div>
 
           {/* Mode Toggle Tabs: equal 50/50 grid, guaranteed alignment */}
-          <div className="grid grid-cols-2 bg-[#10141D] border border-[#263143] rounded-xl p-1 gap-1">
+          <div className="grid grid-cols-2 bg-[#09090B] border border-[#232326] rounded-xl p-1 gap-1">
             <button
               type="button"
               onClick={() => setAuthModalMode('login')}
               className={`py-2 text-xs font-bold rounded-lg transition cursor-pointer text-center ${
                 authModalMode === 'login'
-                  ? 'bg-[#1F2737] text-[#F7FAFC] shadow-xs border border-[#263143]'
-                  : 'text-[#718096] hover:text-[#F7FAFC]'
+                  ? 'bg-[#17171B] text-[#FAFAFA] shadow-xs border border-[#232326]'
+                  : 'text-[#64666A] hover:text-[#FAFAFA]'
               }`}
             >
               Sign In
@@ -107,8 +107,8 @@ export default function AuthModal() {
               onClick={() => setAuthModalMode('signup')}
               className={`py-2 text-xs font-bold rounded-lg transition cursor-pointer text-center ${
                 authModalMode === 'signup'
-                  ? 'bg-[#1F2737] text-[#F7FAFC] shadow-xs border border-[#263143]'
-                  : 'text-[#718096] hover:text-[#F7FAFC]'
+                  ? 'bg-[#17171B] text-[#FAFAFA] shadow-xs border border-[#232326]'
+                  : 'text-[#64666A] hover:text-[#FAFAFA]'
               }`}
             >
               Register
@@ -120,7 +120,7 @@ export default function AuthModal() {
             {authModalMode === 'signup' && (
               <>
                 <div className="form-group">
-                  <label htmlFor="auth-modal-name" className="block text-xs font-semibold text-[#94A3B8]">
+                  <label htmlFor="auth-modal-name" className="block text-xs font-semibold text-[#9D9DA8]">
                     Full Name
                   </label>
                   <div className="input-wrapper has-leading-icon">
@@ -140,7 +140,7 @@ export default function AuthModal() {
                 </div>
 
                 <div className="form-group">
-                  <label htmlFor="auth-modal-phone" className="block text-xs font-semibold text-[#94A3B8]">
+                  <label htmlFor="auth-modal-phone" className="block text-xs font-semibold text-[#9D9DA8]">
                     Phone Number
                   </label>
                   <div className="input-wrapper has-leading-icon">
@@ -162,7 +162,7 @@ export default function AuthModal() {
             )}
 
             <div className="form-group">
-              <label htmlFor="auth-modal-email" className="block text-xs font-semibold text-[#94A3B8]">
+              <label htmlFor="auth-modal-email" className="block text-xs font-semibold text-[#9D9DA8]">
                 Email Address
               </label>
               <div className="input-wrapper has-leading-icon">
@@ -182,7 +182,7 @@ export default function AuthModal() {
             </div>
 
             <div className="form-group">
-              <label htmlFor="auth-modal-password" className="block text-xs font-semibold text-[#94A3B8]">
+              <label htmlFor="auth-modal-password" className="block text-xs font-semibold text-[#9D9DA8]">
                 Password
               </label>
               <div className="input-wrapper has-leading-icon has-trailing-action">
@@ -211,7 +211,7 @@ export default function AuthModal() {
 
             {authModalMode === 'signup' && (
               <div className="form-group">
-                <label htmlFor="auth-modal-confirm-password" className="block text-xs font-semibold text-[#94A3B8]">
+                <label htmlFor="auth-modal-confirm-password" className="block text-xs font-semibold text-[#9D9DA8]">
                   Confirm Password
                 </label>
                 <div className="input-wrapper has-leading-icon has-trailing-action">
@@ -245,7 +245,7 @@ export default function AuthModal() {
               className="w-full btn-primary py-3 mt-1.5 text-xs uppercase font-extrabold tracking-wider flex items-center justify-center gap-2"
             >
               {loading ? (
-                <div className="w-5 h-5 border-2 border-[#10141D] border-t-transparent rounded-full animate-spin" />
+                <div className="w-5 h-5 border-2 border-[#09090B] border-t-transparent rounded-full animate-spin" />
               ) : (
                 <>
                   <span>{authModalMode === 'login' ? 'Sign In' : 'Create Account'}</span>
@@ -255,13 +255,13 @@ export default function AuthModal() {
             </button>
           </form>
 
-          <div className="text-center pt-2 border-t border-[#263143]">
-            <p className="text-xs text-[#718096]">
+          <div className="text-center pt-2 border-t border-[#232326]">
+            <p className="text-xs text-[#64666A]">
               {authModalMode === 'login' ? "Don't have an account? " : 'Already registered? '}
               <button
                 type="button"
                 onClick={() => setAuthModalMode(authModalMode === 'login' ? 'signup' : 'login')}
-                className="text-[#FFB800] hover:text-[#FFA000] font-bold cursor-pointer"
+                className="text-[#E3AF35] hover:text-[#D19D28] font-bold cursor-pointer"
               >
                 {authModalMode === 'login' ? 'Sign Up' : 'Sign In'}
               </button>

@@ -61,14 +61,14 @@ export default function ProductCard({
   return (
     <div
       onClick={() => navigate('product', { id: product.id })}
-      className="group relative bg-[#171D2A] border border-[#263143] hover:border-[#FFB800] rounded-xl transition-colors duration-150 flex flex-col cursor-pointer select-none overflow-hidden"
+      className="group relative bg-[#101013] border border-[#232326] hover:border-[#E3AF35] rounded-xl transition-colors duration-150 flex flex-col cursor-pointer select-none overflow-hidden"
     >
       {/* Product Image Container with Enforced 16:10 Ratio & Skeleton Loader */}
-      <div className="relative w-full aspect-[16/10] bg-[#10141D] overflow-hidden flex items-center justify-center">
+      <div className="relative w-full aspect-[16/10] bg-[#09090B] overflow-hidden flex items-center justify-center">
         {/* Shimmer skeleton before image resolves */}
         {!imgLoaded && (
-          <div className="absolute inset-0 bg-[#1F2737] animate-pulse flex items-center justify-center">
-            <span className="w-8 h-8 rounded-full border-2 border-[#263143] border-t-[#FFB800] animate-spin" />
+          <div className="absolute inset-0 bg-[#17171B] animate-pulse flex items-center justify-center">
+            <span className="w-8 h-8 rounded-full border-2 border-[#232326] border-t-[#E3AF35] animate-spin" />
           </div>
         )}
 
@@ -91,7 +91,7 @@ export default function ProductCard({
 
         {/* Top Left: Eldorado Instant Delivery Tag */}
         <div className="absolute top-2.5 left-2.5 z-10 pointer-events-none">
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-[#10141D]/90 text-[#10B981] border border-[#263143] shadow-xs">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-[#09090B]/90 text-[#10B981] border border-[#232326] shadow-xs">
             <Zap className="w-3 h-3 text-[#10B981] fill-[#10B981]" />
             <span>Instant</span>
           </span>
@@ -104,13 +104,13 @@ export default function ProductCard({
             aria-label={isFavorited ? 'Remove from wishlist' : 'Add to wishlist'}
             className={`w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-md transition-colors duration-150 cursor-pointer shadow-xs ${
               isFavorited
-                ? 'bg-[#EF4444]/20 text-[#EF4444] border border-[#EF4444]/40'
-                : 'bg-[#10141D]/85 hover:bg-[#10141D] text-[#64748B] hover:text-[#EF4444] border border-[#263143]'
+                ? 'bg-[#FF6467]/20 text-[#FF6467] border border-[#FF6467]/40'
+                : 'bg-[#09090B]/85 hover:bg-[#09090B] text-[#64666A] hover:text-[#FF6467] border border-[#232326]'
             }`}
           >
             <Heart
               className={`w-4 h-4 ${
-                isFavorited ? 'fill-[#EF4444]' : ''
+                isFavorited ? 'fill-[#FF6467]' : ''
               }`}
             />
           </button>
@@ -123,15 +123,15 @@ export default function ProductCard({
           {/* Category & Status & Rating Row */}
           <div className="flex items-center justify-between gap-2 mb-1.5">
             <div className="flex items-center gap-1.5 truncate">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#64748B] truncate">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#64666A] truncate">
                 {categoryLabel}
               </span>
               {isOutOfStock ? (
-                <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#EF4444]/10 text-[#EF4444] border border-[#EF4444]/20">
+                <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#FF6467]/10 text-[#FF6467] border border-[#FF6467]/20">
                   Sold Out
                 </span>
               ) : isSale && discountPercent > 0 ? (
-                <span className="text-[9px] font-bold tracking-wider px-1.5 py-0.5 rounded bg-[#FFB800]/10 text-[#FFB800] border border-[#FFB800]/20">
+                <span className="text-[9px] font-bold tracking-wider px-1.5 py-0.5 rounded bg-[#E3AF35]/10 text-[#E3AF35] border border-[#E3AF35]/20">
                   -{discountPercent}%
                 </span>
               ) : isLowStock ? (
@@ -140,14 +140,14 @@ export default function ProductCard({
                 </span>
               ) : null}
             </div>
-            <div className="flex items-center gap-1 text-[11px] font-bold text-[#FFB800] shrink-0">
-              <Star className="w-3 h-3 fill-[#FFB800] text-[#FFB800]" />
+            <div className="flex items-center gap-1 text-[11px] font-bold text-[#E3AF35] shrink-0">
+              <Star className="w-3 h-3 fill-[#E3AF35] text-[#E3AF35]" />
               <span>4.9</span>
             </div>
           </div>
 
           {/* Product Name */}
-          <h3 className="font-heading font-bold text-[14px] sm:text-[15px] text-[#F7FAFC] group-hover:text-[#FFB800] transition-colors line-clamp-2 leading-snug">
+          <h3 className="font-heading font-bold text-[14px] sm:text-[15px] text-[#FAFAFA] group-hover:text-[#E3AF35] transition-colors line-clamp-2 leading-snug">
             {product.name || product.title}
           </h3>
 
@@ -159,13 +159,13 @@ export default function ProductCard({
         </div>
 
         {/* Pricing & CTA */}
-        <div className="mt-3.5 pt-3 border-t border-[#263143] flex items-center justify-between gap-2">
+        <div className="mt-3.5 pt-3 border-t border-[#232326] flex items-center justify-between gap-2">
           <div className="flex items-baseline gap-1.5">
-            <span className="font-heading font-extrabold text-[17px] text-[#FFB800] font-mono tabular-nums">
+            <span className="font-heading font-extrabold text-[17px] text-[#E3AF35] font-mono tabular-nums">
               ₹{priceNum.toLocaleString('en-IN')}
             </span>
             {isSale && (
-              <span className="text-[12px] text-[#64748B] line-through font-medium">
+              <span className="text-[12px] text-[#64666A] line-through font-medium">
                 ₹{originalPriceNum.toLocaleString('en-IN')}
               </span>
             )}
@@ -176,7 +176,7 @@ export default function ProductCard({
             <button
               disabled
               onClick={(e) => e.stopPropagation()}
-              className="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1F2737] text-[#64748B] cursor-not-allowed border border-[#263143]"
+              className="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#17171B] text-[#64666A] cursor-not-allowed border border-[#232326]"
               title="Sold Out"
               aria-label={`${product.name || product.title} is currently sold out`}
             >
@@ -188,19 +188,19 @@ export default function ProductCard({
               aria-label={added ? `Added ${product.name || product.title} to cart` : `Add ${product.name || product.title} to cart`}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors duration-150 flex items-center gap-1.5 cursor-pointer min-h-[34px] ${
                 added
-                  ? 'bg-[#10B981] text-[#10141D]'
-                  : 'bg-[#1F2737] hover:bg-[#FFB800] text-[#F7FAFC] hover:text-[#10141D] border border-[#263143] hover:border-[#FFB800]'
+                  ? 'bg-[#10B981] text-[#09090B]'
+                  : 'bg-[#17171B] hover:bg-[#E3AF35] text-[#FAFAFA] hover:text-[#09090B] border border-[#232326] hover:border-[#E3AF35]'
               }`}
               title="Add to Cart"
             >
               {added ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-[#10141D]" />
-                  <span className="text-[#10141D]">Added</span>
+                  <Check className="w-3.5 h-3.5 text-[#09090B]" />
+                  <span className="text-[#09090B]">Added</span>
                 </>
               ) : (
                 <>
-                  <ShoppingBag className="w-3.5 h-3.5 text-[#FFB800] group-hover:text-[#10141D]" />
+                  <ShoppingBag className="w-3.5 h-3.5 text-[#E3AF35] group-hover:text-[#09090B]" />
                   <span>Buy</span>
                 </>
               )}
