@@ -246,6 +246,40 @@ app.use('/uploads', express.static(uploadsDir, {
 // High-Performance On-The-Fly WebP / Optimized Image Delivery Endpoint
 app.get('/api/images/optimized', handleOptimizedImage);
 
+// Lightweight Version & Deployment Status Endpoint
+app.get('/api/version', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
+
+  const clientDist = path.resolve(__dirname, '../client/dist');
+  const versionFile = path.join(clientDist, 'version.json');
+  let buildInfo = {};
+  if (fs.existsSync(versionFile)) {
+    try {
+      buildInfo = JSON.parse(fs.readFileSync(versionFile, 'utf8'));
+    } catch (_) {}
+  }
+
+  const commit = process.env.RENDER_GIT_COMMIT || buildInfo.commit || 'development';
+  const indexPath = path.join(clientDist, 'index.html');
+  const frontendBuildExists = fs.existsSync(indexPath);
+  const buildTime = buildInfo.buildTime || (frontendBuildExists ? fs.statSync(indexPath).mtime.toISOString() : null);
+
+  res.json({
+    success: true,
+    service: 'valorvault-web',
+    version: buildInfo.version || '1.0.0',
+    commit: commit ? commit.slice(0, 12) : 'unknown',
+    buildTime: buildTime || 'unknown',
+    nodeVersion: process.version,
+    environment: process.env.NODE_ENV || 'development',
+    frontendBuildExists,
+    frontendBuildPath: clientDist,
+    uptimeSeconds: Math.floor(process.uptime())
+  });
+});
+
 // Multer Storage Configuration
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
@@ -4421,30 +4455,61 @@ app.get('/sitemap.xml', (req, res) => {
   }
 });
 
-// Serve Client Static Build if present
-const clientDist = path.join(__dirname, '../client/dist');
-if (fs.existsSync(clientDist)) {
-  // Static assets (hashed js/css/images) can be cached, but index.html must NEVER be cached
+// Serve Client Static Build
+const clientDist = path.resolve(__dirname, '../client/dist');
+const indexPath = path.join(clientDist, 'index.html');
+const hasFrontendBuild = fs.existsSync(indexPath);
+
+if (process.env.NODE_ENV === 'production' && !hasFrontendBuild) {
+  console.error('❌ FATAL DEPLOYMENT ERROR: Frontend build missing in production!');
+  console.error(`Expected static bundle at: ${indexPath}`);
+  console.error('Please verify that the Render build command includes "npm run build".');
+  // Exit in production so Render deployment fails explicitly instead of serving a dead page
+  process.exit(1);
+}
+
+if (hasFrontendBuild) {
+  // 1. Serve Vite hashed assets in /assets/ with 1-year immutable caching
+  app.use('/assets', express.static(path.join(clientDist, 'assets'), {
+    maxAge: '1y',
+    immutable: true,
+    index: false
+  }));
+
+  // 2. Serve remaining root static files with explicit no-cache on HTML and short cache on others
   app.use(express.static(clientDist, {
-    maxAge: '1h',
+    maxAge: 0,
     etag: true,
     setHeaders: (res, filePath) => {
       if (filePath.endsWith('.html')) {
-        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0');
         res.setHeader('Pragma', 'no-cache');
         res.setHeader('Expires', '0');
+        res.setHeader('Surrogate-Control', 'no-store');
+      } else if (filePath.includes('/assets/') || filePath.includes(`${path.sep}assets${path.sep}`)) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      } else {
+        res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
       }
     }
   }));
+
+  // 3. SPA Fallback (Only for GET/HEAD; ignore API and upload routes)
   app.use((req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      return next();
+    }
     if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) {
       return next();
     }
-    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0');
     res.setHeader('Pragma', 'no-cache');
     res.setHeader('Expires', '0');
-    res.sendFile(path.join(clientDist, 'index.html'));
+    res.setHeader('Surrogate-Control', 'no-store');
+    res.sendFile(indexPath);
   });
+} else {
+  console.warn(`⚠️ Warning: No frontend build found at ${clientDist}. Client static files will not be served.`);
 }
 
 // Global Error Handler Middleware (Prevents stack trace leaks & handles upload errors)
@@ -4459,7 +4524,17 @@ app.use((err, req, res, next) => {
 // Start Server
 if (process.env.NODE_ENV !== 'test') {
   app.listen(PORT, '0.0.0.0', () => {
+    const versionFile = path.join(clientDist, 'version.json');
+    let buildInfo = {};
+    if (fs.existsSync(versionFile)) {
+      try {
+        buildInfo = JSON.parse(fs.readFileSync(versionFile, 'utf8'));
+      } catch (_) {}
+    }
+    const commit = (process.env.RENDER_GIT_COMMIT || buildInfo.commit || 'development').slice(0, 12);
     console.log(`🛡️ ValorVault backend running on port ${PORT}`);
+    console.log(`📦 Frontend status: ${hasFrontendBuild ? 'LOADED from ' + clientDist : 'NOT FOUND'}`);
+    console.log(`🔖 Version: ${buildInfo.version || '1.0.0'} | Commit: ${commit} | Built: ${buildInfo.buildTime || 'N/A'}`);
     warmProductImageCache(db).catch(err => {
       console.warn('[Server] Background image warming notice:', err.message);
     });
