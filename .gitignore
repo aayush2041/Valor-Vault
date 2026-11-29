@@ -29,18 +29,8 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-# Database & Uploads for local development (optional)
+# Database WAL & Cache
 *.db-shm
 *.db-wal
-# server/database.sqlite
-# server/uploads/*
-!server/uploads/.gitkeep
-
-# Temporary / Scratch Files
-scratch/
-backups/
-*.sqlite3
-scraped_shopify.html
-test-workflow.js
-
 server/uploads/cache/
+*.sqlite3
