@@ -88,25 +88,25 @@ export default function LegalPage() {
   const currentContent = contentMap[pageType] || contentMap.terms;
 
   return (
-    <div className="bg-[#0B0F14] min-h-screen py-10 text-[#F4F7FA]">
+    <div className="bg-[#10141D] min-h-screen py-10 text-[#F7FAFC]">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Breadcrumb */}
         <div className="flex items-center space-x-2 text-xs text-[#718096]">
-          <span onClick={() => navigate('home')} className="hover:text-[#25D3C0] cursor-pointer transition">
+          <span onClick={() => navigate('home')} className="hover:text-[#FFB800] cursor-pointer transition">
             Home
           </span>
           <ChevronRight className="w-3.5 h-3.5" />
-          <span className="text-[#F4F7FA] font-bold">{currentContent.title}</span>
+          <span className="text-[#F7FAFC] font-bold">{currentContent.title}</span>
         </div>
 
         {/* Content Card */}
-        <div className="bg-[#141A22] rounded-2xl border border-[#27313D] p-8 sm:p-12 shadow-xl space-y-8">
-          <div className="border-b border-[#27313D] pb-6 space-y-2">
-            <div className="inline-flex items-center space-x-2 bg-[#25D3C0]/15 border border-[#25D3C0]/30 text-[#25D3C0] px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
+        <div className="bg-[#171D2A] rounded-2xl border border-[#263143] p-8 sm:p-12 shadow-xl space-y-8">
+          <div className="border-b border-[#263143] pb-6 space-y-2">
+            <div className="inline-flex items-center space-x-2 bg-[#FFB800]/15 border border-[#FFB800]/30 text-[#FFB800] px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
               <FileText className="w-3.5 h-3.5" />
               <span>Legal Documentation</span>
             </div>
-            <h1 className="text-3xl font-heading font-extrabold uppercase text-[#F4F7FA] tracking-tight">
+            <h1 className="text-3xl font-heading font-extrabold uppercase text-[#F7FAFC] tracking-tight">
               {currentContent.title}
             </h1>
             <p className="text-xs text-[#718096]">Last Updated: {currentContent.lastUpdated}</p>
@@ -115,14 +115,14 @@ export default function LegalPage() {
           <div className="space-y-6 text-xs sm:text-sm text-[#718096] leading-relaxed font-sans">
             {currentContent.sections.map((sec, idx) => (
               <div key={idx} className="space-y-2">
-                <h2 className="text-base font-heading font-bold text-[#F4F7FA] uppercase tracking-tight">{sec.heading}</h2>
-                <p className="text-[#98A4B5] leading-relaxed">{sec.body}</p>
+                <h2 className="text-base font-heading font-bold text-[#F7FAFC] uppercase tracking-tight">{sec.heading}</h2>
+                <p className="text-[#94A3B8] leading-relaxed">{sec.body}</p>
               </div>
             ))}
           </div>
 
-          <div className="pt-6 border-t border-[#27313D] flex items-center space-x-2 text-xs text-[#718096]">
-            <ShieldCheck className="w-4 h-4 text-[#25D3C0]" />
+          <div className="pt-6 border-t border-[#263143] flex items-center space-x-2 text-xs text-[#718096]">
+            <ShieldCheck className="w-4 h-4 text-[#FFB800]" />
             <span>Official Policy published by ValorVault Legal Compliance Division.</span>
           </div>
         </div>

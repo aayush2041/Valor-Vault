@@ -865,13 +865,13 @@ export default function AdminDashboardPage() {
 
   if (!currentUser || currentUser.role !== 'admin') {
     return (
-      <div className="bg-[#0B0F14] min-h-[90vh] flex items-center justify-center px-4 py-16 text-white selection:bg-[#25D3C0] selection:text-[#0B0F14] font-sans">
-        <div className="w-full max-w-md bg-[#141A22] border border-[#27313D] rounded-3xl p-8 space-y-6 shadow-2xl relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-48 h-48 bg-[#25D3C0]/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="bg-[#10141D] min-h-[90vh] flex items-center justify-center px-4 py-16 text-white selection:bg-[#FFB800] selection:text-[#10141D] font-sans">
+        <div className="w-full max-w-md bg-[#171D2A] border border-[#263143] rounded-3xl p-8 space-y-6 shadow-2xl relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-48 h-48 bg-[#FFB800]/10 rounded-full blur-3xl pointer-events-none" />
 
           {/* Header */}
           <div className="text-center space-y-2 relative z-10">
-            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#25D3C0]/150/15 text-[#25D3C0] border border-[#25D3C0]/30 mb-2 shadow-lg">
+            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#FFB800]/150/15 text-[#FFB800] border border-[#FFB800]/30 mb-2 shadow-lg">
               <Lock className="w-7 h-7" />
             </div>
             <h1 className="text-2xl font-black uppercase tracking-tight text-white font-heading">
@@ -893,7 +893,7 @@ export default function AdminDashboardPage() {
           {/* Form */}
           <form onSubmit={handleAdminAuth} className="space-y-4 text-xs relative z-10">
             <div>
-              <label className="block text-[#98A4B5] mb-1.5 font-bold uppercase tracking-wider text-[11px]">
+              <label className="block text-[#94A3B8] mb-1.5 font-bold uppercase tracking-wider text-[11px]">
                 Admin Email
               </label>
               <div className="relative">
@@ -904,13 +904,13 @@ export default function AdminDashboardPage() {
                   value={adminEmail}
                   onChange={(e) => setAdminEmail(e.target.value)}
                   placeholder="Enter admin email"
-                  className="w-full pl-10 pr-3.5 py-3 rounded-xl bg-[#202936] border border-[#27313D] focus:border-[#25D3C0] text-white outline-none transition placeholder-[#718096]"
+                  className="w-full pl-10 pr-3.5 py-3 rounded-xl bg-[#1F2737] border border-[#263143] focus:border-[#FFB800] text-white outline-none transition placeholder-[#718096]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-[#98A4B5] mb-1.5 font-bold uppercase tracking-wider text-[11px]">
+              <label className="block text-[#94A3B8] mb-1.5 font-bold uppercase tracking-wider text-[11px]">
                 Master Password
               </label>
               <div className="relative">
@@ -921,7 +921,7 @@ export default function AdminDashboardPage() {
                   value={adminPassword}
                   onChange={(e) => setAdminPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="w-full pl-10 pr-3.5 py-3 rounded-xl bg-[#202936] border border-[#27313D] focus:border-[#25D3C0] text-white outline-none transition placeholder-[#718096]"
+                  className="w-full pl-10 pr-3.5 py-3 rounded-xl bg-[#1F2737] border border-[#263143] focus:border-[#FFB800] text-white outline-none transition placeholder-[#718096]"
                 />
               </div>
             </div>
@@ -929,14 +929,14 @@ export default function AdminDashboardPage() {
             <button
               type="submit"
               disabled={authLoading}
-              className="w-full py-3.5 px-4 rounded-xl bg-[#25D3C0] hover:bg-[#32E2CE] text-[#0B0F14] font-extrabold text-xs transition shadow-lg flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 mt-2"
+              className="w-full py-3.5 px-4 rounded-xl bg-[#FFB800] hover:bg-[#FFA000] text-[#10141D] font-extrabold text-xs transition shadow-lg flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 mt-2"
             >
               <span>{authLoading ? 'Verifying Credentials...' : 'Authenticate & Unlock Vault'}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
 
-          <div className="text-center pt-2 border-t border-[#27313D] relative z-10">
+          <div className="text-center pt-2 border-t border-[#263143] relative z-10">
             <button
               type="button"
               onClick={() => navigate('home')}
@@ -951,21 +951,21 @@ export default function AdminDashboardPage() {
   }
 
   return (
-    <div className="bg-[#0B0F14] min-h-screen py-8 text-[#F4F7FA]">
+    <div className="bg-[#10141D] min-h-screen py-8 text-[#F7FAFC]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         {/* Top Header */}
-        <div className="bg-[#141A22] rounded-3xl border border-[#27313D] p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="bg-[#171D2A] rounded-3xl border border-[#263143] p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-[#25D3C0] uppercase tracking-wider">
+              <span className="text-xs font-bold text-[#FFB800] uppercase tracking-wider">
                 VALORVAULT MASTER ADMIN CONSOLE
               </span>
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-[#F4F7FA] tracking-tight mt-1">
+            <h1 className="text-2xl sm:text-3xl font-black text-[#F7FAFC] tracking-tight mt-1">
               Command Center
             </h1>
-            <p className="text-xs text-[#98A4B5] mt-0.5">
+            <p className="text-xs text-[#94A3B8] mt-0.5">
               Payment Verification, Manual Escrow Fulfillment, Inventory Vault & Compliance Desk
             </p>
           </div>
@@ -973,13 +973,13 @@ export default function AdminDashboardPage() {
           <div className="flex items-center gap-3">
             <button
               onClick={() => loadAllAdminData()}
-              className="px-4 py-2.5 rounded-xl bg-[#0B0F14] hover:bg-[#202936] text-[#F4F7FA] text-xs font-bold border border-[#27313D] transition shadow-2xs cursor-pointer"
+              className="px-4 py-2.5 rounded-xl bg-[#10141D] hover:bg-[#1F2737] text-[#F7FAFC] text-xs font-bold border border-[#263143] transition shadow-2xs cursor-pointer"
             >
               Refresh Data
             </button>
             <button
               onClick={() => navigate('home')}
-              className="px-4 py-2.5 rounded-xl bg-[#25D3C0] hover:bg-[#32E2CE] text-[#0B0F14] font-extrabold text-xs font-bold transition shadow-xs cursor-pointer"
+              className="px-4 py-2.5 rounded-xl bg-[#FFB800] hover:bg-[#FFA000] text-[#10141D] font-extrabold text-xs font-bold transition shadow-xs cursor-pointer"
             >
               View Storefront
             </button>
@@ -997,7 +997,7 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Admin Navigation Tabs */}
-        <div className="flex bg-[#141A22] rounded-2xl border border-[#27313D] p-1.5 overflow-x-auto gap-1 text-xs font-bold shadow-2xs">
+        <div className="flex bg-[#171D2A] rounded-2xl border border-[#263143] p-1.5 overflow-x-auto gap-1 text-xs font-bold shadow-2xs">
           {[
             { id: 'queue', label: `Payment Queue (${verificationQueue.length})`, icon: ShieldCheck, alert: verificationQueue.length > 0 },
             { id: 'overview', label: 'Metrics Overview', icon: TrendingUp },
@@ -1018,8 +1018,8 @@ export default function AdminDashboardPage() {
                 onClick={() => setActiveTab(tab.id)}
                 className={`py-2 px-3.5 rounded-xl transition flex items-center gap-2 shrink-0 cursor-pointer ${
                   isActive
-                    ? 'bg-[#25D3C0]/15 text-[#25D3C0] border border-[#25D3C0]/30 shadow-2xs font-bold'
-                    : 'text-[#98A4B5] hover:text-[#F4F7FA] hover:bg-[#0B0F14]'
+                    ? 'bg-[#FFB800]/15 text-[#FFB800] border border-[#FFB800]/30 shadow-2xs font-bold'
+                    : 'text-[#94A3B8] hover:text-[#F7FAFC] hover:bg-[#10141D]'
                 }`}
               >
                 <Icon className="w-4 h-4" />
@@ -1038,38 +1038,38 @@ export default function AdminDashboardPage() {
             <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800 flex items-start gap-3">
               <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
               <div>
-                <span className="font-extrabold text-[#F4F7FA]">Manual Bank Verification Protocol:</span> Review the submitted UTR and transaction screenshot below. Confirm the funds reflect in the official Bank Statement or UPI Merchant App before clicking "Confirm Payment". Digital goods are immediately dispatched upon confirmation.
+                <span className="font-extrabold text-[#F7FAFC]">Manual Bank Verification Protocol:</span> Review the submitted UTR and transaction screenshot below. Confirm the funds reflect in the official Bank Statement or UPI Merchant App before clicking "Confirm Payment". Digital goods are immediately dispatched upon confirmation.
               </div>
             </div>
 
             {verificationQueue.length === 0 ? (
-              <div className="p-16 text-center rounded-3xl bg-[#141A22] border border-[#27313D] shadow-xs space-y-3">
+              <div className="p-16 text-center rounded-3xl bg-[#171D2A] border border-[#263143] shadow-xs space-y-3">
                 <div className="w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600 mx-auto">
                   <CheckCircle2 className="w-7 h-7" />
                 </div>
-                <h3 className="text-xl font-black text-[#F4F7FA]">Verification Queue is Clear</h3>
-                <p className="text-xs text-[#98A4B5]">All submitted UPI and Bank transfer orders have been verified.</p>
+                <h3 className="text-xl font-black text-[#F7FAFC]">Verification Queue is Clear</h3>
+                <p className="text-xs text-[#94A3B8]">All submitted UPI and Bank transfer orders have been verified.</p>
               </div>
             ) : (
               <div className="space-y-4">
                 {verificationQueue.map((item) => (
                   <div
                     key={item.payment_id || item.order_id}
-                    className="p-6 rounded-3xl bg-[#141A22] border-2 border-amber-300 space-y-4 shadow-sm"
+                    className="p-6 rounded-3xl bg-[#171D2A] border-2 border-amber-300 space-y-4 shadow-sm"
                   >
                     {/* Card Header */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#27313D] text-xs">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#263143] text-xs">
                       <div className="flex items-center space-x-3">
-                        <span className="font-extrabold text-sm text-[#F4F7FA]">
+                        <span className="font-extrabold text-sm text-[#F7FAFC]">
                           {item.order_number}
                         </span>
-                        <span className="text-[#98A4B5]">&bull;</span>
-                        <span className="text-[#F4F7FA] font-semibold">{item.customer_name}</span>
-                        <span className="text-[#98A4B5] font-mono text-[11px]">({item.customer_phone})</span>
+                        <span className="text-[#94A3B8]">&bull;</span>
+                        <span className="text-[#F7FAFC] font-semibold">{item.customer_name}</span>
+                        <span className="text-[#94A3B8] font-mono text-[11px]">({item.customer_phone})</span>
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#202936] text-[#F4F7FA]">
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#1F2737] text-[#F7FAFC]">
                           Method: {item.method}
                         </span>
                         <span className="text-[10px] font-black px-2.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">
@@ -1082,41 +1082,41 @@ export default function AdminDashboardPage() {
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 text-xs">
                       {/* Left: Financial Details (7 cols) */}
                       <div className="lg:col-span-7 space-y-3">
-                        <div className="p-4 rounded-2xl bg-[#0B0F14] border border-[#27313D] space-y-1">
-                          <span className="text-[10px] text-[#98A4B5] font-bold uppercase">Product Item:</span>
-                          <div className="text-sm font-extrabold text-[#F4F7FA]">{item.item_name || 'Digital Gaming Package'}</div>
-                          <div className="text-[11px] text-[#25D3C0] font-semibold capitalize">Delivery: {item.delivery_type}</div>
+                        <div className="p-4 rounded-2xl bg-[#10141D] border border-[#263143] space-y-1">
+                          <span className="text-[10px] text-[#94A3B8] font-bold uppercase">Product Item:</span>
+                          <div className="text-sm font-extrabold text-[#F7FAFC]">{item.item_name || 'Digital Gaming Package'}</div>
+                          <div className="text-[11px] text-[#FFB800] font-semibold capitalize">Delivery: {item.delivery_type}</div>
                         </div>
 
                         <div className="grid grid-cols-2 gap-3">
-                          <div className="p-3.5 rounded-2xl bg-[#0B0F14] border border-[#27313D]">
-                            <span className="text-[#98A4B5] block text-[11px] font-medium">Expected Amount</span>
-                            <span className="font-black text-xl text-[#25D3C0]">
+                          <div className="p-3.5 rounded-2xl bg-[#10141D] border border-[#263143]">
+                            <span className="text-[#94A3B8] block text-[11px] font-medium">Expected Amount</span>
+                            <span className="font-black text-xl text-[#FFB800]">
                               ₹{item.total_amount?.toLocaleString('en-IN')}
                             </span>
                           </div>
 
-                          <div className="p-3.5 rounded-2xl bg-[#25D3C0]/10 border border-[#25D3C0]/30">
-                            <span className="text-[#25D3C0] block text-[11px] font-bold">Submitted UTR / Ref ID</span>
-                            <span className="font-mono font-black text-base text-[#F4F7FA] select-all">
+                          <div className="p-3.5 rounded-2xl bg-[#FFB800]/10 border border-[#FFB800]/30">
+                            <span className="text-[#FFB800] block text-[11px] font-bold">Submitted UTR / Ref ID</span>
+                            <span className="font-mono font-black text-base text-[#F7FAFC] select-all">
                               {item.utr}
                             </span>
                           </div>
                         </div>
 
-                        <div className="text-[11px] text-[#98A4B5] pt-1">
-                          Submitted at: <span className="font-mono font-semibold text-[#F4F7FA]">{item.payment_submitted_at}</span>
+                        <div className="text-[11px] text-[#94A3B8] pt-1">
+                          Submitted at: <span className="font-mono font-semibold text-[#F7FAFC]">{item.payment_submitted_at}</span>
                         </div>
                       </div>
 
                       {/* Right: Payment Screenshot Thumbnail (5 cols) */}
                       <div className="lg:col-span-5 space-y-2">
-                        <span className="text-[#98A4B5] font-bold block text-[11px]">
+                        <span className="text-[#94A3B8] font-bold block text-[11px]">
                           Payment Screenshot / Receipt:
                         </span>
                         <div
                           onClick={() => setZoomedScreenshot(item.screenshot_url)}
-                          className="relative rounded-2xl overflow-hidden border border-[#27313D] h-36 bg-[#202936] cursor-pointer group hover:border-[#25D3C0] transition"
+                          className="relative rounded-2xl overflow-hidden border border-[#263143] h-36 bg-[#1F2737] cursor-pointer group hover:border-[#FFB800] transition"
                         >
                           <img
                             src={item.screenshot_url}
@@ -1132,15 +1132,15 @@ export default function AdminDashboardPage() {
                     </div>
 
                     {/* Actions Footer */}
-                    <div className="pt-3 border-t border-[#27313D] flex flex-wrap items-center justify-between gap-3">
-                      <span className="text-[11px] text-[#98A4B5]">
+                    <div className="pt-3 border-t border-[#263143] flex flex-wrap items-center justify-between gap-3">
+                      <span className="text-[11px] text-[#94A3B8]">
                         Has this UTR matched the merchant bank ledger?
                       </span>
 
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => handleRequestInfo(item.order_id)}
-                          className="px-3.5 py-2 rounded-xl bg-[#0B0F14] hover:bg-[#202936] border border-[#27313D] text-[#F4F7FA] text-xs font-bold transition cursor-pointer"
+                          className="px-3.5 py-2 rounded-xl bg-[#10141D] hover:bg-[#1F2737] border border-[#263143] text-[#F7FAFC] text-xs font-bold transition cursor-pointer"
                         >
                           Request Info
                         </button>
@@ -1174,18 +1174,18 @@ export default function AdminDashboardPage() {
           <div className="space-y-6">
             {/* Row 1: Revenue & Financial Performance */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="p-5 rounded-3xl bg-[#141A22] border border-[#27313D] shadow-xs space-y-1">
+              <div className="p-5 rounded-3xl bg-[#171D2A] border border-[#263143] shadow-xs space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-[#98A4B5] text-xs font-bold uppercase tracking-wider">Total Revenue</span>
-                  <DollarSign className="w-4 h-4 text-[#25D3C0]" />
+                  <span className="text-[#94A3B8] text-xs font-bold uppercase tracking-wider">Total Revenue</span>
+                  <DollarSign className="w-4 h-4 text-[#FFB800]" />
                 </div>
-                <div className="text-2xl font-black text-[#F4F7FA]">
+                <div className="text-2xl font-black text-[#F7FAFC]">
                   ₹{(stats.revenue?.total ?? stats.totalRevenue ?? 0).toLocaleString('en-IN')}
                 </div>
-                <div className="text-[10px] text-[#98A4B5]">Lifetime verified sales</div>
+                <div className="text-[10px] text-[#94A3B8]">Lifetime verified sales</div>
               </div>
 
-              <div className="p-5 rounded-3xl bg-[#141A22] border border-emerald-200 shadow-xs space-y-1">
+              <div className="p-5 rounded-3xl bg-[#171D2A] border border-emerald-200 shadow-xs space-y-1">
                 <div className="flex items-center justify-between">
                   <span className="text-emerald-700 text-xs font-bold uppercase tracking-wider">Today's Revenue</span>
                   <TrendingUp className="w-4 h-4 text-emerald-600" />
@@ -1196,26 +1196,26 @@ export default function AdminDashboardPage() {
                 <div className="text-[10px] text-emerald-700/80">Confirmed transactions today</div>
               </div>
 
-              <div className="p-5 rounded-3xl bg-[#141A22] border border-[#27313D] shadow-xs space-y-1">
+              <div className="p-5 rounded-3xl bg-[#171D2A] border border-[#263143] shadow-xs space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-[#98A4B5] text-xs font-bold uppercase tracking-wider">Last 30 Days</span>
-                  <Receipt className="w-4 h-4 text-[#25D3C0]" />
+                  <span className="text-[#94A3B8] text-xs font-bold uppercase tracking-wider">Last 30 Days</span>
+                  <Receipt className="w-4 h-4 text-[#FFB800]" />
                 </div>
-                <div className="text-2xl font-black text-[#F4F7FA]">
+                <div className="text-2xl font-black text-[#F7FAFC]">
                   ₹{(stats.revenue?.month ?? 0).toLocaleString('en-IN')}
                 </div>
-                <div className="text-[10px] text-[#98A4B5]">Rolling monthly gross</div>
+                <div className="text-[10px] text-[#94A3B8]">Rolling monthly gross</div>
               </div>
 
-              <div className="p-5 rounded-3xl bg-[#141A22] border border-[#25D3C0]/30 shadow-xs space-y-1">
+              <div className="p-5 rounded-3xl bg-[#171D2A] border border-[#FFB800]/30 shadow-xs space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-[#25D3C0] text-xs font-bold uppercase tracking-wider">Total Orders</span>
-                  <Package className="w-4 h-4 text-[#25D3C0]" />
+                  <span className="text-[#FFB800] text-xs font-bold uppercase tracking-wider">Total Orders</span>
+                  <Package className="w-4 h-4 text-[#FFB800]" />
                 </div>
-                <div className="text-2xl font-black text-[#25D3C0]">
+                <div className="text-2xl font-black text-[#FFB800]">
                   {stats.orders?.total ?? stats.totalOrders ?? orders.length}
                 </div>
-                <div className="text-[10px] text-[#98A4B5]">
+                <div className="text-[10px] text-[#94A3B8]">
                   {stats.orders?.completed ?? 0} completed &bull; {stats.orders?.processing ?? 0} processing
                 </div>
               </div>
@@ -1223,15 +1223,15 @@ export default function AdminDashboardPage() {
 
             {/* Row 2: Operational Health Counters (Customers, Inventory, Pending, Refunds/Failed) */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="p-5 rounded-3xl bg-[#141A22] border border-[#27313D] shadow-xs space-y-1">
+              <div className="p-5 rounded-3xl bg-[#171D2A] border border-[#263143] shadow-xs space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-[#98A4B5] text-xs font-bold uppercase tracking-wider">Customers</span>
+                  <span className="text-[#94A3B8] text-xs font-bold uppercase tracking-wider">Customers</span>
                   <Users className="w-4 h-4 text-blue-600" />
                 </div>
-                <div className="text-2xl font-black text-[#F4F7FA]">
+                <div className="text-2xl font-black text-[#F7FAFC]">
                   {stats.customers?.total ?? customers.length}
                 </div>
-                <div className="text-[10px] text-[#98A4B5]">
+                <div className="text-[10px] text-[#94A3B8]">
                   <span className="text-emerald-600 font-bold">{stats.customers?.active ?? customers.filter(c => c.status !== 'suspended').length} active</span>
                   {stats.customers?.suspended > 0 && (
                     <span className="text-rose-600 font-bold ml-1.5">&bull; {stats.customers.suspended} suspended</span>
@@ -1239,21 +1239,21 @@ export default function AdminDashboardPage() {
                 </div>
               </div>
 
-              <div className="p-5 rounded-3xl bg-[#141A22] border border-[#27313D] shadow-xs space-y-1">
+              <div className="p-5 rounded-3xl bg-[#171D2A] border border-[#263143] shadow-xs space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-[#98A4B5] text-xs font-bold uppercase tracking-wider">Catalog & Vault</span>
-                  <Boxes className="w-4 h-4 text-[#25D3C0]" />
+                  <span className="text-[#94A3B8] text-xs font-bold uppercase tracking-wider">Catalog & Vault</span>
+                  <Boxes className="w-4 h-4 text-[#FFB800]" />
                 </div>
-                <div className="text-2xl font-black text-[#F4F7FA]">
-                  {stats.inventory?.total_stock ?? 0} <span className="text-xs font-normal text-[#98A4B5]">in stock</span>
+                <div className="text-2xl font-black text-[#F7FAFC]">
+                  {stats.inventory?.total_stock ?? 0} <span className="text-xs font-normal text-[#94A3B8]">in stock</span>
                 </div>
-                <div className="text-[10px] text-[#98A4B5]">
+                <div className="text-[10px] text-[#94A3B8]">
                   Vault: {stats.inventory?.available_vault ?? 0} avail &bull; {stats.inventory?.sold_vault ?? 0} sold
                 </div>
               </div>
 
-              <div className={`p-5 rounded-3xl bg-[#141A22] border shadow-xs space-y-1 ${
-                (stats.inventory?.low_stock_count || 0) > 0 ? 'border-amber-300 bg-amber-50/20' : 'border-[#27313D]'
+              <div className={`p-5 rounded-3xl bg-[#171D2A] border shadow-xs space-y-1 ${
+                (stats.inventory?.low_stock_count || 0) > 0 ? 'border-amber-300 bg-amber-50/20' : 'border-[#263143]'
               }`}>
                 <div className="flex items-center justify-between">
                   <span className="text-amber-700 text-xs font-bold uppercase tracking-wider">Low Stock Alert</span>
@@ -1265,7 +1265,7 @@ export default function AdminDashboardPage() {
                 <div className="text-[10px] text-amber-800">Products near or below threshold</div>
               </div>
 
-              <div className="p-5 rounded-3xl bg-[#141A22] border border-rose-200 shadow-xs space-y-1">
+              <div className="p-5 rounded-3xl bg-[#171D2A] border border-rose-200 shadow-xs space-y-1">
                 <div className="flex items-center justify-between">
                   <span className="text-rose-700 text-xs font-bold uppercase tracking-wider">Failed / Rejected</span>
                   <ShieldAlert className="w-4 h-4 text-rose-500" />
@@ -1282,37 +1282,37 @@ export default function AdminDashboardPage() {
             {/* Row 3: Action Queues (Pending Orders & Failed Payments) */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Pending Orders Queue */}
-              <div className="p-6 rounded-3xl bg-[#141A22] border border-[#27313D] shadow-xs space-y-4">
+              <div className="p-6 rounded-3xl bg-[#171D2A] border border-[#263143] shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-base font-black text-[#F4F7FA] flex items-center gap-2">
+                    <h3 className="text-base font-black text-[#F7FAFC] flex items-center gap-2">
                       <Clock className="w-4 h-4 text-amber-500" />
                       Pending Orders Awaiting Processing
                     </h3>
-                    <p className="text-xs text-[#98A4B5]">Orders submitted requiring verification or dispatch</p>
+                    <p className="text-xs text-[#94A3B8]">Orders submitted requiring verification or dispatch</p>
                   </div>
                   <button
                     onClick={() => setActiveTab('queue')}
-                    className="text-xs font-bold text-[#25D3C0] hover:underline"
+                    className="text-xs font-bold text-[#FFB800] hover:underline"
                   >
                     View Queue &rarr;
                   </button>
                 </div>
 
                 {pendingOrdersQueue.length === 0 ? (
-                  <div className="p-6 text-center rounded-2xl bg-[#0B0F14] border border-[#27313D] text-xs text-[#98A4B5]">
+                  <div className="p-6 text-center rounded-2xl bg-[#10141D] border border-[#263143] text-xs text-[#94A3B8]">
                     No orders currently pending action. All caught up!
                   </div>
                 ) : (
                   <div className="space-y-2.5 text-xs">
                     {pendingOrdersQueue.slice(0, 5).map(po => (
-                      <div key={po.id} className="p-3.5 rounded-2xl bg-[#0B0F14] border border-[#27313D] flex items-center justify-between">
+                      <div key={po.id} className="p-3.5 rounded-2xl bg-[#10141D] border border-[#263143] flex items-center justify-between">
                         <div>
-                          <div className="font-extrabold text-[#F4F7FA]">{po.order_number}</div>
-                          <div className="text-[11px] text-[#98A4B5]">{po.customer_name} &bull; {po.customer_email}</div>
+                          <div className="font-extrabold text-[#F7FAFC]">{po.order_number}</div>
+                          <div className="text-[11px] text-[#94A3B8]">{po.customer_name} &bull; {po.customer_email}</div>
                         </div>
                         <div className="text-right">
-                          <div className="font-black text-[#25D3C0]">₹{po.total_amount?.toLocaleString('en-IN')}</div>
+                          <div className="font-black text-[#FFB800]">₹{po.total_amount?.toLocaleString('en-IN')}</div>
                           <span className="inline-block mt-0.5 text-[9px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200">
                             {po.status}
                           </span>
@@ -1324,14 +1324,14 @@ export default function AdminDashboardPage() {
               </div>
 
               {/* Failed Payments / Audits */}
-              <div className="p-6 rounded-3xl bg-[#141A22] border border-[#27313D] shadow-xs space-y-4">
+              <div className="p-6 rounded-3xl bg-[#171D2A] border border-[#263143] shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-base font-black text-[#F4F7FA] flex items-center gap-2">
+                    <h3 className="text-base font-black text-[#F7FAFC] flex items-center gap-2">
                       <ShieldX className="w-4 h-4 text-rose-500" />
                       Failed & Rejected Payments
                     </h3>
-                    <p className="text-xs text-[#98A4B5]">Unmatched UTRs or failed gateway attempts</p>
+                    <p className="text-xs text-[#94A3B8]">Unmatched UTRs or failed gateway attempts</p>
                   </div>
                   <span className="text-xs font-bold text-rose-600">
                     {stats.failed_payments?.count ?? 0} Recorded
@@ -1339,7 +1339,7 @@ export default function AdminDashboardPage() {
                 </div>
 
                 {(!stats.failed_payments?.recent || stats.failed_payments.recent.length === 0) ? (
-                  <div className="p-6 text-center rounded-2xl bg-[#0B0F14] border border-[#27313D] text-xs text-[#98A4B5]">
+                  <div className="p-6 text-center rounded-2xl bg-[#10141D] border border-[#263143] text-xs text-[#94A3B8]">
                     Zero failed payments reported recently.
                   </div>
                 ) : (
@@ -1366,45 +1366,45 @@ export default function AdminDashboardPage() {
             {/* Row 4: Best-Selling Products & Low-Stock Warnings */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Best-Selling Products */}
-              <div className="p-6 rounded-3xl bg-[#141A22] border border-[#27313D] shadow-xs space-y-4">
+              <div className="p-6 rounded-3xl bg-[#171D2A] border border-[#263143] shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-base font-black text-[#F4F7FA] flex items-center gap-2">
+                    <h3 className="text-base font-black text-[#F7FAFC] flex items-center gap-2">
                       <TrendingUp className="w-4 h-4 text-emerald-600" />
                       Top Best-Selling Products
                     </h3>
-                    <p className="text-xs text-[#98A4B5]">Products by total sales volume and gross revenue</p>
+                    <p className="text-xs text-[#94A3B8]">Products by total sales volume and gross revenue</p>
                   </div>
                   <button
                     onClick={() => setActiveTab('products')}
-                    className="text-xs font-bold text-[#25D3C0] hover:underline"
+                    className="text-xs font-bold text-[#FFB800] hover:underline"
                   >
                     View All Products &rarr;
                   </button>
                 </div>
 
                 {bestSelling.length === 0 ? (
-                  <div className="p-6 text-center rounded-2xl bg-[#0B0F14] border border-[#27313D] text-xs text-[#98A4B5]">
+                  <div className="p-6 text-center rounded-2xl bg-[#10141D] border border-[#263143] text-xs text-[#94A3B8]">
                     No sales data recorded yet.
                   </div>
                 ) : (
                   <div className="space-y-2 text-xs">
                     {bestSelling.map((prod, idx) => (
-                      <div key={prod.id} className="p-3 rounded-2xl bg-[#0B0F14] border border-[#27313D] flex items-center justify-between">
+                      <div key={prod.id} className="p-3 rounded-2xl bg-[#10141D] border border-[#263143] flex items-center justify-between">
                         <div className="flex items-center gap-3">
-                          <span className="w-6 h-6 rounded-lg bg-[#25D3C0]/15 text-[#25D3C0] border border-[#25D3C0]/30 font-black text-xs flex items-center justify-center shrink-0">
+                          <span className="w-6 h-6 rounded-lg bg-[#FFB800]/15 text-[#FFB800] border border-[#FFB800]/30 font-black text-xs flex items-center justify-center shrink-0">
                             #{idx + 1}
                           </span>
                           <div>
-                            <div className="font-extrabold text-[#F4F7FA] line-clamp-1">{prod.name}</div>
-                            <div className="text-[10px] text-[#98A4B5]">
-                              Stock left: <span className="font-semibold text-[#F4F7FA]">{prod.stock}</span>
+                            <div className="font-extrabold text-[#F7FAFC] line-clamp-1">{prod.name}</div>
+                            <div className="text-[10px] text-[#94A3B8]">
+                              Stock left: <span className="font-semibold text-[#F7FAFC]">{prod.stock}</span>
                             </div>
                           </div>
                         </div>
                         <div className="text-right">
                           <div className="font-extrabold text-emerald-700">{prod.total_sold} Sold</div>
-                          <div className="text-[10px] font-bold text-[#98A4B5]">₹{prod.total_revenue?.toLocaleString('en-IN')}</div>
+                          <div className="text-[10px] font-bold text-[#94A3B8]">₹{prod.total_revenue?.toLocaleString('en-IN')}</div>
                         </div>
                       </div>
                     ))}
@@ -1413,18 +1413,18 @@ export default function AdminDashboardPage() {
               </div>
 
               {/* Low-Stock Products Warning */}
-              <div className="p-6 rounded-3xl bg-[#141A22] border border-[#27313D] shadow-xs space-y-4">
+              <div className="p-6 rounded-3xl bg-[#171D2A] border border-[#263143] shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-base font-black text-[#F4F7FA] flex items-center gap-2">
+                    <h3 className="text-base font-black text-[#F7FAFC] flex items-center gap-2">
                       <AlertTriangle className="w-4 h-4 text-amber-500" />
                       Low-Stock Warning Board
                     </h3>
-                    <p className="text-xs text-[#98A4B5]">Products requiring urgent replenishment</p>
+                    <p className="text-xs text-[#94A3B8]">Products requiring urgent replenishment</p>
                   </div>
                   <button
                     onClick={() => setActiveTab('inventory')}
-                    className="text-xs font-bold text-[#25D3C0] hover:underline"
+                    className="text-xs font-bold text-[#FFB800] hover:underline"
                   >
                     Inventory Desk &rarr;
                   </button>
@@ -1440,7 +1440,7 @@ export default function AdminDashboardPage() {
                     {lowStockProducts.slice(0, 6).map((lp) => (
                       <div key={lp.id} className="p-3 rounded-2xl bg-amber-50/60 border border-amber-200 flex items-center justify-between">
                         <div>
-                          <div className="font-extrabold text-[#F4F7FA] line-clamp-1">{lp.name}</div>
+                          <div className="font-extrabold text-[#F7FAFC] line-clamp-1">{lp.name}</div>
                           <div className="text-[10px] text-amber-800">
                             Threshold: {lp.low_stock_threshold || 3} units &bull; SKU: {lp.sku || lp.id}
                           </div>
@@ -1453,7 +1453,7 @@ export default function AdminDashboardPage() {
                           </span>
                           <button
                             onClick={() => handleOpenInventory(lp)}
-                            className="px-2.5 py-1 rounded-lg bg-[#141A22] border border-[#27313D] hover:border-[#25D3C0] text-[#25D3C0] font-bold text-[10px] transition cursor-pointer"
+                            className="px-2.5 py-1 rounded-lg bg-[#171D2A] border border-[#263143] hover:border-[#FFB800] text-[#FFB800] font-bold text-[10px] transition cursor-pointer"
                           >
                             Restock
                           </button>
@@ -1466,15 +1466,15 @@ export default function AdminDashboardPage() {
             </div>
 
             {/* Row 5: Recent Orders Stream */}
-            <div className="p-6 rounded-3xl bg-[#141A22] border border-[#27313D] shadow-xs space-y-4">
+            <div className="p-6 rounded-3xl bg-[#171D2A] border border-[#263143] shadow-xs space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-base font-black text-[#F4F7FA]">Live Orders Stream</h3>
-                  <p className="text-xs text-[#98A4B5]">Most recent customer purchases across the storefront</p>
+                  <h3 className="text-base font-black text-[#F7FAFC]">Live Orders Stream</h3>
+                  <p className="text-xs text-[#94A3B8]">Most recent customer purchases across the storefront</p>
                 </div>
                 <button
                   onClick={() => setActiveTab('orders')}
-                  className="text-xs font-bold text-[#25D3C0] hover:underline"
+                  className="text-xs font-bold text-[#FFB800] hover:underline"
                 >
                   View All Orders ({orders.length}) &rarr;
                 </button>
@@ -1482,19 +1482,19 @@ export default function AdminDashboardPage() {
 
               <div className="space-y-2 text-xs">
                 {orders.slice(0, 6).map((o) => (
-                  <div key={o.id} className="p-3.5 rounded-2xl bg-[#0B0F14] border border-[#27313D] flex justify-between items-center hover:bg-[#202936] transition">
+                  <div key={o.id} className="p-3.5 rounded-2xl bg-[#10141D] border border-[#263143] flex justify-between items-center hover:bg-[#1F2737] transition">
                     <div>
-                      <span className="font-extrabold text-[#F4F7FA]">{o.order_number}</span>
-                      <span className="text-[#98A4B5] ml-2">&bull; {o.customer_name} ({o.customer_email})</span>
+                      <span className="font-extrabold text-[#F7FAFC]">{o.order_number}</span>
+                      <span className="text-[#94A3B8] ml-2">&bull; {o.customer_name} ({o.customer_email})</span>
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className="font-extrabold text-[#F4F7FA]">₹{o.total_amount?.toLocaleString('en-IN')}</span>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#141A22] border border-[#27313D] text-[#F4F7FA]">
+                      <span className="font-extrabold text-[#F7FAFC]">₹{o.total_amount?.toLocaleString('en-IN')}</span>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#171D2A] border border-[#263143] text-[#F7FAFC]">
                         {o.status}
                       </span>
                       <button
                         onClick={() => setSelectedOrderForDetails(o)}
-                        className="text-[#25D3C0] hover:underline font-bold text-[11px]"
+                        className="text-[#FFB800] hover:underline font-bold text-[11px]"
                       >
                         Inspect
                       </button>
@@ -1517,15 +1517,15 @@ export default function AdminDashboardPage() {
                     placeholder="Search order #, customer..."
                     value={orderSearch}
                     onChange={(e) => setOrderSearch(e.target.value)}
-                    className="w-full bg-[#141A22] border border-[#27313D] text-[#F4F7FA] rounded-xl px-3 py-2 pl-8 text-xs focus:border-[#25D3C0] outline-none"
+                    className="w-full bg-[#171D2A] border border-[#263143] text-[#F7FAFC] rounded-xl px-3 py-2 pl-8 text-xs focus:border-[#FFB800] outline-none"
                   />
-                  <Search className="w-3.5 h-3.5 text-[#98A4B5] absolute left-2.5 top-2.5" />
+                  <Search className="w-3.5 h-3.5 text-[#94A3B8] absolute left-2.5 top-2.5" />
                 </div>
 
                 <select
                   value={orderStatusFilter}
                   onChange={(e) => setOrderStatusFilter(e.target.value)}
-                  className="bg-[#141A22] border border-[#27313D] text-[#F4F7FA] rounded-xl px-3 py-2 text-xs focus:border-[#25D3C0] outline-none cursor-pointer"
+                  className="bg-[#171D2A] border border-[#263143] text-[#F7FAFC] rounded-xl px-3 py-2 text-xs focus:border-[#FFB800] outline-none cursor-pointer"
                 >
                   <option value="all">All Statuses ({orders.length})</option>
                   <option value="PENDING_PAYMENT">Pending Payment</option>
@@ -1539,9 +1539,9 @@ export default function AdminDashboardPage() {
               </div>
             </div>
 
-            <div className="overflow-x-auto rounded-3xl border border-[#27313D] bg-[#141A22] shadow-xs">
-              <table className="w-full text-left text-xs text-[#F4F7FA]">
-                <thead className="bg-[#0B0F14] text-[#98A4B5] uppercase font-bold text-[10px] border-b border-[#27313D]">
+            <div className="overflow-x-auto rounded-3xl border border-[#263143] bg-[#171D2A] shadow-xs">
+              <table className="w-full text-left text-xs text-[#F7FAFC]">
+                <thead className="bg-[#10141D] text-[#94A3B8] uppercase font-bold text-[10px] border-b border-[#263143]">
                   <tr>
                     <th className="p-4">Order #</th>
                     <th className="p-4">Customer</th>
@@ -1552,25 +1552,25 @@ export default function AdminDashboardPage() {
                     <th className="p-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#27313D]">
+                <tbody className="divide-y divide-[#263143]">
                   {filteredOrders.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="p-8 text-center text-[#98A4B5] text-xs">
+                      <td colSpan={7} className="p-8 text-center text-[#94A3B8] text-xs">
                         No orders match the current criteria.
                       </td>
                     </tr>
                   ) : filteredOrders.map((o) => (
-                    <tr key={o.id} className="hover:bg-[#0B0F14] transition">
-                      <td className="p-4 font-bold text-[#F4F7FA]">
+                    <tr key={o.id} className="hover:bg-[#10141D] transition">
+                      <td className="p-4 font-bold text-[#F7FAFC]">
                         <div>{o.order_number}</div>
-                        <span className="text-[10px] text-[#98A4B5] font-mono">{o.id}</span>
+                        <span className="text-[10px] text-[#94A3B8] font-mono">{o.id}</span>
                       </td>
                       <td className="p-4">
-                        <div className="font-bold text-[#F4F7FA]">{o.customer_name}</div>
-                        <div className="text-[10px] text-[#98A4B5]">{o.customer_email}</div>
-                        {o.customer_phone && <div className="text-[9px] text-[#98A4B5] font-mono">{o.customer_phone}</div>}
+                        <div className="font-bold text-[#F7FAFC]">{o.customer_name}</div>
+                        <div className="text-[10px] text-[#94A3B8]">{o.customer_email}</div>
+                        {o.customer_phone && <div className="text-[9px] text-[#94A3B8] font-mono">{o.customer_phone}</div>}
                       </td>
-                      <td className="p-4 font-extrabold text-[#F4F7FA]">₹{o.total_amount?.toLocaleString('en-IN')}</td>
+                      <td className="p-4 font-extrabold text-[#F7FAFC]">₹{o.total_amount?.toLocaleString('en-IN')}</td>
                       <td className="p-4 font-medium uppercase text-[11px]">{o.payment_method}</td>
                       <td className="p-4">
                         <select
@@ -1583,7 +1583,7 @@ export default function AdminDashboardPage() {
                               : o.status === 'CANCELLED' || o.status === 'PAYMENT_REJECTED'
                               ? 'bg-rose-50 text-rose-700 border-rose-200'
                               : o.status === 'PROCESSING'
-                              ? 'bg-[#25D3C0]/15 text-[#25D3C0] border-[#25D3C0]/30'
+                              ? 'bg-[#FFB800]/15 text-[#FFB800] border-[#FFB800]/30'
                               : 'bg-amber-50 text-amber-800 border-amber-200'
                           }`}
                         >
@@ -1596,13 +1596,13 @@ export default function AdminDashboardPage() {
                           <option value="PAYMENT_REJECTED">PAYMENT REJECTED</option>
                         </select>
                       </td>
-                      <td className="p-4 text-[#98A4B5] whitespace-nowrap">
+                      <td className="p-4 text-[#94A3B8] whitespace-nowrap">
                         {o.created_at ? new Date(o.created_at).toLocaleDateString() : 'Recent'}
                       </td>
                       <td className="p-4 text-right space-x-1.5 whitespace-nowrap">
                         <button
                           onClick={() => setSelectedOrderForDetails(o)}
-                          className="px-2.5 py-1 rounded-lg bg-[#25D3C0]/15 text-[#25D3C0] hover:bg-[#25D3C0] hover:text-white border border-[#25D3C0]/30/50 text-[10px] font-bold transition cursor-pointer"
+                          className="px-2.5 py-1 rounded-lg bg-[#FFB800]/15 text-[#FFB800] hover:bg-[#FFB800] hover:text-white border border-[#FFB800]/30/50 text-[10px] font-bold transition cursor-pointer"
                         >
                           Details
                         </button>
@@ -1635,29 +1635,29 @@ export default function AdminDashboardPage() {
         {activeTab === 'products' && (
           <div className="space-y-6">
             {/* Header & Primary Actions */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#27313D] pb-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#263143] pb-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-xl font-black text-[#F4F7FA]">Products & Vault Stock</h3>
-                  <span className="px-2 py-0.5 rounded-full bg-[#25D3C0]/15 text-[#25D3C0] border border-[#25D3C0]/30 font-extrabold text-[10px]">
+                  <h3 className="text-xl font-black text-[#F7FAFC]">Products & Vault Stock</h3>
+                  <span className="px-2 py-0.5 rounded-full bg-[#FFB800]/15 text-[#FFB800] border border-[#FFB800]/30 font-extrabold text-[10px]">
                     {products.length} Items
                   </span>
                 </div>
-                <p className="text-xs text-[#98A4B5] mt-0.5">
+                <p className="text-xs text-[#94A3B8] mt-0.5">
                   Manage digital asset catalog listings, stock allocations, and encrypted vault fulfillment
                 </p>
               </div>
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => loadAllAdminData()}
-                  className="p-2.5 rounded-xl border border-[#27313D] hover:bg-[#0B0F14] text-[#98A4B5] hover:text-[#F4F7FA] transition cursor-pointer"
+                  className="p-2.5 rounded-xl border border-[#263143] hover:bg-[#10141D] text-[#94A3B8] hover:text-[#F7FAFC] transition cursor-pointer"
                   title="Refresh catalog data"
                 >
                   <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
                 </button>
                 <button
                   onClick={handleOpenAddProduct}
-                  className="px-4 py-2.5 rounded-xl bg-[#25D3C0] hover:bg-[#32E2CE] text-[#0B0F14] font-extrabold font-bold text-xs flex items-center gap-1.5 transition shadow-sm hover:shadow cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-[#FFB800] hover:bg-[#FFA000] text-[#10141D] font-extrabold font-bold text-xs flex items-center gap-1.5 transition shadow-sm hover:shadow cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Add New Product</span>
@@ -1667,26 +1667,26 @@ export default function AdminDashboardPage() {
 
             {/* 1. TOP INVENTORY DASHBOARD SUMMARY STATS */}
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
-              <div className="p-4 rounded-2xl bg-[#141A22] border border-[#27313D] shadow-xs space-y-1">
-                <div className="flex items-center justify-between text-[#98A4B5]">
+              <div className="p-4 rounded-2xl bg-[#171D2A] border border-[#263143] shadow-xs space-y-1">
+                <div className="flex items-center justify-between text-[#94A3B8]">
                   <span className="text-[10px] font-bold uppercase tracking-wider">Total Listings</span>
-                  <Package className="w-4 h-4 text-[#25D3C0]" />
+                  <Package className="w-4 h-4 text-[#FFB800]" />
                 </div>
-                <div className="text-2xl font-black text-[#F4F7FA]">{displayInventoryStats.total_products}</div>
-                <p className="text-[10px] text-[#98A4B5]">Active & draft items</p>
+                <div className="text-2xl font-black text-[#F7FAFC]">{displayInventoryStats.total_products}</div>
+                <p className="text-[10px] text-[#94A3B8]">Active & draft items</p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#141A22] border border-[#27313D] shadow-xs space-y-1">
-                <div className="flex items-center justify-between text-[#98A4B5]">
+              <div className="p-4 rounded-2xl bg-[#171D2A] border border-[#263143] shadow-xs space-y-1">
+                <div className="flex items-center justify-between text-[#94A3B8]">
                   <span className="text-[10px] font-bold uppercase tracking-wider">Total Inventory</span>
-                  <Boxes className="w-4 h-4 text-[#25D3C0]" />
+                  <Boxes className="w-4 h-4 text-[#FFB800]" />
                 </div>
-                <div className="text-2xl font-black text-[#F4F7FA]">{displayInventoryStats.total_inventory}</div>
+                <div className="text-2xl font-black text-[#F7FAFC]">{displayInventoryStats.total_inventory}</div>
                 <p className="text-[10px] text-emerald-600 font-semibold">Available total units</p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#141A22] border border-[#27313D] shadow-xs space-y-1">
-                <div className="flex items-center justify-between text-[#98A4B5]">
+              <div className="p-4 rounded-2xl bg-[#171D2A] border border-[#263143] shadow-xs space-y-1">
+                <div className="flex items-center justify-between text-[#94A3B8]">
                   <span className="text-[10px] font-bold uppercase tracking-wider">Low Stock</span>
                   <AlertTriangle className="w-4 h-4 text-amber-500" />
                 </div>
@@ -1694,8 +1694,8 @@ export default function AdminDashboardPage() {
                 <p className="text-[10px] text-amber-600 font-semibold">Needs restock (1-5)</p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#141A22] border border-[#27313D] shadow-xs space-y-1">
-                <div className="flex items-center justify-between text-[#98A4B5]">
+              <div className="p-4 rounded-2xl bg-[#171D2A] border border-[#263143] shadow-xs space-y-1">
+                <div className="flex items-center justify-between text-[#94A3B8]">
                   <span className="text-[10px] font-bold uppercase tracking-wider">Out of Stock</span>
                   <XCircle className="w-4 h-4 text-rose-500" />
                 </div>
@@ -1703,35 +1703,35 @@ export default function AdminDashboardPage() {
                 <p className="text-[10px] text-rose-600 font-semibold">Depleted items (0)</p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#141A22] border border-[#27313D] shadow-xs space-y-1 col-span-2 sm:col-span-1">
-                <div className="flex items-center justify-between text-[#98A4B5]">
+              <div className="p-4 rounded-2xl bg-[#171D2A] border border-[#263143] shadow-xs space-y-1 col-span-2 sm:col-span-1">
+                <div className="flex items-center justify-between text-[#94A3B8]">
                   <span className="text-[10px] font-bold uppercase tracking-wider">Vault Stock Value</span>
                   <DollarSign className="w-4 h-4 text-emerald-600" />
                 </div>
-                <div className="text-2xl font-black text-[#F4F7FA]">
+                <div className="text-2xl font-black text-[#F7FAFC]">
                   ₹{Math.round(displayInventoryStats.total_inventory_value || 0).toLocaleString('en-IN')}
                 </div>
-                <p className="text-[10px] text-[#98A4B5]">Asset retail value</p>
+                <p className="text-[10px] text-[#94A3B8]">Asset retail value</p>
               </div>
             </div>
 
             {/* 2. SEARCH / FILTER / SORT TOOLBAR */}
-            <div className="bg-[#141A22] p-3.5 rounded-2xl border border-[#27313D] shadow-xs space-y-3">
+            <div className="bg-[#171D2A] p-3.5 rounded-2xl border border-[#263143] shadow-xs space-y-3">
               <div className="flex flex-col md:flex-row items-stretch md:items-center gap-2.5">
                 {/* Search input */}
                 <div className="relative flex-1">
-                  <Search className="w-4 h-4 text-[#98A4B5] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Search className="w-4 h-4 text-[#94A3B8] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     placeholder="Search by title, SKU, category..."
                     value={productSearch}
                     onChange={(e) => setProductSearch(e.target.value)}
-                    className="w-full pl-9 pr-8 py-2 bg-[#0B0F14] border border-[#27313D] text-[#F4F7FA] placeholder-[#98A4B5] rounded-xl text-xs focus:border-[#25D3C0] outline-none"
+                    className="w-full pl-9 pr-8 py-2 bg-[#10141D] border border-[#263143] text-[#F7FAFC] placeholder-[#94A3B8] rounded-xl text-xs focus:border-[#FFB800] outline-none"
                   />
                   {productSearch && (
                     <button
                       onClick={() => setProductSearch('')}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#98A4B5] hover:text-[#F4F7FA]"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#F7FAFC]"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -1744,7 +1744,7 @@ export default function AdminDashboardPage() {
                   <select
                     value={productCategoryFilter}
                     onChange={(e) => setProductCategoryFilter(e.target.value)}
-                    className="bg-[#0B0F14] border border-[#27313D] text-[#718096] rounded-xl px-3 py-2 text-xs font-semibold focus:border-[#25D3C0] outline-none cursor-pointer"
+                    className="bg-[#10141D] border border-[#263143] text-[#718096] rounded-xl px-3 py-2 text-xs font-semibold focus:border-[#FFB800] outline-none cursor-pointer"
                   >
                     <option value="all">All Categories ({products.length})</option>
                     {categories.map((c) => {
@@ -1761,7 +1761,7 @@ export default function AdminDashboardPage() {
                   <select
                     value={productStockFilter}
                     onChange={(e) => setProductStockFilter(e.target.value)}
-                    className="bg-[#0B0F14] border border-[#27313D] text-[#718096] rounded-xl px-3 py-2 text-xs font-semibold focus:border-[#25D3C0] outline-none cursor-pointer"
+                    className="bg-[#10141D] border border-[#263143] text-[#718096] rounded-xl px-3 py-2 text-xs font-semibold focus:border-[#FFB800] outline-none cursor-pointer"
                   >
                     <option value="all">All Stock Statuses</option>
                     <option value="in_stock">In Stock (&gt;5)</option>
@@ -1773,7 +1773,7 @@ export default function AdminDashboardPage() {
                   <select
                     value={productStatusFilter}
                     onChange={(e) => setProductStatusFilter(e.target.value)}
-                    className="bg-[#0B0F14] border border-[#27313D] text-[#718096] rounded-xl px-3 py-2 text-xs font-semibold focus:border-[#25D3C0] outline-none cursor-pointer"
+                    className="bg-[#10141D] border border-[#263143] text-[#718096] rounded-xl px-3 py-2 text-xs font-semibold focus:border-[#FFB800] outline-none cursor-pointer"
                   >
                     <option value="all">All Statuses</option>
                     <option value="active">Active</option>
@@ -1785,7 +1785,7 @@ export default function AdminDashboardPage() {
                   <select
                     value={productSort}
                     onChange={(e) => setProductSort(e.target.value)}
-                    className="bg-[#0B0F14] border border-[#27313D] text-[#718096] rounded-xl px-3 py-2 text-xs font-semibold focus:border-[#25D3C0] outline-none cursor-pointer"
+                    className="bg-[#10141D] border border-[#263143] text-[#718096] rounded-xl px-3 py-2 text-xs font-semibold focus:border-[#FFB800] outline-none cursor-pointer"
                   >
                     <option value="newest">Sort: Newest First</option>
                     <option value="oldest">Sort: Oldest First</option>
@@ -1800,12 +1800,12 @@ export default function AdminDashboardPage() {
 
               {/* Bulk Action Bar (When items selected) */}
               {selectedProductIds.length > 0 && (
-                <div className="bg-[#0B0F14] text-white p-3 rounded-xl flex flex-wrap items-center justify-between gap-3 shadow-md animate-in slide-in-from-top-1">
+                <div className="bg-[#10141D] text-white p-3 rounded-xl flex flex-wrap items-center justify-between gap-3 shadow-md animate-in slide-in-from-top-1">
                   <div className="flex items-center gap-2">
-                    <span className="bg-[#25D3C0] text-[#0B0F14] font-extrabold text-[11px] font-black px-2 py-0.5 rounded-md">
+                    <span className="bg-[#FFB800] text-[#10141D] font-extrabold text-[11px] font-black px-2 py-0.5 rounded-md">
                       {selectedProductIds.length} Selected
                     </span>
-                    <span className="text-xs text-[#98A4B5]">
+                    <span className="text-xs text-[#94A3B8]">
                       of {products.length} products
                     </span>
                   </div>
@@ -1814,35 +1814,35 @@ export default function AdminDashboardPage() {
                     <button
                       onClick={() => handleExecuteBulkAction('enable')}
                       disabled={bulkLoading}
-                      className="px-2.5 py-1.5 bg-[#141A22]/10 hover:bg-[#141A22]/20 text-white rounded-lg font-bold transition cursor-pointer"
+                      className="px-2.5 py-1.5 bg-[#171D2A]/10 hover:bg-[#171D2A]/20 text-white rounded-lg font-bold transition cursor-pointer"
                     >
                       Set Active
                     </button>
                     <button
                       onClick={() => handleExecuteBulkAction('draft')}
                       disabled={bulkLoading}
-                      className="px-2.5 py-1.5 bg-[#141A22]/10 hover:bg-[#141A22]/20 text-white rounded-lg font-bold transition cursor-pointer"
+                      className="px-2.5 py-1.5 bg-[#171D2A]/10 hover:bg-[#171D2A]/20 text-white rounded-lg font-bold transition cursor-pointer"
                     >
                       Set Draft
                     </button>
                     <button
                       onClick={() => handleExecuteBulkAction('disable')}
                       disabled={bulkLoading}
-                      className="px-2.5 py-1.5 bg-[#141A22]/10 hover:bg-[#141A22]/20 text-white rounded-lg font-bold transition cursor-pointer"
+                      className="px-2.5 py-1.5 bg-[#171D2A]/10 hover:bg-[#171D2A]/20 text-white rounded-lg font-bold transition cursor-pointer"
                     >
                       Disable
                     </button>
                     <button
                       onClick={() => setBulkActionModal({ type: 'stock' })}
                       disabled={bulkLoading}
-                      className="px-2.5 py-1.5 bg-[#141A22]/10 hover:bg-[#141A22]/20 text-white rounded-lg font-bold transition cursor-pointer"
+                      className="px-2.5 py-1.5 bg-[#171D2A]/10 hover:bg-[#171D2A]/20 text-white rounded-lg font-bold transition cursor-pointer"
                     >
                       Update Stock...
                     </button>
                     <button
                       onClick={() => setBulkActionModal({ type: 'category' })}
                       disabled={bulkLoading}
-                      className="px-2.5 py-1.5 bg-[#141A22]/10 hover:bg-[#141A22]/20 text-white rounded-lg font-bold transition cursor-pointer"
+                      className="px-2.5 py-1.5 bg-[#171D2A]/10 hover:bg-[#171D2A]/20 text-white rounded-lg font-bold transition cursor-pointer"
                     >
                       Change Category...
                     </button>
@@ -1856,7 +1856,7 @@ export default function AdminDashboardPage() {
                     </button>
                     <button
                       onClick={() => setSelectedProductIds([])}
-                      className="px-2 py-1 text-[#98A4B5] hover:text-white transition font-medium cursor-pointer"
+                      className="px-2 py-1 text-[#94A3B8] hover:text-white transition font-medium cursor-pointer"
                     >
                       Clear
                     </button>
@@ -1865,7 +1865,7 @@ export default function AdminDashboardPage() {
               )}
 
               {/* Select All Filtered Checkbox row */}
-              <div className="flex items-center justify-between text-xs text-[#98A4B5] pt-1">
+              <div className="flex items-center justify-between text-xs text-[#94A3B8] pt-1">
                 <label className="flex items-center gap-2 cursor-pointer select-none font-semibold">
                   <input
                     type="checkbox"
@@ -1877,7 +1877,7 @@ export default function AdminDashboardPage() {
                         setSelectedProductIds([]);
                       }
                     }}
-                    className="w-4 h-4 rounded-md accent-[#25D3C0] cursor-pointer"
+                    className="w-4 h-4 rounded-md accent-[#FFB800] cursor-pointer"
                   />
                   <span>Select All Filtered ({filteredProducts.length})</span>
                 </label>
@@ -1887,17 +1887,17 @@ export default function AdminDashboardPage() {
 
             {/* 3. PRODUCT CARDS GRID */}
             {filteredProducts.length === 0 ? (
-              <div className="p-12 text-center rounded-3xl bg-[#141A22] border border-[#27313D] shadow-xs space-y-3">
-                <div className="w-12 h-12 rounded-2xl bg-[#25D3C0]/15 text-[#25D3C0] border border-[#25D3C0]/30 flex items-center justify-center mx-auto">
+              <div className="p-12 text-center rounded-3xl bg-[#171D2A] border border-[#263143] shadow-xs space-y-3">
+                <div className="w-12 h-12 rounded-2xl bg-[#FFB800]/15 text-[#FFB800] border border-[#FFB800]/30 flex items-center justify-center mx-auto">
                   <Package className="w-6 h-6" />
                 </div>
-                <h4 className="text-base font-extrabold text-[#F4F7FA]">No products found</h4>
-                <p className="text-xs text-[#98A4B5] max-w-sm mx-auto">
+                <h4 className="text-base font-extrabold text-[#F7FAFC]">No products found</h4>
+                <p className="text-xs text-[#94A3B8] max-w-sm mx-auto">
                   No listings match your search or filter criteria. Try adjusting your filters or create a new listing.
                 </p>
                 <button
                   onClick={handleOpenAddProduct}
-                  className="px-4 py-2 rounded-xl bg-[#25D3C0] hover:bg-[#32E2CE] text-[#0B0F14] font-extrabold font-bold text-xs inline-flex items-center gap-1.5 transition cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-[#FFB800] hover:bg-[#FFA000] text-[#10141D] font-extrabold font-bold text-xs inline-flex items-center gap-1.5 transition cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Add New Product</span>
@@ -1918,8 +1918,8 @@ export default function AdminDashboardPage() {
                   return (
                     <div
                       key={p.id}
-                      className={`p-5 rounded-3xl bg-[#141A22] border shadow-xs space-y-3.5 text-xs relative group transition-all duration-150 flex flex-col justify-between ${
-                        isSelected ? 'border-[#25D3C0] ring-2 ring-[#25D3C0]/20 bg-[#25D3C0]/15/30' : 'border-[#27313D] hover:border-[#25D3C0]/40'
+                      className={`p-5 rounded-3xl bg-[#171D2A] border shadow-xs space-y-3.5 text-xs relative group transition-all duration-150 flex flex-col justify-between ${
+                        isSelected ? 'border-[#FFB800] ring-2 ring-[#FFB800]/20 bg-[#FFB800]/15/30' : 'border-[#263143] hover:border-[#FFB800]/40'
                       }`}
                     >
                       {/* Checkbox overlay top-left */}
@@ -1933,7 +1933,7 @@ export default function AdminDashboardPage() {
                               prev.includes(p.id) ? prev.filter(id => id !== p.id) : [...prev, p.id]
                             );
                           }}
-                          className="w-4 h-4 rounded-md accent-[#25D3C0] cursor-pointer bg-[#141A22] shadow-xs"
+                          className="w-4 h-4 rounded-md accent-[#FFB800] cursor-pointer bg-[#171D2A] shadow-xs"
                           title="Select for bulk actions"
                         />
                       </div>
@@ -1941,7 +1941,7 @@ export default function AdminDashboardPage() {
                       {/* Status / Featured badges top-right */}
                       <div className="absolute top-7 right-7 z-10 flex items-center gap-1.5">
                         {p.is_featured ? (
-                          <span className="bg-[#0B0F14]/90 backdrop-blur-xs text-amber-300 px-2 py-0.5 rounded-lg text-[10px] font-bold flex items-center gap-1 shadow-xs">
+                          <span className="bg-[#10141D]/90 backdrop-blur-xs text-amber-300 px-2 py-0.5 rounded-lg text-[10px] font-bold flex items-center gap-1 shadow-xs">
                             <Sparkles className="w-3 h-3 text-amber-400" />
                             <span>Featured</span>
                           </span>
@@ -1963,13 +1963,13 @@ export default function AdminDashboardPage() {
                         <img
                           src={img}
                           alt={p.name}
-                          className="w-full h-36 sm:h-40 object-cover rounded-2xl border border-[#27313D]"
+                          className="w-full h-36 sm:h-40 object-cover rounded-2xl border border-[#263143]"
                           onError={(e) => { e.currentTarget.src = 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=800'; }}
                         />
 
                         {/* Category & Stock Status Row */}
                         <div className="flex items-center justify-between">
-                          <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-lg bg-[#25D3C0]/15 text-[#25D3C0] border border-[#25D3C0]/30 uppercase tracking-wide">
+                          <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-lg bg-[#FFB800]/15 text-[#FFB800] border border-[#FFB800]/30 uppercase tracking-wide">
                             {p.category_name || categories.find(c => c.id === p.category_id)?.name || 'GAMING'}
                           </span>
 
@@ -1993,42 +1993,42 @@ export default function AdminDashboardPage() {
 
                         {/* Title & SKU */}
                         <div>
-                          <h4 className="text-base font-extrabold text-[#F4F7FA] truncate" title={p.name}>
+                          <h4 className="text-base font-extrabold text-[#F7FAFC] truncate" title={p.name}>
                             {p.name}
                           </h4>
-                          <div className="flex items-center gap-2 mt-1 text-[11px] text-[#98A4B5]">
-                            <span className="font-mono bg-[#0B0F14] px-1.5 py-0.5 rounded border border-[#27313D] text-[#475467]">
+                          <div className="flex items-center gap-2 mt-1 text-[11px] text-[#94A3B8]">
+                            <span className="font-mono bg-[#10141D] px-1.5 py-0.5 rounded border border-[#263143] text-[#475467]">
                               {p.sku || `#${p.id?.slice(0, 8)}`}
                             </span>
                             {p.short_desc && (
-                              <span className="truncate text-[#98A4B5]">{p.short_desc}</span>
+                              <span className="truncate text-[#94A3B8]">{p.short_desc}</span>
                             )}
                           </div>
                         </div>
 
                         {/* Price & Delivery Line */}
-                        <div className="flex items-center justify-between pt-2 border-t border-[#27313D]">
+                        <div className="flex items-center justify-between pt-2 border-t border-[#263143]">
                           <div className="flex items-baseline gap-1.5">
-                            <span className="font-black text-[#F4F7FA] text-base">
+                            <span className="font-black text-[#F7FAFC] text-base">
                               ₹{Number(p.price || 0).toLocaleString('en-IN')}
                             </span>
                             {p.original_price && Number(p.original_price) > Number(p.price) && (
-                              <span className="text-[11px] text-[#98A4B5] line-through font-semibold">
+                              <span className="text-[11px] text-[#94A3B8] line-through font-semibold">
                                 ₹{Number(p.original_price).toLocaleString('en-IN')}
                               </span>
                             )}
                           </div>
-                          <span className="text-[11px] text-[#25D3C0] font-semibold capitalize">
+                          <span className="text-[11px] text-[#FFB800] font-semibold capitalize">
                             {p.delivery_type || 'Account'} Delivery
                           </span>
                         </div>
                       </div>
 
                       {/* Card Action Buttons Bottom */}
-                      <div className="pt-2.5 border-t border-[#27313D] flex items-center gap-2">
+                      <div className="pt-2.5 border-t border-[#263143] flex items-center gap-2">
                         <button
                           onClick={() => handleOpenEditProduct(p)}
-                          className="flex-1 py-2 px-2.5 rounded-xl bg-[#0B0F14] hover:bg-[#25D3C0]/15 text-[#718096] hover:text-[#25D3C0] font-bold text-xs flex items-center justify-center gap-1.5 transition border border-[#27313D] hover:border-teal-300 cursor-pointer"
+                          className="flex-1 py-2 px-2.5 rounded-xl bg-[#10141D] hover:bg-[#FFB800]/15 text-[#718096] hover:text-[#FFB800] font-bold text-xs flex items-center justify-center gap-1.5 transition border border-[#263143] hover:border-teal-300 cursor-pointer"
                           title="Edit product details"
                         >
                           <Pencil className="w-3.5 h-3.5" />
@@ -2037,7 +2037,7 @@ export default function AdminDashboardPage() {
 
                         <button
                           onClick={() => handleOpenInventory(p)}
-                          className="flex-1 py-2 px-2.5 rounded-xl bg-[#25D3C0] hover:bg-[#32E2CE] text-[#0B0F14] font-extrabold font-bold text-xs flex items-center justify-center gap-1.5 transition shadow-xs cursor-pointer"
+                          className="flex-1 py-2 px-2.5 rounded-xl bg-[#FFB800] hover:bg-[#FFA000] text-[#10141D] font-extrabold font-bold text-xs flex items-center justify-center gap-1.5 transition shadow-xs cursor-pointer"
                           title="Manage stock & vault"
                         >
                           <Boxes className="w-3.5 h-3.5" />
@@ -2051,7 +2051,7 @@ export default function AdminDashboardPage() {
                               e.stopPropagation();
                               setActiveMenuProductId(activeMenuProductId === p.id ? null : p.id);
                             }}
-                            className="w-8 h-8 rounded-xl border border-[#27313D] hover:bg-[#0B0F14] text-[#98A4B5] hover:text-[#F4F7FA] flex items-center justify-center transition cursor-pointer"
+                            className="w-8 h-8 rounded-xl border border-[#263143] hover:bg-[#10141D] text-[#94A3B8] hover:text-[#F7FAFC] flex items-center justify-center transition cursor-pointer"
                             title="More actions"
                           >
                             <MoreVertical className="w-4 h-4" />
@@ -2067,33 +2067,33 @@ export default function AdminDashboardPage() {
                                   setActiveMenuProductId(null);
                                 }}
                               />
-                              <div className="absolute right-0 bottom-full mb-1 w-48 bg-[#141A22] border border-[#27313D] rounded-2xl shadow-xl py-1.5 z-30 text-xs animate-in fade-in zoom-in-95 duration-100">
+                              <div className="absolute right-0 bottom-full mb-1 w-48 bg-[#171D2A] border border-[#263143] rounded-2xl shadow-xl py-1.5 z-30 text-xs animate-in fade-in zoom-in-95 duration-100">
                                 <button
                                   onClick={() => {
                                     setActiveMenuProductId(null);
                                     setDetailsProduct(p);
                                   }}
-                                  className="w-full px-3.5 py-2 text-left hover:bg-[#0B0F14] text-[#718096] flex items-center gap-2 cursor-pointer font-medium"
+                                  className="w-full px-3.5 py-2 text-left hover:bg-[#10141D] text-[#718096] flex items-center gap-2 cursor-pointer font-medium"
                                 >
-                                  <Eye className="w-3.5 h-3.5 text-[#98A4B5]" />
+                                  <Eye className="w-3.5 h-3.5 text-[#94A3B8]" />
                                   <span>View Details</span>
                                 </button>
                                 <button
                                   onClick={() => handleDuplicateProduct(p)}
-                                  className="w-full px-3.5 py-2 text-left hover:bg-[#0B0F14] text-[#718096] flex items-center gap-2 cursor-pointer font-medium"
+                                  className="w-full px-3.5 py-2 text-left hover:bg-[#10141D] text-[#718096] flex items-center gap-2 cursor-pointer font-medium"
                                 >
-                                  <Copy className="w-3.5 h-3.5 text-[#98A4B5]" />
+                                  <Copy className="w-3.5 h-3.5 text-[#94A3B8]" />
                                   <span>Duplicate Product</span>
                                 </button>
                                 <button
                                   onClick={() => handleToggleFeatured(p)}
-                                  className="w-full px-3.5 py-2 text-left hover:bg-[#0B0F14] text-[#718096] flex items-center gap-2 cursor-pointer font-medium"
+                                  className="w-full px-3.5 py-2 text-left hover:bg-[#10141D] text-[#718096] flex items-center gap-2 cursor-pointer font-medium"
                                 >
                                   <Sparkles className="w-3.5 h-3.5 text-amber-500" />
                                   <span>{p.is_featured ? 'Unmark Featured' : 'Mark as Featured'}</span>
                                 </button>
-                                <div className="border-t border-[#27313D] my-1" />
-                                <div className="px-3.5 py-1 text-[10px] font-bold text-[#98A4B5] uppercase tracking-wider">
+                                <div className="border-t border-[#263143] my-1" />
+                                <div className="px-3.5 py-1 text-[10px] font-bold text-[#94A3B8] uppercase tracking-wider">
                                   Status
                                 </div>
                                 {['active', 'draft', 'disabled'].map(st => (
@@ -2101,14 +2101,14 @@ export default function AdminDashboardPage() {
                                     key={st}
                                     onClick={() => handleToggleStatus(p, st)}
                                     className={`w-full px-3.5 py-1.5 text-left flex items-center justify-between cursor-pointer capitalize font-medium ${
-                                      p.status === st ? 'text-[#25D3C0] font-bold bg-[#25D3C0]/15' : 'text-[#718096] hover:bg-[#0B0F14]'
+                                      p.status === st ? 'text-[#FFB800] font-bold bg-[#FFB800]/15' : 'text-[#718096] hover:bg-[#10141D]'
                                     }`}
                                   >
                                     <span>{st}</span>
                                     {p.status === st && <Check className="w-3.5 h-3.5" />}
                                   </button>
                                 ))}
-                                <div className="border-t border-[#27313D] my-1" />
+                                <div className="border-t border-[#263143] my-1" />
                                 <button
                                   onClick={() => {
                                     setActiveMenuProductId(null);
@@ -2137,15 +2137,15 @@ export default function AdminDashboardPage() {
           <div className="space-y-6">
             {/* Top Inventory Metrics */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="p-5 rounded-3xl bg-[#141A22] border border-[#27313D] shadow-xs space-y-1">
-                <span className="text-[#98A4B5] text-xs font-bold uppercase tracking-wider">Catalog Units</span>
-                <div className="text-2xl font-black text-[#F4F7FA]">
+              <div className="p-5 rounded-3xl bg-[#171D2A] border border-[#263143] shadow-xs space-y-1">
+                <span className="text-[#94A3B8] text-xs font-bold uppercase tracking-wider">Catalog Units</span>
+                <div className="text-2xl font-black text-[#F7FAFC]">
                   {products.reduce((acc, p) => acc + (Number(p.stock) || 0), 0)}
                 </div>
-                <div className="text-[10px] text-[#98A4B5]">Across {products.length} products</div>
+                <div className="text-[10px] text-[#94A3B8]">Across {products.length} products</div>
               </div>
 
-              <div className="p-5 rounded-3xl bg-[#141A22] border border-emerald-200 shadow-xs space-y-1">
+              <div className="p-5 rounded-3xl bg-[#171D2A] border border-emerald-200 shadow-xs space-y-1">
                 <span className="text-emerald-700 text-xs font-bold uppercase tracking-wider">Available Vault Credentials</span>
                 <div className="text-2xl font-black text-emerald-600">
                   {stats?.inventory?.available_vault ?? 0}
@@ -2153,16 +2153,16 @@ export default function AdminDashboardPage() {
                 <div className="text-[10px] text-emerald-700/80">Ready for instant dispatch</div>
               </div>
 
-              <div className="p-5 rounded-3xl bg-[#141A22] border border-[#25D3C0]/30 shadow-xs space-y-1">
-                <span className="text-[#25D3C0] text-xs font-bold uppercase tracking-wider">Sold Vault Credentials</span>
-                <div className="text-2xl font-black text-[#25D3C0]">
+              <div className="p-5 rounded-3xl bg-[#171D2A] border border-[#FFB800]/30 shadow-xs space-y-1">
+                <span className="text-[#FFB800] text-xs font-bold uppercase tracking-wider">Sold Vault Credentials</span>
+                <div className="text-2xl font-black text-[#FFB800]">
                   {stats?.inventory?.sold_vault ?? 0}
                 </div>
-                <div className="text-[10px] text-[#98A4B5]">Allocated to completed orders</div>
+                <div className="text-[10px] text-[#94A3B8]">Allocated to completed orders</div>
               </div>
 
-              <div className={`p-5 rounded-3xl bg-[#141A22] border shadow-xs space-y-1 ${
-                (stats?.inventory?.low_stock_count || 0) > 0 ? 'border-amber-300 bg-amber-50/20' : 'border-[#27313D]'
+              <div className={`p-5 rounded-3xl bg-[#171D2A] border shadow-xs space-y-1 ${
+                (stats?.inventory?.low_stock_count || 0) > 0 ? 'border-amber-300 bg-amber-50/20' : 'border-[#263143]'
               }`}>
                 <span className="text-amber-700 text-xs font-bold uppercase tracking-wider">Low Stock Warnings</span>
                 <div className="text-2xl font-black text-amber-600">
@@ -2173,14 +2173,14 @@ export default function AdminDashboardPage() {
             </div>
 
             {/* Low-Stock Attention Desk */}
-            <div className="p-6 rounded-3xl bg-[#141A22] border border-[#27313D] shadow-xs space-y-4">
+            <div className="p-6 rounded-3xl bg-[#171D2A] border border-[#263143] shadow-xs space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-base font-black text-[#F4F7FA] flex items-center gap-2">
+                  <h3 className="text-base font-black text-[#F7FAFC] flex items-center gap-2">
                     <AlertTriangle className="w-4 h-4 text-amber-500" />
                     Low-Stock & Depleted Inventory Attention Desk
                   </h3>
-                  <p className="text-xs text-[#98A4B5]">Products near or beneath minimum safe thresholds</p>
+                  <p className="text-xs text-[#94A3B8]">Products near or beneath minimum safe thresholds</p>
                 </div>
               </div>
 
@@ -2191,10 +2191,10 @@ export default function AdminDashboardPage() {
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                   {products.filter(p => Number(p.stock) <= (p.low_stock_threshold || 3)).map(p => (
-                    <div key={p.id} className="p-4 rounded-2xl bg-[#0B0F14] border border-[#27313D] flex items-center justify-between">
+                    <div key={p.id} className="p-4 rounded-2xl bg-[#10141D] border border-[#263143] flex items-center justify-between">
                       <div>
-                        <div className="font-extrabold text-[#F4F7FA] line-clamp-1">{p.name}</div>
-                        <div className="text-[10px] text-[#98A4B5]">SKU: {p.sku || p.id} &bull; Min: {p.low_stock_threshold || 3}</div>
+                        <div className="font-extrabold text-[#F7FAFC] line-clamp-1">{p.name}</div>
+                        <div className="text-[10px] text-[#94A3B8]">SKU: {p.sku || p.id} &bull; Min: {p.low_stock_threshold || 3}</div>
                       </div>
                       <div className="flex items-center gap-2">
                         <span className={`px-2 py-0.5 rounded text-xs font-black ${
@@ -2204,7 +2204,7 @@ export default function AdminDashboardPage() {
                         </span>
                         <button
                           onClick={() => handleOpenInventory(p)}
-                          className="px-2.5 py-1 rounded-lg bg-[#25D3C0] hover:bg-[#32E2CE] text-[#0B0F14] font-extrabold text-[10px] font-bold cursor-pointer"
+                          className="px-2.5 py-1 rounded-lg bg-[#FFB800] hover:bg-[#FFA000] text-[#10141D] font-extrabold text-[10px] font-bold cursor-pointer"
                         >
                           Restock
                         </button>
@@ -2216,14 +2216,14 @@ export default function AdminDashboardPage() {
             </div>
 
             {/* Inventory History Log */}
-            <div className="p-6 rounded-3xl bg-[#141A22] border border-[#27313D] shadow-xs space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#27313D] pb-4">
+            <div className="p-6 rounded-3xl bg-[#171D2A] border border-[#263143] shadow-xs space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#263143] pb-4">
                 <div>
-                  <h3 className="text-base font-black text-[#F4F7FA] flex items-center gap-2">
-                    <History className="w-4 h-4 text-[#25D3C0]" />
+                  <h3 className="text-base font-black text-[#F7FAFC] flex items-center gap-2">
+                    <History className="w-4 h-4 text-[#FFB800]" />
                     Stock Adjustment Audit History
                   </h3>
-                  <p className="text-xs text-[#98A4B5]">Comprehensive ledger of all manual & automated stock alterations</p>
+                  <p className="text-xs text-[#94A3B8]">Comprehensive ledger of all manual & automated stock alterations</p>
                 </div>
 
                 <div className="flex items-center gap-2">
@@ -2233,14 +2233,14 @@ export default function AdminDashboardPage() {
                       placeholder="Search product / admin..."
                       value={inventoryHistorySearch}
                       onChange={(e) => setInventoryHistorySearch(e.target.value)}
-                      className="bg-[#141A22] border border-[#27313D] text-[#F4F7FA] rounded-xl px-3 py-1.5 pl-7 text-xs focus:border-[#25D3C0] outline-none"
+                      className="bg-[#171D2A] border border-[#263143] text-[#F7FAFC] rounded-xl px-3 py-1.5 pl-7 text-xs focus:border-[#FFB800] outline-none"
                     />
-                    <Search className="w-3 h-3 text-[#98A4B5] absolute left-2.5 top-2.5" />
+                    <Search className="w-3 h-3 text-[#94A3B8] absolute left-2.5 top-2.5" />
                   </div>
                   <select
                     value={inventoryHistoryTypeFilter}
                     onChange={(e) => setInventoryHistoryTypeFilter(e.target.value)}
-                    className="bg-[#141A22] border border-[#27313D] text-[#F4F7FA] rounded-xl px-2.5 py-1.5 text-xs outline-none cursor-pointer"
+                    className="bg-[#171D2A] border border-[#263143] text-[#F7FAFC] rounded-xl px-2.5 py-1.5 text-xs outline-none cursor-pointer"
                   >
                     <option value="all">All Types</option>
                     <option value="INCREASE">INCREASE</option>
@@ -2250,9 +2250,9 @@ export default function AdminDashboardPage() {
                 </div>
               </div>
 
-              <div className="overflow-x-auto rounded-2xl border border-[#27313D]">
-                <table className="w-full text-left text-xs text-[#F4F7FA]">
-                  <thead className="bg-[#0B0F14] text-[#98A4B5] uppercase font-bold text-[10px] border-b border-[#27313D]">
+              <div className="overflow-x-auto rounded-2xl border border-[#263143]">
+                <table className="w-full text-left text-xs text-[#F7FAFC]">
+                  <thead className="bg-[#10141D] text-[#94A3B8] uppercase font-bold text-[10px] border-b border-[#263143]">
                     <tr>
                       <th className="p-3.5">Timestamp</th>
                       <th className="p-3.5">Product</th>
@@ -2263,7 +2263,7 @@ export default function AdminDashboardPage() {
                       <th className="p-3.5">Recorded By</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#27313D]">
+                  <tbody className="divide-y divide-[#263143]">
                     {inventoryHistory
                       .filter(item => {
                         if (inventoryHistoryTypeFilter !== 'all' && item.adjustment_type !== inventoryHistoryTypeFilter) return false;
@@ -2279,7 +2279,7 @@ export default function AdminDashboardPage() {
                       })
                       .length === 0 ? (
                       <tr>
-                        <td colSpan={7} className="p-8 text-center text-[#98A4B5] text-xs">
+                        <td colSpan={7} className="p-8 text-center text-[#94A3B8] text-xs">
                           No stock adjustments recorded yet.
                         </td>
                       </tr>
@@ -2298,13 +2298,13 @@ export default function AdminDashboardPage() {
                           return true;
                         })
                         .map((entry) => (
-                          <tr key={entry.id} className="hover:bg-[#0B0F14] transition">
-                            <td className="p-3.5 text-[#98A4B5] whitespace-nowrap">
+                          <tr key={entry.id} className="hover:bg-[#10141D] transition">
+                            <td className="p-3.5 text-[#94A3B8] whitespace-nowrap">
                               {entry.created_at ? new Date(entry.created_at).toLocaleString() : 'N/A'}
                             </td>
                             <td className="p-3.5">
-                              <div className="font-bold text-[#F4F7FA]">{entry.product_name || entry.product_id}</div>
-                              {entry.sku && <div className="text-[10px] text-[#98A4B5] font-mono">SKU: {entry.sku}</div>}
+                              <div className="font-bold text-[#F7FAFC]">{entry.product_name || entry.product_id}</div>
+                              {entry.sku && <div className="text-[10px] text-[#94A3B8] font-mono">SKU: {entry.sku}</div>}
                             </td>
                             <td className="p-3.5">
                               <span className={`px-2 py-0.5 rounded text-[10px] font-black ${
@@ -2312,7 +2312,7 @@ export default function AdminDashboardPage() {
                                   ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                                   : entry.adjustment_type === 'DECREASE'
                                   ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                                  : 'bg-[#25D3C0]/15 text-[#25D3C0] border border-[#25D3C0]/30'
+                                  : 'bg-[#FFB800]/15 text-[#FFB800] border border-[#FFB800]/30'
                               }`}>
                                 {entry.adjustment_type}
                               </span>
@@ -2320,13 +2320,13 @@ export default function AdminDashboardPage() {
                             <td className="p-3.5 font-bold">
                               {entry.adjustment_type === 'DECREASE' ? `-${entry.quantity}` : `+${entry.quantity}`}
                             </td>
-                            <td className="p-3.5 text-[#98A4B5]">
-                              <span className="font-mono">{entry.previous_stock}</span> &rarr; <span className="font-mono font-bold text-[#F4F7FA]">{entry.new_stock}</span>
+                            <td className="p-3.5 text-[#94A3B8]">
+                              <span className="font-mono">{entry.previous_stock}</span> &rarr; <span className="font-mono font-bold text-[#F7FAFC]">{entry.new_stock}</span>
                             </td>
-                            <td className="p-3.5 text-[#98A4B5] max-w-xs truncate" title={entry.reason}>
+                            <td className="p-3.5 text-[#94A3B8] max-w-xs truncate" title={entry.reason}>
                               {entry.reason || 'Manual adjustment'}
                             </td>
-                            <td className="p-3.5 text-[#98A4B5]">
+                            <td className="p-3.5 text-[#94A3B8]">
                               {entry.created_by || 'System'}
                             </td>
                           </tr>
@@ -2344,15 +2344,15 @@ export default function AdminDashboardPage() {
           <div className="space-y-6">
             {/* Top Customer KPI Cards */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="p-5 rounded-3xl bg-[#141A22] border border-[#27313D] shadow-xs space-y-1">
-                <span className="text-[#98A4B5] text-xs font-bold uppercase tracking-wider">Total Customers</span>
-                <div className="text-2xl font-black text-[#F4F7FA]">
+              <div className="p-5 rounded-3xl bg-[#171D2A] border border-[#263143] shadow-xs space-y-1">
+                <span className="text-[#94A3B8] text-xs font-bold uppercase tracking-wider">Total Customers</span>
+                <div className="text-2xl font-black text-[#F7FAFC]">
                   {customers.length}
                 </div>
-                <div className="text-[10px] text-[#98A4B5]">Registered user accounts</div>
+                <div className="text-[10px] text-[#94A3B8]">Registered user accounts</div>
               </div>
 
-              <div className="p-5 rounded-3xl bg-[#141A22] border border-emerald-200 shadow-xs space-y-1">
+              <div className="p-5 rounded-3xl bg-[#171D2A] border border-emerald-200 shadow-xs space-y-1">
                 <span className="text-emerald-700 text-xs font-bold uppercase tracking-wider">Active Accounts</span>
                 <div className="text-2xl font-black text-emerald-600">
                   {customers.filter(c => c.status !== 'suspended').length}
@@ -2360,7 +2360,7 @@ export default function AdminDashboardPage() {
                 <div className="text-[10px] text-emerald-700/80">In good standing</div>
               </div>
 
-              <div className="p-5 rounded-3xl bg-[#141A22] border border-rose-200 shadow-xs space-y-1">
+              <div className="p-5 rounded-3xl bg-[#171D2A] border border-rose-200 shadow-xs space-y-1">
                 <span className="text-rose-700 text-xs font-bold uppercase tracking-wider">Suspended Accounts</span>
                 <div className="text-2xl font-black text-rose-600">
                   {customers.filter(c => c.status === 'suspended').length}
@@ -2368,24 +2368,24 @@ export default function AdminDashboardPage() {
                 <div className="text-[10px] text-rose-700">Blocked from store access</div>
               </div>
 
-              <div className="p-5 rounded-3xl bg-[#141A22] border border-blue-200 shadow-xs space-y-1">
+              <div className="p-5 rounded-3xl bg-[#171D2A] border border-blue-200 shadow-xs space-y-1">
                 <span className="text-blue-700 text-xs font-bold uppercase tracking-wider">Total Customer Spend</span>
-                <div className="text-2xl font-black text-[#25D3C0]">
+                <div className="text-2xl font-black text-[#FFB800]">
                   ₹{customers.reduce((acc, c) => acc + (Number(c.total_spent) || 0), 0).toLocaleString('en-IN')}
                 </div>
-                <div className="text-[10px] text-[#98A4B5]">Cumulative verified orders</div>
+                <div className="text-[10px] text-[#94A3B8]">Cumulative verified orders</div>
               </div>
             </div>
 
             {/* Customers Filter & Table */}
-            <div className="p-6 rounded-3xl bg-[#141A22] border border-[#27313D] shadow-xs space-y-4">
+            <div className="p-6 rounded-3xl bg-[#171D2A] border border-[#263143] shadow-xs space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-base font-black text-[#F4F7FA] flex items-center gap-2">
-                    <Users className="w-4 h-4 text-[#25D3C0]" />
+                  <h3 className="text-base font-black text-[#F7FAFC] flex items-center gap-2">
+                    <Users className="w-4 h-4 text-[#FFB800]" />
                     Customer Directory & Account Controls
                   </h3>
-                  <p className="text-xs text-[#98A4B5]">Manage customer profiles, order history, and account suspension</p>
+                  <p className="text-xs text-[#94A3B8]">Manage customer profiles, order history, and account suspension</p>
                 </div>
 
                 <div className="flex items-center gap-2">
@@ -2395,14 +2395,14 @@ export default function AdminDashboardPage() {
                       placeholder="Search name, email, phone..."
                       value={customerSearch}
                       onChange={(e) => setCustomerSearch(e.target.value)}
-                      className="bg-[#141A22] border border-[#27313D] text-[#F4F7FA] rounded-xl px-3 py-1.5 pl-7 text-xs focus:border-[#25D3C0] outline-none"
+                      className="bg-[#171D2A] border border-[#263143] text-[#F7FAFC] rounded-xl px-3 py-1.5 pl-7 text-xs focus:border-[#FFB800] outline-none"
                     />
-                    <Search className="w-3 h-3 text-[#98A4B5] absolute left-2.5 top-2.5" />
+                    <Search className="w-3 h-3 text-[#94A3B8] absolute left-2.5 top-2.5" />
                   </div>
                   <select
                     value={customerStatusFilter}
                     onChange={(e) => setCustomerStatusFilter(e.target.value)}
-                    className="bg-[#141A22] border border-[#27313D] text-[#F4F7FA] rounded-xl px-2.5 py-1.5 text-xs outline-none cursor-pointer"
+                    className="bg-[#171D2A] border border-[#263143] text-[#F7FAFC] rounded-xl px-2.5 py-1.5 text-xs outline-none cursor-pointer"
                   >
                     <option value="all">All Accounts ({customers.length})</option>
                     <option value="active">Active Only</option>
@@ -2411,9 +2411,9 @@ export default function AdminDashboardPage() {
                 </div>
               </div>
 
-              <div className="overflow-x-auto rounded-2xl border border-[#27313D]">
-                <table className="w-full text-left text-xs text-[#F4F7FA]">
-                  <thead className="bg-[#0B0F14] text-[#98A4B5] uppercase font-bold text-[10px] border-b border-[#27313D]">
+              <div className="overflow-x-auto rounded-2xl border border-[#263143]">
+                <table className="w-full text-left text-xs text-[#F7FAFC]">
+                  <thead className="bg-[#10141D] text-[#94A3B8] uppercase font-bold text-[10px] border-b border-[#263143]">
                     <tr>
                       <th className="p-3.5">Customer</th>
                       <th className="p-3.5">Status</th>
@@ -2423,7 +2423,7 @@ export default function AdminDashboardPage() {
                       <th className="p-3.5 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#27313D]">
+                  <tbody className="divide-y divide-[#263143]">
                     {customers
                       .filter(c => {
                         if (customerStatusFilter !== 'all' && (c.status || 'active') !== customerStatusFilter) return false;
@@ -2438,7 +2438,7 @@ export default function AdminDashboardPage() {
                       })
                       .length === 0 ? (
                       <tr>
-                        <td colSpan={6} className="p-8 text-center text-[#98A4B5] text-xs">
+                        <td colSpan={6} className="p-8 text-center text-[#94A3B8] text-xs">
                           No customers found matching the search criteria.
                         </td>
                       </tr>
@@ -2456,11 +2456,11 @@ export default function AdminDashboardPage() {
                           return true;
                         })
                         .map((c) => (
-                          <tr key={c.id} className="hover:bg-[#0B0F14] transition">
+                          <tr key={c.id} className="hover:bg-[#10141D] transition">
                             <td className="p-3.5">
-                              <div className="font-extrabold text-[#F4F7FA]">{c.name}</div>
-                              <div className="text-[10px] text-[#98A4B5]">{c.email}</div>
-                              {c.phone && <div className="text-[9px] text-[#98A4B5] font-mono">{c.phone}</div>}
+                              <div className="font-extrabold text-[#F7FAFC]">{c.name}</div>
+                              <div className="text-[10px] text-[#94A3B8]">{c.email}</div>
+                              {c.phone && <div className="text-[9px] text-[#94A3B8] font-mono">{c.phone}</div>}
                             </td>
                             <td className="p-3.5">
                               <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black ${
@@ -2475,16 +2475,16 @@ export default function AdminDashboardPage() {
                             <td className="p-3.5 font-bold">
                               {c.order_count || 0} orders
                             </td>
-                            <td className="p-3.5 font-extrabold text-[#F4F7FA]">
+                            <td className="p-3.5 font-extrabold text-[#F7FAFC]">
                               ₹{(Number(c.total_spent) || 0).toLocaleString('en-IN')}
                             </td>
-                            <td className="p-3.5 text-[#98A4B5] whitespace-nowrap">
+                            <td className="p-3.5 text-[#94A3B8] whitespace-nowrap">
                               {c.created_at ? new Date(c.created_at).toLocaleDateString() : 'N/A'}
                             </td>
                             <td className="p-3.5 text-right space-x-1.5 whitespace-nowrap">
                               <button
                                 onClick={() => handleViewCustomerDetails(c)}
-                                className="px-2.5 py-1 rounded-lg bg-[#25D3C0]/15 text-[#25D3C0] hover:bg-[#25D3C0] hover:text-white border border-[#25D3C0]/30/50 text-[10px] font-bold transition cursor-pointer"
+                                className="px-2.5 py-1 rounded-lg bg-[#FFB800]/15 text-[#FFB800] hover:bg-[#FFB800] hover:text-white border border-[#FFB800]/30/50 text-[10px] font-bold transition cursor-pointer"
                               >
                                 History
                               </button>
@@ -2512,14 +2512,14 @@ export default function AdminDashboardPage() {
         {/* COUPONS TAB */}
         {activeTab === 'coupons' && (
           <div className="space-y-6">
-            <div className="flex items-center justify-between border-b border-[#27313D] pb-3">
+            <div className="flex items-center justify-between border-b border-[#263143] pb-3">
               <div>
-                <h3 className="text-lg font-black text-[#F4F7FA]">Discount Coupons</h3>
-                <p className="text-xs text-[#98A4B5]">Manage promotional vouchers, usage limits, and active status</p>
+                <h3 className="text-lg font-black text-[#F7FAFC]">Discount Coupons</h3>
+                <p className="text-xs text-[#94A3B8]">Manage promotional vouchers, usage limits, and active status</p>
               </div>
               <button
                 onClick={() => setShowCouponModal(true)}
-                className="px-4 py-2 rounded-xl bg-[#25D3C0] hover:bg-[#32E2CE] text-[#0B0F14] font-extrabold font-bold text-xs flex items-center gap-1.5 transition shadow-xs cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#FFB800] hover:bg-[#FFA000] text-[#10141D] font-extrabold font-bold text-xs flex items-center gap-1.5 transition shadow-xs cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>Create Coupon</span>
@@ -2528,34 +2528,34 @@ export default function AdminDashboardPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {coupons.map((c) => (
-                <div key={c.id} className={`p-5 rounded-3xl bg-[#141A22] border shadow-xs space-y-3 text-xs transition ${
-                  c.is_active === 0 ? 'border-[#27313D] opacity-75' : 'border-[#27313D]'
+                <div key={c.id} className={`p-5 rounded-3xl bg-[#171D2A] border shadow-xs space-y-3 text-xs transition ${
+                  c.is_active === 0 ? 'border-[#263143] opacity-75' : 'border-[#263143]'
                 }`}>
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-base font-black text-[#25D3C0] tracking-wider">{c.code}</span>
+                    <span className="font-mono text-base font-black text-[#FFB800] tracking-wider">{c.code}</span>
                     <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                      c.is_active === 0 ? 'bg-[#202936] text-gray-600' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                      c.is_active === 0 ? 'bg-[#1F2737] text-gray-600' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                     }`}>
                       {c.is_active === 0 ? 'DISABLED' : 'ACTIVE'}
                     </span>
                   </div>
 
-                  <div className="p-3 rounded-2xl bg-[#0B0F14] border border-[#27313D] space-y-1">
-                    <div className="text-sm font-extrabold text-[#F4F7FA]">
+                  <div className="p-3 rounded-2xl bg-[#10141D] border border-[#263143] space-y-1">
+                    <div className="text-sm font-extrabold text-[#F7FAFC]">
                       {c.discount_type === 'percentage' ? `${c.discount_value}% OFF` : `₹${c.discount_value} FLAT OFF`}
                     </div>
-                    <div className="text-[11px] text-[#98A4B5]">
-                      Min Order Value: <span className="font-bold text-[#F4F7FA]">₹{c.min_order_value || 0}</span>
+                    <div className="text-[11px] text-[#94A3B8]">
+                      Min Order Value: <span className="font-bold text-[#F7FAFC]">₹{c.min_order_value || 0}</span>
                     </div>
                     {c.expiry_date && (
-                      <div className="text-[10px] text-[#98A4B5]">
-                        Expires: <span className="font-semibold text-[#F4F7FA]">{c.expiry_date}</span>
+                      <div className="text-[10px] text-[#94A3B8]">
+                        Expires: <span className="font-semibold text-[#F7FAFC]">{c.expiry_date}</span>
                       </div>
                     )}
                   </div>
 
-                  <div className="flex items-center justify-between text-[11px] text-[#98A4B5] pt-1">
-                    <span>Usage: <strong className="text-[#F4F7FA]">{c.uses_count || 0}</strong> / {c.max_uses || '∞'}</span>
+                  <div className="flex items-center justify-between text-[11px] text-[#94A3B8] pt-1">
+                    <span>Usage: <strong className="text-[#F7FAFC]">{c.uses_count || 0}</strong> / {c.max_uses || '∞'}</span>
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => handleToggleCouponStatus(c)}
@@ -2569,7 +2569,7 @@ export default function AdminDashboardPage() {
                       </button>
                       <button
                         onClick={() => setEditingCoupon({ ...c })}
-                        className="px-2.5 py-1 rounded-lg bg-[#202936] text-[#F4F7FA] border border-[#27313D] hover:bg-[#202936] text-[10px] font-bold transition cursor-pointer"
+                        className="px-2.5 py-1 rounded-lg bg-[#1F2737] text-[#F7FAFC] border border-[#263143] hover:bg-[#1F2737] text-[10px] font-bold transition cursor-pointer"
                       >
                         Edit
                       </button>
@@ -2591,31 +2591,31 @@ export default function AdminDashboardPage() {
         {/* 6. SUPPORT TICKETS */}
         {activeTab === 'tickets' && (
           <div className="space-y-6">
-            <div className="border-b border-[#27313D] pb-3">
-              <h3 className="text-lg font-black text-[#F4F7FA]">Customer Support Inquiries</h3>
-              <p className="text-xs text-[#98A4B5]">Review tickets and respond to customer queries</p>
+            <div className="border-b border-[#263143] pb-3">
+              <h3 className="text-lg font-black text-[#F7FAFC]">Customer Support Inquiries</h3>
+              <p className="text-xs text-[#94A3B8]">Review tickets and respond to customer queries</p>
             </div>
 
             <div className="space-y-3">
               {tickets.map((t) => (
-                <div key={t.id} className="p-5 rounded-3xl bg-[#141A22] border border-[#27313D] shadow-xs space-y-3 text-xs">
-                  <div className="flex items-center justify-between border-b border-[#27313D] pb-2">
-                    <span className="font-extrabold text-[#25D3C0]">{t.ticket_number} &bull; {t.customer_name}</span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#202936] text-[#F4F7FA]">
+                <div key={t.id} className="p-5 rounded-3xl bg-[#171D2A] border border-[#263143] shadow-xs space-y-3 text-xs">
+                  <div className="flex items-center justify-between border-b border-[#263143] pb-2">
+                    <span className="font-extrabold text-[#FFB800]">{t.ticket_number} &bull; {t.customer_name}</span>
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#1F2737] text-[#F7FAFC]">
                       {t.status}
                     </span>
                   </div>
-                  <h4 className="font-bold text-[#F4F7FA] text-sm">{t.subject}</h4>
-                  <p className="text-[#98A4B5] leading-relaxed">{t.message}</p>
+                  <h4 className="font-bold text-[#F7FAFC] text-sm">{t.subject}</h4>
+                  <p className="text-[#94A3B8] leading-relaxed">{t.message}</p>
                   {t.admin_reply && (
-                    <div className="p-3 rounded-xl bg-[#25D3C0]/10 border border-[#25D3C0]/30 text-[#F4F7FA]">
-                      <strong className="text-[#25D3C0]">Admin Reply:</strong> {t.admin_reply}
+                    <div className="p-3 rounded-xl bg-[#FFB800]/10 border border-[#FFB800]/30 text-[#F7FAFC]">
+                      <strong className="text-[#FFB800]">Admin Reply:</strong> {t.admin_reply}
                     </div>
                   )}
                   <div className="pt-2 flex justify-end">
                     <button
                       onClick={() => { setReplyingTicket(t); setTicketReplyText(t.admin_reply || ''); }}
-                      className="px-3.5 py-1.5 rounded-xl bg-[#25D3C0]/15 hover:bg-[#25D3C0] text-[#25D3C0] hover:text-white border border-[#25D3C0]/30/50 font-bold text-xs transition cursor-pointer"
+                      className="px-3.5 py-1.5 rounded-xl bg-[#FFB800]/15 hover:bg-[#FFB800] text-[#FFB800] hover:text-white border border-[#FFB800]/30/50 font-bold text-xs transition cursor-pointer"
                     >
                       Reply to Ticket
                     </button>
@@ -2629,135 +2629,135 @@ export default function AdminDashboardPage() {
         {/* 7. SETTINGS CONFIGURATION */}
         {activeTab === 'settings' && (
           <div className="max-w-3xl space-y-6">
-            <div className="border-b border-[#27313D] pb-3">
-              <h3 className="text-lg font-black text-[#F4F7FA]">
+            <div className="border-b border-[#263143] pb-3">
+              <h3 className="text-lg font-black text-[#F7FAFC]">
                 Payment Gateway & Settlement Settings
               </h3>
-              <p className="text-xs text-[#98A4B5]">
+              <p className="text-xs text-[#94A3B8]">
                 Configure the official UPI VPA and Bank account that displays on customer checkout pages.
               </p>
             </div>
 
             <form onSubmit={handleSaveSettings} className="space-y-4 text-xs">
-              <div className="p-6 rounded-3xl bg-[#141A22] border border-[#27313D] shadow-xs space-y-4">
-                <h4 className="font-extrabold text-[#F4F7FA] text-sm">Official UPI Gateway Details</h4>
+              <div className="p-6 rounded-3xl bg-[#171D2A] border border-[#263143] shadow-xs space-y-4">
+                <h4 className="font-extrabold text-[#F7FAFC] text-sm">Official UPI Gateway Details</h4>
                 <div>
-                  <label className="block text-[#98A4B5] font-bold mb-1">UPI ID (VPA) *</label>
+                  <label className="block text-[#94A3B8] font-bold mb-1">UPI ID (VPA) *</label>
                   <input
                     type="text"
                     value={settingsForm.upi_id || ''}
                     onChange={(e) => setSettingsForm({ ...settingsForm, upi_id: e.target.value })}
-                    className="w-full bg-[#0B0F14] border border-[#27313D] text-[#F4F7FA] rounded-xl p-3 font-mono text-xs focus:border-[#25D3C0] outline-none"
+                    className="w-full bg-[#10141D] border border-[#263143] text-[#F7FAFC] rounded-xl p-3 font-mono text-xs focus:border-[#FFB800] outline-none"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-[#98A4B5] font-bold mb-1">Merchant / Registered Payee Name *</label>
+                  <label className="block text-[#94A3B8] font-bold mb-1">Merchant / Registered Payee Name *</label>
                   <input
                     type="text"
                     value={settingsForm.upi_merchant_name || ''}
                     onChange={(e) => setSettingsForm({ ...settingsForm, upi_merchant_name: e.target.value })}
-                    className="w-full bg-[#0B0F14] border border-[#27313D] text-[#F4F7FA] rounded-xl p-3 text-xs focus:border-[#25D3C0] outline-none"
+                    className="w-full bg-[#10141D] border border-[#263143] text-[#F7FAFC] rounded-xl p-3 text-xs focus:border-[#FFB800] outline-none"
                     required
                   />
                 </div>
               </div>
 
-              <div className="p-6 rounded-3xl bg-[#141A22] border border-[#27313D] shadow-xs space-y-4">
-                <h4 className="font-extrabold text-[#F4F7FA] text-sm">Bank Account Settlement Details</h4>
+              <div className="p-6 rounded-3xl bg-[#171D2A] border border-[#263143] shadow-xs space-y-4">
+                <h4 className="font-extrabold text-[#F7FAFC] text-sm">Bank Account Settlement Details</h4>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[#98A4B5] font-bold mb-1">Bank Name</label>
+                    <label className="block text-[#94A3B8] font-bold mb-1">Bank Name</label>
                     <input
                       type="text"
                       value={settingsForm.bank_name || ''}
                       onChange={(e) => setSettingsForm({ ...settingsForm, bank_name: e.target.value })}
-                      className="w-full bg-[#0B0F14] border border-[#27313D] text-[#F4F7FA] rounded-xl p-3 text-xs focus:border-[#25D3C0] outline-none"
+                      className="w-full bg-[#10141D] border border-[#263143] text-[#F7FAFC] rounded-xl p-3 text-xs focus:border-[#FFB800] outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[#98A4B5] font-bold mb-1">Account Holder Name</label>
+                    <label className="block text-[#94A3B8] font-bold mb-1">Account Holder Name</label>
                     <input
                       type="text"
                       value={settingsForm.bank_account_holder || ''}
                       onChange={(e) => setSettingsForm({ ...settingsForm, bank_account_holder: e.target.value })}
-                      className="w-full bg-[#0B0F14] border border-[#27313D] text-[#F4F7FA] rounded-xl p-3 text-xs focus:border-[#25D3C0] outline-none"
+                      className="w-full bg-[#10141D] border border-[#263143] text-[#F7FAFC] rounded-xl p-3 text-xs focus:border-[#FFB800] outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[#98A4B5] font-bold mb-1">Account Number</label>
+                    <label className="block text-[#94A3B8] font-bold mb-1">Account Number</label>
                     <input
                       type="text"
                       value={settingsForm.bank_account_number || ''}
                       onChange={(e) => setSettingsForm({ ...settingsForm, bank_account_number: e.target.value })}
-                      className="w-full bg-[#0B0F14] border border-[#27313D] text-[#F4F7FA] rounded-xl p-3 font-mono text-xs focus:border-[#25D3C0] outline-none"
+                      className="w-full bg-[#10141D] border border-[#263143] text-[#F7FAFC] rounded-xl p-3 font-mono text-xs focus:border-[#FFB800] outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[#98A4B5] font-bold mb-1">IFSC Code</label>
+                    <label className="block text-[#94A3B8] font-bold mb-1">IFSC Code</label>
                     <input
                       type="text"
                       value={settingsForm.bank_ifsc || ''}
                       onChange={(e) => setSettingsForm({ ...settingsForm, bank_ifsc: e.target.value })}
-                      className="w-full bg-[#0B0F14] border border-[#27313D] text-[#F4F7FA] rounded-xl p-3 font-mono text-xs focus:border-[#25D3C0] outline-none"
+                      className="w-full bg-[#10141D] border border-[#263143] text-[#F7FAFC] rounded-xl p-3 font-mono text-xs focus:border-[#FFB800] outline-none"
                     />
                   </div>
                 </div>
               </div>
 
               {/* Customer Support & Contact Info */}
-              <div className="p-6 rounded-3xl bg-[#141A22] border border-[#27313D] shadow-xs space-y-4">
-                <div className="border-b border-[#27313D] pb-2">
-                  <h4 className="font-extrabold text-[#F4F7FA] text-sm">Customer Support & Public Contact Info</h4>
-                  <p className="text-[11px] text-[#98A4B5]">
+              <div className="p-6 rounded-3xl bg-[#171D2A] border border-[#263143] shadow-xs space-y-4">
+                <div className="border-b border-[#263143] pb-2">
+                  <h4 className="font-extrabold text-[#F7FAFC] text-sm">Customer Support & Public Contact Info</h4>
+                  <p className="text-[11px] text-[#94A3B8]">
                     Configure the official contact details shown across the website, contact page, and delivery notifications.
                   </p>
                 </div>
                 
                 <div>
-                  <label className="block text-[#98A4B5] font-bold mb-1">Official Support Email *</label>
+                  <label className="block text-[#94A3B8] font-bold mb-1">Official Support Email *</label>
                   <input
                     type="email"
                     value={settingsForm.support_email || ''}
                     onChange={(e) => setSettingsForm({ ...settingsForm, support_email: e.target.value })}
                     placeholder="iushyt12@gmail.com"
-                    className="w-full bg-[#0B0F14] border border-[#27313D] text-[#F4F7FA] rounded-xl p-3 text-xs focus:border-[#25D3C0] outline-none"
+                    className="w-full bg-[#10141D] border border-[#263143] text-[#F7FAFC] rounded-xl p-3 text-xs focus:border-[#FFB800] outline-none"
                     required
                   />
-                  <p className="text-[11px] text-[#98A4B5] mt-1">Customers will see this email on the Contact desk, footer, and support ticket confirmations.</p>
+                  <p className="text-[11px] text-[#94A3B8] mt-1">Customers will see this email on the Contact desk, footer, and support ticket confirmations.</p>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[#98A4B5] font-bold mb-1">Support Operating Hours</label>
+                    <label className="block text-[#94A3B8] font-bold mb-1">Support Operating Hours</label>
                     <input
                       type="text"
                       value={settingsForm.support_hours || ''}
                       onChange={(e) => setSettingsForm({ ...settingsForm, support_hours: e.target.value })}
                       placeholder="09:00 AM – 11:30 PM IST (7 Days/Week)"
-                      className="w-full bg-[#0B0F14] border border-[#27313D] text-[#F4F7FA] rounded-xl p-3 text-xs focus:border-[#25D3C0] outline-none"
+                      className="w-full bg-[#10141D] border border-[#263143] text-[#F7FAFC] rounded-xl p-3 text-xs focus:border-[#FFB800] outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[#98A4B5] font-bold mb-1">Helpline Phone (Optional)</label>
+                    <label className="block text-[#94A3B8] font-bold mb-1">Helpline Phone (Optional)</label>
                     <input
                       type="text"
                       value={settingsForm.support_phone || ''}
                       onChange={(e) => setSettingsForm({ ...settingsForm, support_phone: e.target.value })}
                       placeholder="Leave blank to hide phone"
-                      className="w-full bg-[#0B0F14] border border-[#27313D] text-[#F4F7FA] rounded-xl p-3 text-xs focus:border-[#25D3C0] outline-none"
+                      className="w-full bg-[#10141D] border border-[#263143] text-[#F7FAFC] rounded-xl p-3 text-xs focus:border-[#FFB800] outline-none"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[#98A4B5] font-bold mb-1">Payment Verification Notice</label>
+                  <label className="block text-[#94A3B8] font-bold mb-1">Payment Verification Notice</label>
                   <input
                     type="text"
                     value={settingsForm.verification_notice || ''}
                     onChange={(e) => setSettingsForm({ ...settingsForm, verification_notice: e.target.value })}
                     placeholder="Payments verified within 5-15 mins during 09:00 AM - 11:30 PM IST."
-                    className="w-full bg-[#0B0F14] border border-[#27313D] text-[#F4F7FA] rounded-xl p-3 text-xs focus:border-[#25D3C0] outline-none"
+                    className="w-full bg-[#10141D] border border-[#263143] text-[#F7FAFC] rounded-xl p-3 text-xs focus:border-[#FFB800] outline-none"
                   />
                 </div>
               </div>
@@ -2765,71 +2765,71 @@ export default function AdminDashboardPage() {
               <button
                 type="submit"
                 disabled={savingSettings}
-                className="px-6 py-3 rounded-xl bg-[#25D3C0] hover:bg-[#32E2CE] text-[#0B0F14] font-extrabold font-extrabold text-xs transition shadow-md cursor-pointer disabled:opacity-50"
+                className="px-6 py-3 rounded-xl bg-[#FFB800] hover:bg-[#FFA000] text-[#10141D] font-extrabold font-extrabold text-xs transition shadow-md cursor-pointer disabled:opacity-50"
               >
                 {savingSettings ? 'Saving Settings...' : 'Save All Store & Contact Settings'}
               </button>
             </form>
 
             {/* Admin Security & Password Change */}
-            <div className="pt-6 border-t border-[#27313D]">
-              <div className="border-b border-[#27313D] pb-3 mb-4">
-                <h3 className="text-lg font-black text-[#F4F7FA] flex items-center gap-2">
-                  <ShieldCheck className="w-5 h-5 text-[#25D3C0]" />
+            <div className="pt-6 border-t border-[#263143]">
+              <div className="border-b border-[#263143] pb-3 mb-4">
+                <h3 className="text-lg font-black text-[#F7FAFC] flex items-center gap-2">
+                  <ShieldCheck className="w-5 h-5 text-[#FFB800]" />
                   <span>Admin Credentials & Security</span>
                 </h3>
-                <p className="text-xs text-[#98A4B5]">
+                <p className="text-xs text-[#94A3B8]">
                   Update your administrator email address and master password.
                 </p>
               </div>
 
-              <form onSubmit={handleUpdateAdminSecurity} className="p-6 rounded-3xl bg-[#141A22] border border-[#27313D] shadow-xs space-y-4">
+              <form onSubmit={handleUpdateAdminSecurity} className="p-6 rounded-3xl bg-[#171D2A] border border-[#263143] shadow-xs space-y-4">
                 <div>
-                  <label className="block text-[#98A4B5] font-bold mb-1">Admin Email Address *</label>
+                  <label className="block text-[#94A3B8] font-bold mb-1">Admin Email Address *</label>
                   <input
                     type="email"
                     required
                     value={adminSecurityForm.email}
                     onChange={(e) => setAdminSecurityForm({ ...adminSecurityForm, email: e.target.value })}
-                    className="w-full bg-[#0B0F14] border border-[#27313D] text-[#F4F7FA] rounded-xl p-3 text-xs focus:border-[#25D3C0] outline-none"
+                    className="w-full bg-[#10141D] border border-[#263143] text-[#F7FAFC] rounded-xl p-3 text-xs focus:border-[#FFB800] outline-none"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                   <div>
-                    <label className="block text-[#98A4B5] font-bold mb-1">Current Password (Required)</label>
+                    <label className="block text-[#94A3B8] font-bold mb-1">Current Password (Required)</label>
                     <input
                       type="password"
                       required
                       value={adminSecurityForm.current_password}
                       onChange={(e) => setAdminSecurityForm({ ...adminSecurityForm, current_password: e.target.value })}
                       placeholder="Enter current password"
-                      className="w-full bg-[#0B0F14] border border-[#27313D] text-[#F4F7FA] rounded-xl p-3 text-xs focus:border-[#25D3C0] outline-none"
+                      className="w-full bg-[#10141D] border border-[#263143] text-[#F7FAFC] rounded-xl p-3 text-xs focus:border-[#FFB800] outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[#98A4B5] font-bold mb-1">New Master Password</label>
+                    <label className="block text-[#94A3B8] font-bold mb-1">New Master Password</label>
                     <input
                       type="password"
                       value={adminSecurityForm.new_password}
                       onChange={(e) => setAdminSecurityForm({ ...adminSecurityForm, new_password: e.target.value })}
                       placeholder="Leave blank to keep current password"
-                      className="w-full bg-[#0B0F14] border border-[#27313D] text-[#F4F7FA] rounded-xl p-3 text-xs focus:border-[#25D3C0] outline-none"
+                      className="w-full bg-[#10141D] border border-[#263143] text-[#F7FAFC] rounded-xl p-3 text-xs focus:border-[#FFB800] outline-none"
                     />
                   </div>
                 </div>
 
                 {adminSecurityForm.new_password && (
                   <div>
-                    <label className="block text-[#98A4B5] font-bold mb-1">Confirm New Master Password</label>
+                    <label className="block text-[#94A3B8] font-bold mb-1">Confirm New Master Password</label>
                     <input
                       type="password"
                       required
                       value={adminSecurityForm.confirm_password}
                       onChange={(e) => setAdminSecurityForm({ ...adminSecurityForm, confirm_password: e.target.value })}
                       placeholder="Re-enter new password"
-                      className="w-full bg-[#0B0F14] border border-[#27313D] text-[#F4F7FA] rounded-xl p-3 text-xs focus:border-[#25D3C0] outline-none"
+                      className="w-full bg-[#10141D] border border-[#263143] text-[#F7FAFC] rounded-xl p-3 text-xs focus:border-[#FFB800] outline-none"
                     />
                   </div>
                 )}
@@ -2837,7 +2837,7 @@ export default function AdminDashboardPage() {
                 <button
                   type="submit"
                   disabled={updatingCredentials}
-                  className="px-6 py-3 rounded-xl bg-[#0B0F14] hover:bg-black text-white font-extrabold text-xs transition shadow-md cursor-pointer disabled:opacity-50"
+                  className="px-6 py-3 rounded-xl bg-[#10141D] hover:bg-black text-white font-extrabold text-xs transition shadow-md cursor-pointer disabled:opacity-50"
                 >
                   {updatingCredentials ? 'Updating Credentials...' : 'Save New Admin Credentials'}
                 </button>
@@ -2849,14 +2849,14 @@ export default function AdminDashboardPage() {
         {/* 8. AUDIT TRAIL LOGS */}
         {activeTab === 'audit' && (
           <div className="space-y-6">
-            <div className="border-b border-[#27313D] pb-3">
-              <h3 className="text-lg font-black text-[#F4F7FA]">Security Audit Logs</h3>
-              <p className="text-xs text-[#98A4B5]">Complete immutable ledger of all administrative and payment actions</p>
+            <div className="border-b border-[#263143] pb-3">
+              <h3 className="text-lg font-black text-[#F7FAFC]">Security Audit Logs</h3>
+              <p className="text-xs text-[#94A3B8]">Complete immutable ledger of all administrative and payment actions</p>
             </div>
 
-            <div className="overflow-x-auto rounded-3xl border border-[#27313D] bg-[#141A22] shadow-xs">
-              <table className="w-full text-left text-xs text-[#F4F7FA]">
-                <thead className="bg-[#0B0F14] text-[#98A4B5] uppercase font-bold text-[10px] border-b border-[#27313D]">
+            <div className="overflow-x-auto rounded-3xl border border-[#263143] bg-[#171D2A] shadow-xs">
+              <table className="w-full text-left text-xs text-[#F7FAFC]">
+                <thead className="bg-[#10141D] text-[#94A3B8] uppercase font-bold text-[10px] border-b border-[#263143]">
                   <tr>
                     <th className="p-4">Timestamp</th>
                     <th className="p-4">Actor</th>
@@ -2865,14 +2865,14 @@ export default function AdminDashboardPage() {
                     <th className="p-4">Details</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#27313D]">
+                <tbody className="divide-y divide-[#263143]">
                   {auditLogs.map((log) => (
-                    <tr key={log.id} className="hover:bg-[#0B0F14] transition text-[11px]">
-                      <td className="p-4 text-[#98A4B5] whitespace-nowrap">{log.created_at}</td>
-                      <td className="p-4 text-[#F4F7FA] font-bold">{log.actor_name} ({log.actor_role})</td>
-                      <td className="p-4 text-[#25D3C0]">{log.entity_type}</td>
+                    <tr key={log.id} className="hover:bg-[#10141D] transition text-[11px]">
+                      <td className="p-4 text-[#94A3B8] whitespace-nowrap">{log.created_at}</td>
+                      <td className="p-4 text-[#F7FAFC] font-bold">{log.actor_name} ({log.actor_role})</td>
+                      <td className="p-4 text-[#FFB800]">{log.entity_type}</td>
                       <td className="p-4 font-black">{log.action}</td>
-                      <td className="p-4 text-[#98A4B5] max-w-md truncate">{log.details}</td>
+                      <td className="p-4 text-[#94A3B8] max-w-md truncate">{log.details}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -2888,12 +2888,12 @@ export default function AdminDashboardPage() {
               onClick={() => setZoomedScreenshot(null)}
               className="absolute inset-0 bg-black/60 backdrop-blur-xs"
             />
-            <div className="relative max-w-4xl max-h-[90vh] z-10 space-y-3 bg-[#141A22] p-4 rounded-3xl shadow-2xl border border-[#27313D]">
-              <div className="flex justify-between items-center text-[#F4F7FA] pb-2 border-b border-[#27313D]">
+            <div className="relative max-w-4xl max-h-[90vh] z-10 space-y-3 bg-[#171D2A] p-4 rounded-3xl shadow-2xl border border-[#263143]">
+              <div className="flex justify-between items-center text-[#F7FAFC] pb-2 border-b border-[#263143]">
                 <span className="font-extrabold text-xs uppercase">UTR & Receipt Fullscreen Inspector</span>
                 <button
                   onClick={() => setZoomedScreenshot(null)}
-                  className="p-1 rounded-lg hover:bg-[#202936] text-gray-500"
+                  className="p-1 rounded-lg hover:bg-[#1F2737] text-gray-500"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -2914,17 +2914,17 @@ export default function AdminDashboardPage() {
               onClick={() => setRejectingOrder(null)}
               className="absolute inset-0 bg-black/40 backdrop-blur-xs"
             />
-            <div className="relative bg-[#141A22] border border-[#27313D] rounded-3xl max-w-md w-full p-6 shadow-2xl z-10 space-y-4">
-              <h3 className="text-lg font-black text-[#F4F7FA]">Reject Payment Verification</h3>
-              <p className="text-xs text-[#98A4B5]">
+            <div className="relative bg-[#171D2A] border border-[#263143] rounded-3xl max-w-md w-full p-6 shadow-2xl z-10 space-y-4">
+              <h3 className="text-lg font-black text-[#F7FAFC]">Reject Payment Verification</h3>
+              <p className="text-xs text-[#94A3B8]">
                 Provide an explanation to the customer so they can submit the corrected UTR or receipt.
               </p>
               <form onSubmit={handleRejectPayment} className="space-y-3 text-xs">
                 <div>
-                  <label className="block text-[#98A4B5] font-bold mb-1">Predefined Reason</label>
+                  <label className="block text-[#94A3B8] font-bold mb-1">Predefined Reason</label>
                   <select
                     onChange={(e) => setRejectionReason(e.target.value)}
-                    className="w-full bg-[#0B0F14] border border-[#27313D] text-[#F4F7FA] rounded-xl p-2.5 text-xs focus:border-[#25D3C0] outline-none"
+                    className="w-full bg-[#10141D] border border-[#263143] text-[#F7FAFC] rounded-xl p-2.5 text-xs focus:border-[#FFB800] outline-none"
                   >
                     <option value="UTR not found in merchant bank account statement.">UTR not found in bank statement.</option>
                     <option value="Amount paid does not match order total amount.">Amount paid mismatch.</option>
@@ -2934,12 +2934,12 @@ export default function AdminDashboardPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[#98A4B5] font-bold mb-1">Specific Admin Note</label>
+                  <label className="block text-[#94A3B8] font-bold mb-1">Specific Admin Note</label>
                   <textarea
                     rows={3}
                     value={rejectionReason}
                     onChange={(e) => setRejectionReason(e.target.value)}
-                    className="w-full bg-[#0B0F14] border border-[#27313D] text-[#F4F7FA] rounded-xl p-2.5 text-xs focus:border-[#25D3C0] outline-none resize-none"
+                    className="w-full bg-[#10141D] border border-[#263143] text-[#F7FAFC] rounded-xl p-2.5 text-xs focus:border-[#FFB800] outline-none resize-none"
                     required
                   />
                 </div>
@@ -2948,7 +2948,7 @@ export default function AdminDashboardPage() {
                   <button
                     type="button"
                     onClick={() => setRejectingOrder(null)}
-                    className="px-4 py-2 rounded-xl border border-[#27313D] text-[#98A4B5] font-bold"
+                    className="px-4 py-2 rounded-xl border border-[#263143] text-[#94A3B8] font-bold"
                   >
                     Cancel
                   </button>
@@ -2971,9 +2971,9 @@ export default function AdminDashboardPage() {
               onClick={() => setReplyingTicket(null)}
               className="absolute inset-0 bg-black/40 backdrop-blur-xs"
             />
-            <div className="relative bg-[#141A22] border border-[#27313D] rounded-3xl max-w-md w-full p-6 shadow-2xl z-10 space-y-4">
-              <h3 className="text-lg font-black text-[#F4F7FA]">Reply to Customer Ticket</h3>
-              <p className="text-xs text-[#98A4B5]">
+            <div className="relative bg-[#171D2A] border border-[#263143] rounded-3xl max-w-md w-full p-6 shadow-2xl z-10 space-y-4">
+              <h3 className="text-lg font-black text-[#F7FAFC]">Reply to Customer Ticket</h3>
+              <p className="text-xs text-[#94A3B8]">
                 Customer: {replyingTicket.customer_name} &bull; {replyingTicket.subject}
               </p>
               <form onSubmit={handleReplyTicket} className="space-y-3 text-xs">
@@ -2982,20 +2982,20 @@ export default function AdminDashboardPage() {
                   value={ticketReplyText}
                   onChange={(e) => setTicketReplyText(e.target.value)}
                   placeholder="Write your official response..."
-                  className="w-full bg-[#0B0F14] border border-[#27313D] text-[#F4F7FA] rounded-xl p-3 text-xs focus:border-[#25D3C0] outline-none resize-none"
+                  className="w-full bg-[#10141D] border border-[#263143] text-[#F7FAFC] rounded-xl p-3 text-xs focus:border-[#FFB800] outline-none resize-none"
                   required
                 />
                 <div className="flex justify-end gap-2">
                   <button
                     type="button"
                     onClick={() => setReplyingTicket(null)}
-                    className="px-4 py-2 rounded-xl border border-[#27313D] text-[#98A4B5] font-bold"
+                    className="px-4 py-2 rounded-xl border border-[#263143] text-[#94A3B8] font-bold"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2 rounded-xl bg-[#25D3C0] hover:bg-[#32E2CE] text-[#0B0F14] font-extrabold font-bold"
+                    className="px-5 py-2 rounded-xl bg-[#FFB800] hover:bg-[#FFA000] text-[#10141D] font-extrabold font-bold"
                   >
                     Send Reply & Resolve
                   </button>
@@ -3012,9 +3012,9 @@ export default function AdminDashboardPage() {
               onClick={() => setDeliveringOrder(null)}
               className="absolute inset-0 bg-black/40 backdrop-blur-xs"
             />
-            <div className="relative bg-[#141A22] border border-[#27313D] rounded-3xl max-w-md w-full p-6 shadow-2xl z-10 space-y-4">
-              <h3 className="text-lg font-black text-[#F4F7FA]">Dispatch Manual Delivery</h3>
-              <p className="text-xs text-[#98A4B5]">
+            <div className="relative bg-[#171D2A] border border-[#263143] rounded-3xl max-w-md w-full p-6 shadow-2xl z-10 space-y-4">
+              <h3 className="text-lg font-black text-[#F7FAFC]">Dispatch Manual Delivery</h3>
+              <p className="text-xs text-[#94A3B8]">
                 Order: {deliveringOrder.order_number} &bull; {deliveringOrder.primary_item}
               </p>
               <form onSubmit={handleDispatchManualDelivery} className="space-y-3 text-xs">
@@ -3023,14 +3023,14 @@ export default function AdminDashboardPage() {
                   value={manualDeliveryText}
                   onChange={(e) => setManualDeliveryText(e.target.value)}
                   placeholder="Enter username, password, or activation codes..."
-                  className="w-full bg-[#0B0F14] border border-[#27313D] text-[#F4F7FA] rounded-xl p-3 text-xs focus:border-[#25D3C0] outline-none font-mono resize-none"
+                  className="w-full bg-[#10141D] border border-[#263143] text-[#F7FAFC] rounded-xl p-3 text-xs focus:border-[#FFB800] outline-none font-mono resize-none"
                   required
                 />
                 <div className="flex justify-end gap-2">
                   <button
                     type="button"
                     onClick={() => setDeliveringOrder(null)}
-                    className="px-4 py-2 rounded-xl border border-[#27313D] text-[#98A4B5] font-bold"
+                    className="px-4 py-2 rounded-xl border border-[#263143] text-[#94A3B8] font-bold"
                   >
                     Cancel
                   </button>
@@ -3068,28 +3068,28 @@ export default function AdminDashboardPage() {
               onClick={() => setInventoryModalProduct(null)}
               className="absolute inset-0 bg-black/50 backdrop-blur-xs"
             />
-            <div className="relative bg-[#141A22] border border-[#27313D] rounded-3xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl z-10 space-y-5 max-h-[92vh] overflow-y-auto">
+            <div className="relative bg-[#171D2A] border border-[#263143] rounded-3xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl z-10 space-y-5 max-h-[92vh] overflow-y-auto">
               {/* Modal Header */}
-              <div className="flex items-start justify-between border-b border-[#27313D] pb-4">
+              <div className="flex items-start justify-between border-b border-[#263143] pb-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-2xl bg-[#25D3C0]/15 text-[#25D3C0] border border-[#25D3C0]/30 flex items-center justify-center font-bold">
+                  <div className="w-12 h-12 rounded-2xl bg-[#FFB800]/15 text-[#FFB800] border border-[#FFB800]/30 flex items-center justify-center font-bold">
                     <Boxes className="w-6 h-6" />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <h3 className="text-lg font-black text-[#F4F7FA]">{inventoryModalProduct.name}</h3>
-                      <span className="font-mono text-[10px] bg-[#0B0F14] border border-[#27313D] px-2 py-0.5 rounded text-[#475467]">
+                      <h3 className="text-lg font-black text-[#F7FAFC]">{inventoryModalProduct.name}</h3>
+                      <span className="font-mono text-[10px] bg-[#10141D] border border-[#263143] px-2 py-0.5 rounded text-[#475467]">
                         {inventoryModalProduct.sku || `#${inventoryModalProduct.id?.slice(0, 8)}`}
                       </span>
                     </div>
-                    <p className="text-xs text-[#98A4B5]">
+                    <p className="text-xs text-[#94A3B8]">
                       Manage real-time inventory levels, automated digital vault items, and movement history
                     </p>
                   </div>
                 </div>
                 <button
                   onClick={() => setInventoryModalProduct(null)}
-                  className="p-1.5 rounded-xl hover:bg-[#0B0F14] text-[#98A4B5] hover:text-[#F4F7FA] transition cursor-pointer"
+                  className="p-1.5 rounded-xl hover:bg-[#10141D] text-[#94A3B8] hover:text-[#F7FAFC] transition cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -3097,12 +3097,12 @@ export default function AdminDashboardPage() {
 
               {/* 4 Metrics Strip */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                <div className="p-3 rounded-2xl bg-[#0B0F14] border border-[#27313D]">
-                  <span className="text-[10px] font-bold text-[#98A4B5] uppercase">Total Listed Stock</span>
-                  <div className="text-xl font-black text-[#F4F7FA] mt-0.5">
+                <div className="p-3 rounded-2xl bg-[#10141D] border border-[#263143]">
+                  <span className="text-[10px] font-bold text-[#94A3B8] uppercase">Total Listed Stock</span>
+                  <div className="text-xl font-black text-[#F7FAFC] mt-0.5">
                     {inventoryData?.product?.stock ?? inventoryModalProduct.stock}
                   </div>
-                  <span className="text-[10px] text-[#98A4B5]">Units visible on store</span>
+                  <span className="text-[10px] text-[#94A3B8]">Units visible on store</span>
                 </div>
 
                 <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-100">
@@ -3121,23 +3121,23 @@ export default function AdminDashboardPage() {
                   <span className="text-[10px] text-amber-700">Awaiting verification</span>
                 </div>
 
-                <div className="p-3 rounded-2xl bg-[#25D3C0]/15 border border-teal-100">
+                <div className="p-3 rounded-2xl bg-[#FFB800]/15 border border-teal-100">
                   <span className="text-[10px] font-bold text-teal-800 uppercase">Total Delivered</span>
-                  <div className="text-xl font-black text-[#25D3C0] mt-0.5">
+                  <div className="text-xl font-black text-[#FFB800] mt-0.5">
                     {inventoryData?.product?.total_sold ?? 0}
                   </div>
-                  <span className="text-[10px] text-[#25D3C0]">Fulfilled customer orders</span>
+                  <span className="text-[10px] text-[#FFB800]">Fulfilled customer orders</span>
                 </div>
               </div>
 
               {/* Navigation Tabs */}
-              <div className="flex border-b border-[#27313D] gap-1 text-xs">
+              <div className="flex border-b border-[#263143] gap-1 text-xs">
                 <button
                   onClick={() => setInventoryActiveTab('overview')}
                   className={`pb-2.5 px-3 font-extrabold flex items-center gap-1.5 transition cursor-pointer border-b-2 ${
                     inventoryActiveTab === 'overview'
-                      ? 'border-teal-600 text-[#25D3C0] font-bold'
-                      : 'border-transparent text-[#98A4B5] hover:text-[#F4F7FA]'
+                      ? 'border-teal-600 text-[#FFB800] font-bold'
+                      : 'border-transparent text-[#94A3B8] hover:text-[#F7FAFC]'
                   }`}
                 >
                   <Boxes className="w-4 h-4" />
@@ -3147,8 +3147,8 @@ export default function AdminDashboardPage() {
                   onClick={() => setInventoryActiveTab('vault')}
                   className={`pb-2.5 px-3 font-extrabold flex items-center gap-1.5 transition cursor-pointer border-b-2 ${
                     inventoryActiveTab === 'vault'
-                      ? 'border-teal-600 text-[#25D3C0] font-bold'
-                      : 'border-transparent text-[#98A4B5] hover:text-[#F4F7FA]'
+                      ? 'border-teal-600 text-[#FFB800] font-bold'
+                      : 'border-transparent text-[#94A3B8] hover:text-[#F7FAFC]'
                   }`}
                 >
                   <Key className="w-4 h-4" />
@@ -3158,8 +3158,8 @@ export default function AdminDashboardPage() {
                   onClick={() => setInventoryActiveTab('history')}
                   className={`pb-2.5 px-3 font-extrabold flex items-center gap-1.5 transition cursor-pointer border-b-2 ${
                     inventoryActiveTab === 'history'
-                      ? 'border-teal-600 text-[#25D3C0] font-bold'
-                      : 'border-transparent text-[#98A4B5] hover:text-[#F4F7FA]'
+                      ? 'border-teal-600 text-[#FFB800] font-bold'
+                      : 'border-transparent text-[#94A3B8] hover:text-[#F7FAFC]'
                   }`}
                 >
                   <History className="w-4 h-4" />
@@ -3170,16 +3170,16 @@ export default function AdminDashboardPage() {
               {/* TAB 1: STOCK ADJUSTMENTS */}
               {inventoryActiveTab === 'overview' && (
                 <div className="space-y-4 text-xs">
-                  <div className="p-5 rounded-2xl bg-[#141A22] border border-[#27313D] space-y-4">
-                    <h4 className="font-extrabold text-[#F4F7FA] text-sm flex items-center gap-2">
-                      <Boxes className="w-4 h-4 text-[#25D3C0]" />
+                  <div className="p-5 rounded-2xl bg-[#171D2A] border border-[#263143] space-y-4">
+                    <h4 className="font-extrabold text-[#F7FAFC] text-sm flex items-center gap-2">
+                      <Boxes className="w-4 h-4 text-[#FFB800]" />
                       <span>Adjust Physical / Virtual Stock Level</span>
                     </h4>
 
                     <form onSubmit={handleStockAdjustment} className="space-y-3.5">
                       {/* Action Type buttons */}
                       <div>
-                        <label className="block text-[#98A4B5] font-bold mb-1.5">Adjustment Action</label>
+                        <label className="block text-[#94A3B8] font-bold mb-1.5">Adjustment Action</label>
                         <div className="grid grid-cols-3 gap-2">
                           <button
                             type="button"
@@ -3187,7 +3187,7 @@ export default function AdminDashboardPage() {
                             className={`py-2 px-3 rounded-xl font-bold flex items-center justify-center gap-1.5 transition cursor-pointer border ${
                               stockAdjustmentForm.type === 'INCREASE'
                                 ? 'bg-emerald-50 text-emerald-700 border-emerald-300 ring-2 ring-emerald-500/20'
-                                : 'bg-[#0B0F14] text-[#98A4B5] border-[#27313D] hover:bg-[#25D3C0]/15'
+                                : 'bg-[#10141D] text-[#94A3B8] border-[#263143] hover:bg-[#FFB800]/15'
                             }`}
                           >
                             <Plus className="w-3.5 h-3.5" />
@@ -3199,7 +3199,7 @@ export default function AdminDashboardPage() {
                             className={`py-2 px-3 rounded-xl font-bold flex items-center justify-center gap-1.5 transition cursor-pointer border ${
                               stockAdjustmentForm.type === 'DECREASE'
                                 ? 'bg-rose-50 text-rose-700 border-rose-300 ring-2 ring-rose-500/20'
-                                : 'bg-[#0B0F14] text-[#98A4B5] border-[#27313D] hover:bg-[#25D3C0]/15'
+                                : 'bg-[#10141D] text-[#94A3B8] border-[#263143] hover:bg-[#FFB800]/15'
                             }`}
                           >
                             <X className="w-3.5 h-3.5" />
@@ -3210,8 +3210,8 @@ export default function AdminDashboardPage() {
                             onClick={() => setStockAdjustmentForm({ ...stockAdjustmentForm, type: 'SET' })}
                             className={`py-2 px-3 rounded-xl font-bold flex items-center justify-center gap-1.5 transition cursor-pointer border ${
                               stockAdjustmentForm.type === 'SET'
-                                ? 'bg-[#25D3C0]/15 text-[#25D3C0] border-teal-300 ring-2 ring-[#25D3C0]/20'
-                                : 'bg-[#0B0F14] text-[#98A4B5] border-[#27313D] hover:bg-[#25D3C0]/15'
+                                ? 'bg-[#FFB800]/15 text-[#FFB800] border-teal-300 ring-2 ring-[#FFB800]/20'
+                                : 'bg-[#10141D] text-[#94A3B8] border-[#263143] hover:bg-[#FFB800]/15'
                             }`}
                           >
                             <Check className="w-3.5 h-3.5" />
@@ -3223,7 +3223,7 @@ export default function AdminDashboardPage() {
                       {/* Quantity & Preset Chips */}
                       <div>
                         <div className="flex items-center justify-between mb-1">
-                          <label className="text-[#98A4B5] font-bold">
+                          <label className="text-[#94A3B8] font-bold">
                             {stockAdjustmentForm.type === 'SET' ? 'New Exact Stock Level' : 'Quantity Units'}
                           </label>
                           <div className="flex items-center gap-1">
@@ -3232,7 +3232,7 @@ export default function AdminDashboardPage() {
                                 key={q}
                                 type="button"
                                 onClick={() => setStockAdjustmentForm({ ...stockAdjustmentForm, quantity: q })}
-                                className="px-2 py-0.5 rounded bg-[#0B0F14] hover:bg-[#25D3C0]/15 text-[#25D3C0] font-mono text-[10px] border border-[#27313D] cursor-pointer"
+                                className="px-2 py-0.5 rounded bg-[#10141D] hover:bg-[#FFB800]/15 text-[#FFB800] font-mono text-[10px] border border-[#263143] cursor-pointer"
                               >
                                 +{q}
                               </button>
@@ -3244,18 +3244,18 @@ export default function AdminDashboardPage() {
                           value={stockAdjustmentForm.quantity}
                           onChange={(e) => setStockAdjustmentForm({ ...stockAdjustmentForm, quantity: Math.max(0, Number(e.target.value)) })}
                           min="0"
-                          className="w-full bg-[#0B0F14] border border-[#27313D] text-[#F4F7FA] font-bold text-sm rounded-xl p-2.5 focus:border-[#25D3C0] outline-none"
+                          className="w-full bg-[#10141D] border border-[#263143] text-[#F7FAFC] font-bold text-sm rounded-xl p-2.5 focus:border-[#FFB800] outline-none"
                           required
                         />
                       </div>
 
                       {/* Reason */}
                       <div>
-                        <label className="block text-[#98A4B5] font-bold mb-1">Adjustment Reason / Notes</label>
+                        <label className="block text-[#94A3B8] font-bold mb-1">Adjustment Reason / Notes</label>
                         <select
                           value={stockAdjustmentForm.reason}
                           onChange={(e) => setStockAdjustmentForm({ ...stockAdjustmentForm, reason: e.target.value })}
-                          className="w-full bg-[#0B0F14] border border-[#27313D] text-[#F4F7FA] rounded-xl p-2.5 focus:border-[#25D3C0] outline-none cursor-pointer"
+                          className="w-full bg-[#10141D] border border-[#263143] text-[#F7FAFC] rounded-xl p-2.5 focus:border-[#FFB800] outline-none cursor-pointer"
                         >
                           <option value="Restock shipment received">Restock shipment received</option>
                           <option value="Inventory audit count correction">Inventory audit count correction</option>
@@ -3267,23 +3267,23 @@ export default function AdminDashboardPage() {
                       </div>
 
                       {/* Live Calculation Preview */}
-                      <div className="p-3.5 rounded-xl bg-[#0B0F14] border border-[#27313D] flex items-center justify-between font-mono">
+                      <div className="p-3.5 rounded-xl bg-[#10141D] border border-[#263143] flex items-center justify-between font-mono">
                         <div>
-                          <span className="text-[10px] text-[#98A4B5] block">Current Stock</span>
-                          <span className="text-base font-bold text-[#F4F7FA]">
+                          <span className="text-[10px] text-[#94A3B8] block">Current Stock</span>
+                          <span className="text-base font-bold text-[#F7FAFC]">
                             {inventoryData?.product?.stock ?? inventoryModalProduct.stock ?? 0}
                           </span>
                         </div>
                         <div className="text-center">
-                          <span className="text-[10px] text-[#98A4B5] block">Change</span>
-                          <span className="text-base font-bold text-[#25D3C0]">
+                          <span className="text-[10px] text-[#94A3B8] block">Change</span>
+                          <span className="text-base font-bold text-[#FFB800]">
                             {stockAdjustmentForm.type === 'INCREASE' && `+${stockAdjustmentForm.quantity}`}
                             {stockAdjustmentForm.type === 'DECREASE' && `-${stockAdjustmentForm.quantity}`}
                             {stockAdjustmentForm.type === 'SET' && `-> ${stockAdjustmentForm.quantity}`}
                           </span>
                         </div>
                         <div className="text-right">
-                          <span className="text-[10px] text-[#98A4B5] block">Projected New Stock</span>
+                          <span className="text-[10px] text-[#94A3B8] block">Projected New Stock</span>
                           <span className="text-base font-extrabold text-emerald-600">
                             {(() => {
                               const curr = Number(inventoryData?.product?.stock ?? inventoryModalProduct.stock ?? 0);
@@ -3299,7 +3299,7 @@ export default function AdminDashboardPage() {
                       <button
                         type="submit"
                         disabled={adjustingStock}
-                        className="w-full py-2.5 rounded-xl bg-[#25D3C0] hover:bg-[#32E2CE] text-[#0B0F14] font-extrabold font-bold transition shadow-sm hover:shadow cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
+                        className="w-full py-2.5 rounded-xl bg-[#FFB800] hover:bg-[#FFA000] text-[#10141D] font-extrabold font-bold transition shadow-sm hover:shadow cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
                       >
                         {adjustingStock && <RefreshCw className="w-4 h-4 animate-spin" />}
                         <span>Apply Stock Adjustment</span>
@@ -3313,44 +3313,44 @@ export default function AdminDashboardPage() {
               {inventoryActiveTab === 'vault' && (
                 <div className="space-y-4 text-xs">
                   {/* Add Vault Asset Card */}
-                  <div className="p-4 rounded-2xl bg-[#25D3C0]/15/50 border border-[#25D3C0]/30 space-y-3">
-                    <h4 className="font-extrabold text-[#F4F7FA] flex items-center gap-2">
-                      <Plus className="w-4 h-4 text-[#25D3C0]" />
+                  <div className="p-4 rounded-2xl bg-[#FFB800]/15/50 border border-[#FFB800]/30 space-y-3">
+                    <h4 className="font-extrabold text-[#F7FAFC] flex items-center gap-2">
+                      <Plus className="w-4 h-4 text-[#FFB800]" />
                       <span>Add Digital Asset to Encrypted Vault</span>
                     </h4>
 
                     <form onSubmit={handleAddVaultItem} className="space-y-3">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <div>
-                          <label className="block text-[#98A4B5] font-bold mb-1">Asset Label / Identifier</label>
+                          <label className="block text-[#94A3B8] font-bold mb-1">Asset Label / Identifier</label>
                           <input
                             type="text"
                             placeholder="e.g. Account #4 - Immortal Riot ID"
                             value={newVaultItemForm.title}
                             onChange={(e) => setNewVaultItemForm({ ...newVaultItemForm, title: e.target.value })}
-                            className="w-full bg-[#141A22] border border-[#27313D] text-[#F4F7FA] rounded-xl p-2.5 focus:border-[#25D3C0] outline-none"
+                            className="w-full bg-[#171D2A] border border-[#263143] text-[#F7FAFC] rounded-xl p-2.5 focus:border-[#FFB800] outline-none"
                           />
                         </div>
                         <div>
-                          <label className="block text-[#98A4B5] font-bold mb-1">Internal Notes (Optional)</label>
+                          <label className="block text-[#94A3B8] font-bold mb-1">Internal Notes (Optional)</label>
                           <input
                             type="text"
                             placeholder="e.g. Clean account with email change available"
                             value={newVaultItemForm.notes}
                             onChange={(e) => setNewVaultItemForm({ ...newVaultItemForm, notes: e.target.value })}
-                            className="w-full bg-[#141A22] border border-[#27313D] text-[#F4F7FA] rounded-xl p-2.5 focus:border-[#25D3C0] outline-none"
+                            className="w-full bg-[#171D2A] border border-[#263143] text-[#F7FAFC] rounded-xl p-2.5 focus:border-[#FFB800] outline-none"
                           />
                         </div>
                       </div>
 
                       <div>
-                        <label className="block text-[#98A4B5] font-bold mb-1">Sensitive Credentials / Code *</label>
+                        <label className="block text-[#94A3B8] font-bold mb-1">Sensitive Credentials / Code *</label>
                         <textarea
                           rows={2}
                           placeholder="Username:Password or Digital Voucher Code to be revealed only upon verified purchase"
                           value={newVaultItemForm.account_details}
                           onChange={(e) => setNewVaultItemForm({ ...newVaultItemForm, account_details: e.target.value })}
-                          className="w-full bg-[#141A22] border border-[#27313D] text-[#F4F7FA] font-mono text-xs rounded-xl p-2.5 focus:border-[#25D3C0] outline-none"
+                          className="w-full bg-[#171D2A] border border-[#263143] text-[#F7FAFC] font-mono text-xs rounded-xl p-2.5 focus:border-[#FFB800] outline-none"
                           required
                         />
                       </div>
@@ -3358,7 +3358,7 @@ export default function AdminDashboardPage() {
                       <button
                         type="submit"
                         disabled={addingVaultItem}
-                        className="px-4 py-2 rounded-xl bg-[#25D3C0] hover:bg-[#32E2CE] text-[#0B0F14] font-extrabold font-bold transition shadow-xs cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
+                        className="px-4 py-2 rounded-xl bg-[#FFB800] hover:bg-[#FFA000] text-[#10141D] font-extrabold font-bold transition shadow-xs cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
                       >
                         {addingVaultItem ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Key className="w-3.5 h-3.5" />}
                         <span>Deposit Asset in Vault</span>
@@ -3368,15 +3368,15 @@ export default function AdminDashboardPage() {
 
                   {/* Vault Items List */}
                   <div className="space-y-2">
-                    <h5 className="font-extrabold text-[#F4F7FA]">
+                    <h5 className="font-extrabold text-[#F7FAFC]">
                       Allocated Assets ({inventoryData?.vault_items?.length || 0})
                     </h5>
 
                     {(!inventoryData?.vault_items || inventoryData.vault_items.length === 0) ? (
-                      <div className="p-8 text-center bg-[#0B0F14] rounded-2xl border border-dashed border-[#27313D] text-[#98A4B5]">
-                        <Key className="w-8 h-8 text-[#98A4B5] mx-auto mb-2" />
+                      <div className="p-8 text-center bg-[#10141D] rounded-2xl border border-dashed border-[#263143] text-[#94A3B8]">
+                        <Key className="w-8 h-8 text-[#94A3B8] mx-auto mb-2" />
                         <p className="font-bold">No digital assets deposited yet</p>
-                        <p className="text-[11px] text-[#98A4B5] mt-1">
+                        <p className="text-[11px] text-[#94A3B8] mt-1">
                           Deposit account credentials or codes above to enable instant automated customer delivery upon payment verification.
                         </p>
                       </div>
@@ -3387,14 +3387,14 @@ export default function AdminDashboardPage() {
                           return (
                             <div
                               key={item.id}
-                              className="p-3.5 rounded-2xl bg-[#141A22] border border-[#27313D] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                              className="p-3.5 rounded-2xl bg-[#171D2A] border border-[#263143] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                             >
                               <div className="space-y-1">
                                 <div className="flex items-center gap-2">
-                                  <span className="font-mono font-bold text-[#25D3C0]">
+                                  <span className="font-mono font-bold text-[#FFB800]">
                                     #{String(idx + 1).padStart(3, '0')}
                                   </span>
-                                  <span className="font-bold text-[#F4F7FA]">
+                                  <span className="font-bold text-[#F7FAFC]">
                                     {item.title || `Asset Unit #${idx + 1}`}
                                   </span>
 
@@ -3409,7 +3409,7 @@ export default function AdminDashboardPage() {
                                     </span>
                                   )}
                                   {item.status === 'sold' && (
-                                    <span className="bg-[#25D3C0]/15 text-[#25D3C0] px-2 py-0.5 rounded-full text-[10px] font-bold border border-[#25D3C0]/30">
+                                    <span className="bg-[#FFB800]/15 text-[#FFB800] px-2 py-0.5 rounded-full text-[10px] font-bold border border-[#FFB800]/30">
                                       Delivered
                                     </span>
                                   )}
@@ -3417,14 +3417,14 @@ export default function AdminDashboardPage() {
 
                                 {/* Credential Masked View */}
                                 <div className="flex items-center gap-2 text-[11px] font-mono">
-                                  <span className="text-[#98A4B5]">Credentials:</span>
-                                  <span className="bg-[#0B0F14] px-2 py-1 rounded border border-[#27313D] text-[#F4F7FA]">
+                                  <span className="text-[#94A3B8]">Credentials:</span>
+                                  <span className="bg-[#10141D] px-2 py-1 rounded border border-[#263143] text-[#F7FAFC]">
                                     {isRevealed ? item.account_details : '••••••••••••••••••••'}
                                   </span>
                                   <button
                                     type="button"
                                     onClick={() => setRevealedVaultSecrets(prev => ({ ...prev, [item.id]: !prev[item.id] }))}
-                                    className="p-1 text-[#98A4B5] hover:text-[#25D3C0] transition cursor-pointer"
+                                    className="p-1 text-[#94A3B8] hover:text-[#FFB800] transition cursor-pointer"
                                     title={isRevealed ? 'Hide sensitive credentials' : 'Show credentials'}
                                   >
                                     {isRevealed ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -3435,7 +3435,7 @@ export default function AdminDashboardPage() {
                                       navigator.clipboard.writeText(item.account_details || '');
                                       addToast('Credentials copied to clipboard!', 'success');
                                     }}
-                                    className="p-1 text-[#98A4B5] hover:text-[#25D3C0] transition cursor-pointer"
+                                    className="p-1 text-[#94A3B8] hover:text-[#FFB800] transition cursor-pointer"
                                     title="Copy credentials"
                                   >
                                     <Copy className="w-3.5 h-3.5" />
@@ -3443,8 +3443,8 @@ export default function AdminDashboardPage() {
                                 </div>
 
                                 {item.order_id && (
-                                  <div className="text-[10px] text-[#98A4B5]">
-                                    Bound to Order: <span className="font-mono text-[#25D3C0] font-bold">#{item.order_id}</span>
+                                  <div className="text-[10px] text-[#94A3B8]">
+                                    Bound to Order: <span className="font-mono text-[#FFB800] font-bold">#{item.order_id}</span>
                                   </div>
                                 )}
                               </div>
@@ -3454,7 +3454,7 @@ export default function AdminDashboardPage() {
                                 <button
                                   type="button"
                                   onClick={() => handleDeleteVaultItem(item.id)}
-                                  className="p-1.5 rounded-lg border border-[#27313D] hover:bg-rose-50 text-[#98A4B5] hover:text-rose-600 transition cursor-pointer"
+                                  className="p-1.5 rounded-lg border border-[#263143] hover:bg-rose-50 text-[#94A3B8] hover:text-rose-600 transition cursor-pointer"
                                   title="Delete vault asset"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
@@ -3472,20 +3472,20 @@ export default function AdminDashboardPage() {
               {/* TAB 3: AUDIT MOVEMENT HISTORY */}
               {inventoryActiveTab === 'history' && (
                 <div className="space-y-3 text-xs">
-                  <h5 className="font-extrabold text-[#F4F7FA]">Stock Adjustment Logs</h5>
+                  <h5 className="font-extrabold text-[#F7FAFC]">Stock Adjustment Logs</h5>
 
                   {(!inventoryData?.adjustments || inventoryData.adjustments.length === 0) ? (
-                    <div className="p-8 text-center bg-[#0B0F14] rounded-2xl border border-dashed border-[#27313D] text-[#98A4B5]">
-                      <History className="w-8 h-8 text-[#98A4B5] mx-auto mb-2" />
+                    <div className="p-8 text-center bg-[#10141D] rounded-2xl border border-dashed border-[#263143] text-[#94A3B8]">
+                      <History className="w-8 h-8 text-[#94A3B8] mx-auto mb-2" />
                       <p className="font-bold">No historical stock movements yet</p>
-                      <p className="text-[11px] text-[#98A4B5] mt-1">
+                      <p className="text-[11px] text-[#94A3B8] mt-1">
                         Any manual stock adjustments, order deliveries, or refund returns will be logged here.
                       </p>
                     </div>
                   ) : (
-                    <div className="border border-[#27313D] rounded-2xl overflow-hidden max-h-72 overflow-y-auto">
+                    <div className="border border-[#263143] rounded-2xl overflow-hidden max-h-72 overflow-y-auto">
                       <table className="w-full text-left">
-                        <thead className="bg-[#0B0F14] text-[#98A4B5] text-[10px] uppercase font-bold border-b border-[#27313D]">
+                        <thead className="bg-[#10141D] text-[#94A3B8] text-[10px] uppercase font-bold border-b border-[#263143]">
                           <tr>
                             <th className="p-2.5">Date & Time</th>
                             <th className="p-2.5">Type</th>
@@ -3495,17 +3495,17 @@ export default function AdminDashboardPage() {
                             <th className="p-2.5">Admin</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#27313D]">
+                        <tbody className="divide-y divide-[#263143]">
                           {inventoryData.adjustments.map((log) => (
-                            <tr key={log.id} className="hover:bg-[#0B0F14]/60 font-mono text-[11px]">
-                              <td className="p-2.5 text-[#98A4B5]">
+                            <tr key={log.id} className="hover:bg-[#10141D]/60 font-mono text-[11px]">
+                              <td className="p-2.5 text-[#94A3B8]">
                                 {new Date(log.created_at).toLocaleDateString()} {new Date(log.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                               </td>
                               <td className="p-2.5">
                                 <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                                   log.adjustment_type === 'INCREASE' ? 'bg-emerald-50 text-emerald-700' :
                                   log.adjustment_type === 'DECREASE' ? 'bg-rose-50 text-rose-700' :
-                                  log.adjustment_type === 'ORDER_DISPATCH' ? 'bg-[#25D3C0]/15 text-[#25D3C0]' :
+                                  log.adjustment_type === 'ORDER_DISPATCH' ? 'bg-[#FFB800]/15 text-[#FFB800]' :
                                   log.adjustment_type === 'REFUND_RESTORE' ? 'bg-amber-50 text-amber-700' :
                                   'bg-blue-50 text-blue-700'
                                 }`}>
@@ -3515,13 +3515,13 @@ export default function AdminDashboardPage() {
                               <td className="p-2.5 font-bold">
                                 {log.quantity_changed > 0 ? `+${log.quantity_changed}` : log.quantity_changed}
                               </td>
-                              <td className="p-2.5 text-[#F4F7FA]">
+                              <td className="p-2.5 text-[#F7FAFC]">
                                 {log.stock_before} &rarr; {log.stock_after}
                               </td>
                               <td className="p-2.5 font-sans text-[#718096]">
                                 {log.reason || 'Manual modification'}
                               </td>
-                              <td className="p-2.5 font-sans text-[#98A4B5]">
+                              <td className="p-2.5 font-sans text-[#94A3B8]">
                                 {log.admin_name || 'System'}
                               </td>
                             </tr>
@@ -3543,14 +3543,14 @@ export default function AdminDashboardPage() {
               onClick={() => !deletingLoading && setDeletingProduct(null)}
               className="absolute inset-0 bg-black/50 backdrop-blur-xs"
             />
-            <div className="relative bg-[#141A22] border border-[#27313D] rounded-3xl max-w-md w-full p-6 shadow-2xl z-10 space-y-4">
+            <div className="relative bg-[#171D2A] border border-[#263143] rounded-3xl max-w-md w-full p-6 shadow-2xl z-10 space-y-4">
               <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
                 <Trash2 className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="text-lg font-black text-[#F4F7FA]">Delete Product Listing?</h3>
-                <p className="text-xs text-[#98A4B5] mt-1">
-                  Are you sure you want to permanently delete <strong className="text-[#F4F7FA]">"{deletingProduct.name}"</strong>?
+                <h3 className="text-lg font-black text-[#F7FAFC]">Delete Product Listing?</h3>
+                <p className="text-xs text-[#94A3B8] mt-1">
+                  Are you sure you want to permanently delete <strong className="text-[#F7FAFC]">"{deletingProduct.name}"</strong>?
                 </p>
                 <div className="mt-3 p-3 rounded-xl bg-rose-50 border border-rose-100 text-rose-800 text-[11px] leading-relaxed">
                   ⚠️ This action will remove the catalog listing and all unallocated digital assets in its inventory vault. Historical orders and revenue metrics will remain preserved.
@@ -3561,7 +3561,7 @@ export default function AdminDashboardPage() {
                   type="button"
                   onClick={() => setDeletingProduct(null)}
                   disabled={deletingLoading}
-                  className="px-4 py-2 rounded-xl border border-[#27313D] text-[#98A4B5] hover:text-[#F4F7FA] font-bold text-xs cursor-pointer"
+                  className="px-4 py-2 rounded-xl border border-[#263143] text-[#94A3B8] hover:text-[#F7FAFC] font-bold text-xs cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -3586,23 +3586,23 @@ export default function AdminDashboardPage() {
               onClick={() => !bulkLoading && setBulkActionModal(null)}
               className="absolute inset-0 bg-black/50 backdrop-blur-xs"
             />
-            <div className="relative bg-[#141A22] border border-[#27313D] rounded-3xl max-w-md w-full p-6 shadow-2xl z-10 space-y-4">
-              <h3 className="text-lg font-black text-[#F4F7FA]">
+            <div className="relative bg-[#171D2A] border border-[#263143] rounded-3xl max-w-md w-full p-6 shadow-2xl z-10 space-y-4">
+              <h3 className="text-lg font-black text-[#F7FAFC]">
                 {bulkActionModal.type === 'delete' && 'Bulk Delete Listings'}
                 {bulkActionModal.type === 'category' && 'Batch Change Category'}
                 {bulkActionModal.type === 'stock' && 'Batch Update Stock'}
               </h3>
-              <p className="text-xs text-[#98A4B5]">
-                Applying modification across <strong className="text-[#F4F7FA]">{selectedProductIds.length}</strong> selected products.
+              <p className="text-xs text-[#94A3B8]">
+                Applying modification across <strong className="text-[#F7FAFC]">{selectedProductIds.length}</strong> selected products.
               </p>
 
               {bulkActionModal.type === 'category' && (
                 <div className="space-y-1.5 text-xs">
-                  <label className="block text-[#98A4B5] font-bold">New Category</label>
+                  <label className="block text-[#94A3B8] font-bold">New Category</label>
                   <select
                     value={bulkCategoryTarget}
                     onChange={(e) => setBulkCategoryTarget(e.target.value)}
-                    className="w-full bg-[#0B0F14] border border-[#27313D] text-[#F4F7FA] rounded-xl p-2.5 text-xs focus:border-[#25D3C0] outline-none"
+                    className="w-full bg-[#10141D] border border-[#263143] text-[#F7FAFC] rounded-xl p-2.5 text-xs focus:border-[#FFB800] outline-none"
                   >
                     {categories.map((c) => (
                       <option key={c.id} value={c.id}>{c.name}</option>
@@ -3613,13 +3613,13 @@ export default function AdminDashboardPage() {
 
               {bulkActionModal.type === 'stock' && (
                 <div className="space-y-1.5 text-xs">
-                  <label className="block text-[#98A4B5] font-bold">New Stock Quantity per Product</label>
+                  <label className="block text-[#94A3B8] font-bold">New Stock Quantity per Product</label>
                   <input
                     type="number"
                     min="0"
                     value={bulkStockTarget}
                     onChange={(e) => setBulkStockTarget(Math.max(0, Number(e.target.value)))}
-                    className="w-full bg-[#0B0F14] border border-[#27313D] text-[#F4F7FA] font-bold rounded-xl p-2.5 text-xs focus:border-[#25D3C0] outline-none"
+                    className="w-full bg-[#10141D] border border-[#263143] text-[#F7FAFC] font-bold rounded-xl p-2.5 text-xs focus:border-[#FFB800] outline-none"
                   />
                 </div>
               )}
@@ -3635,7 +3635,7 @@ export default function AdminDashboardPage() {
                   type="button"
                   onClick={() => setBulkActionModal(null)}
                   disabled={bulkLoading}
-                  className="px-4 py-2 rounded-xl border border-[#27313D] text-[#98A4B5] hover:text-[#F4F7FA] font-bold cursor-pointer"
+                  className="px-4 py-2 rounded-xl border border-[#263143] text-[#94A3B8] hover:text-[#F7FAFC] font-bold cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -3652,7 +3652,7 @@ export default function AdminDashboardPage() {
                     }
                   }}
                   className={`px-5 py-2 rounded-xl font-bold text-white transition shadow-sm cursor-pointer flex items-center gap-1.5 disabled:opacity-50 ${
-                    bulkActionModal.type === 'delete' ? 'bg-rose-600 hover:bg-rose-700' : 'bg-[#25D3C0] hover:bg-[#32E2CE]'
+                    bulkActionModal.type === 'delete' ? 'bg-rose-600 hover:bg-rose-700' : 'bg-[#FFB800] hover:bg-[#FFA000]'
                   }`}
                 >
                   {bulkLoading && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
@@ -3670,20 +3670,20 @@ export default function AdminDashboardPage() {
               onClick={() => setDetailsProduct(null)}
               className="absolute inset-0 bg-black/50 backdrop-blur-xs"
             />
-            <div className="relative bg-[#141A22] border border-[#27313D] rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl z-10 space-y-4 max-h-[90vh] overflow-y-auto text-xs">
-              <div className="flex items-start justify-between border-b border-[#27313D] pb-3">
+            <div className="relative bg-[#171D2A] border border-[#263143] rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl z-10 space-y-4 max-h-[90vh] overflow-y-auto text-xs">
+              <div className="flex items-start justify-between border-b border-[#263143] pb-3">
                 <div>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#25D3C0]/15 text-[#25D3C0] border border-[#25D3C0]/30 uppercase">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#FFB800]/15 text-[#FFB800] border border-[#FFB800]/30 uppercase">
                     {detailsProduct.category_name}
                   </span>
-                  <h3 className="text-lg font-black text-[#F4F7FA] mt-1">{detailsProduct.name}</h3>
-                  <div className="font-mono text-[#98A4B5] text-[11px]">
+                  <h3 className="text-lg font-black text-[#F7FAFC] mt-1">{detailsProduct.name}</h3>
+                  <div className="font-mono text-[#94A3B8] text-[11px]">
                     SKU: {detailsProduct.sku || `#${detailsProduct.id}`}
                   </div>
                 </div>
                 <button
                   onClick={() => setDetailsProduct(null)}
-                  className="p-1.5 rounded-xl hover:bg-[#0B0F14] text-[#98A4B5] hover:text-[#F4F7FA] transition cursor-pointer"
+                  className="p-1.5 rounded-xl hover:bg-[#10141D] text-[#94A3B8] hover:text-[#F7FAFC] transition cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -3694,7 +3694,7 @@ export default function AdminDashboardPage() {
                 const displayImages = images.length > 0 ? images : ['https://images.unsplash.com/photo-1542751371-adc38448a05e?w=800'];
                 return (
                   <div className="space-y-2">
-                    <div className="w-full h-48 bg-neutral-100 rounded-2xl border border-[#27313D] overflow-hidden">
+                    <div className="w-full h-48 bg-neutral-100 rounded-2xl border border-[#263143] overflow-hidden">
                       <img
                         src={displayImages[0]}
                         alt={detailsProduct.name}
@@ -3707,7 +3707,7 @@ export default function AdminDashboardPage() {
                     {displayImages.length > 1 && (
                       <div className="flex gap-2 overflow-x-auto pb-1">
                         {displayImages.map((img, i) => (
-                          <div key={i} className="relative w-14 h-10 rounded-lg overflow-hidden border border-[#27313D] shrink-0">
+                          <div key={i} className="relative w-14 h-10 rounded-lg overflow-hidden border border-[#263143] shrink-0">
                             <img src={img} alt="" className="w-full h-full object-cover" />
                             
                           </div>
@@ -3715,7 +3715,7 @@ export default function AdminDashboardPage() {
                       </div>
                     )}
                     {detailsProduct.video_url && (
-                      <div className="p-2.5 rounded-xl bg-[#0B0F14] border border-[#27313D] space-y-1.5">
+                      <div className="p-2.5 rounded-xl bg-[#10141D] border border-[#263143] space-y-1.5">
                         <div className="flex items-center justify-between text-[11px] font-bold">
                           <span className="flex items-center gap-1.5 text-rose-600">
                             <Film className="w-3.5 h-3.5" />
@@ -3725,7 +3725,7 @@ export default function AdminDashboardPage() {
                             href={detailsProduct.video_url}
                             target="_blank"
                             rel="noreferrer"
-                            className="text-[#25D3C0] hover:underline flex items-center gap-1"
+                            className="text-[#FFB800] hover:underline flex items-center gap-1"
                           >
                             <span>Open URL</span>
                             <ExternalLink className="w-3 h-3" />
@@ -3756,31 +3756,31 @@ export default function AdminDashboardPage() {
                 );
               })()}
 
-              <div className="grid grid-cols-2 gap-3 p-3.5 rounded-2xl bg-[#0B0F14] border border-[#27313D]">
+              <div className="grid grid-cols-2 gap-3 p-3.5 rounded-2xl bg-[#10141D] border border-[#263143]">
                 <div>
-                  <span className="text-[10px] text-[#98A4B5] block font-bold">PRICE</span>
-                  <span className="text-base font-black text-[#F4F7FA]">₹{Number(detailsProduct.price || 0).toLocaleString('en-IN')}</span>
+                  <span className="text-[10px] text-[#94A3B8] block font-bold">PRICE</span>
+                  <span className="text-base font-black text-[#F7FAFC]">₹{Number(detailsProduct.price || 0).toLocaleString('en-IN')}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-[#98A4B5] block font-bold">CURRENT STOCK</span>
+                  <span className="text-[10px] text-[#94A3B8] block font-bold">CURRENT STOCK</span>
                   <span className={`text-base font-black ${detailsProduct.stock > 5 ? 'text-emerald-600' : detailsProduct.stock > 0 ? 'text-amber-600' : 'text-rose-600'}`}>
                     {detailsProduct.stock} units
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-[#98A4B5] block font-bold">DELIVERY TYPE</span>
+                  <span className="text-[10px] text-[#94A3B8] block font-bold">DELIVERY TYPE</span>
                   <span className="capitalize font-bold text-[#718096]">{detailsProduct.delivery_type} Delivery</span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-[#98A4B5] block font-bold">STATUS</span>
+                  <span className="text-[10px] text-[#94A3B8] block font-bold">STATUS</span>
                   <span className="capitalize font-bold text-[#718096]">{detailsProduct.status || 'Active'}</span>
                 </div>
               </div>
 
               {detailsProduct.short_desc && (
                 <div>
-                  <span className="text-[10px] text-[#98A4B5] block font-bold uppercase mb-1">Highlights</span>
-                  <p className="text-[#718096] bg-[#0B0F14] p-2.5 rounded-xl border border-[#27313D]">
+                  <span className="text-[10px] text-[#94A3B8] block font-bold uppercase mb-1">Highlights</span>
+                  <p className="text-[#718096] bg-[#10141D] p-2.5 rounded-xl border border-[#263143]">
                     {detailsProduct.short_desc}
                   </p>
                 </div>
@@ -3788,14 +3788,14 @@ export default function AdminDashboardPage() {
 
               {detailsProduct.description && (
                 <div>
-                  <span className="text-[10px] text-[#98A4B5] block font-bold uppercase mb-1">Description</span>
-                  <p className="text-[#718096] bg-[#0B0F14] p-2.5 rounded-xl border border-[#27313D] whitespace-pre-wrap">
+                  <span className="text-[10px] text-[#94A3B8] block font-bold uppercase mb-1">Description</span>
+                  <p className="text-[#718096] bg-[#10141D] p-2.5 rounded-xl border border-[#263143] whitespace-pre-wrap">
                     {detailsProduct.description}
                   </p>
                 </div>
               )}
 
-              <div className="pt-2 flex items-center justify-end gap-2 border-t border-[#27313D]">
+              <div className="pt-2 flex items-center justify-end gap-2 border-t border-[#263143]">
                 <button
                   type="button"
                   onClick={() => {
@@ -3803,7 +3803,7 @@ export default function AdminDashboardPage() {
                     setDetailsProduct(null);
                     handleOpenEditProduct(p);
                   }}
-                  className="px-4 py-2 rounded-xl border border-[#27313D] text-[#718096] hover:text-[#25D3C0] font-bold flex items-center gap-1.5 cursor-pointer"
+                  className="px-4 py-2 rounded-xl border border-[#263143] text-[#718096] hover:text-[#FFB800] font-bold flex items-center gap-1.5 cursor-pointer"
                 >
                   <Pencil className="w-3.5 h-3.5" />
                   <span>Edit Product</span>
@@ -3815,7 +3815,7 @@ export default function AdminDashboardPage() {
                     setDetailsProduct(null);
                     handleOpenInventory(p);
                   }}
-                  className="px-4 py-2 rounded-xl bg-[#25D3C0] hover:bg-[#32E2CE] text-[#0B0F14] font-extrabold font-bold flex items-center gap-1.5 cursor-pointer shadow-xs"
+                  className="px-4 py-2 rounded-xl bg-[#FFB800] hover:bg-[#FFA000] text-[#10141D] font-extrabold font-bold flex items-center gap-1.5 cursor-pointer shadow-xs"
                 >
                   <Boxes className="w-3.5 h-3.5" />
                   <span>Manage Stock</span>
@@ -3832,63 +3832,63 @@ export default function AdminDashboardPage() {
               onClick={() => setShowCouponModal(false)}
               className="absolute inset-0 bg-black/40 backdrop-blur-xs"
             />
-            <div className="relative bg-[#141A22] border border-[#27313D] rounded-3xl max-w-sm w-full p-6 shadow-2xl z-10 space-y-4">
-              <h3 className="text-lg font-black text-[#F4F7FA]">Create Coupon Code</h3>
+            <div className="relative bg-[#171D2A] border border-[#263143] rounded-3xl max-w-sm w-full p-6 shadow-2xl z-10 space-y-4">
+              <h3 className="text-lg font-black text-[#F7FAFC]">Create Coupon Code</h3>
               <form onSubmit={handleCreateCoupon} className="space-y-3 text-xs">
                 <div>
-                  <label className="block text-[#98A4B5] font-bold mb-1">Coupon Code *</label>
+                  <label className="block text-[#94A3B8] font-bold mb-1">Coupon Code *</label>
                   <input
                     type="text"
                     placeholder="e.g. SUMMER20"
                     value={newCoupon.code}
                     onChange={(e) => setNewCoupon({ ...newCoupon, code: e.target.value.toUpperCase() })}
-                    className="w-full bg-[#0B0F14] border border-[#27313D] text-[#F4F7FA] rounded-xl p-2.5 font-mono uppercase focus:border-[#25D3C0] outline-none"
+                    className="w-full bg-[#10141D] border border-[#263143] text-[#F7FAFC] rounded-xl p-2.5 font-mono uppercase focus:border-[#FFB800] outline-none"
                     required
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[#98A4B5] font-bold mb-1">Type</label>
+                    <label className="block text-[#94A3B8] font-bold mb-1">Type</label>
                     <select
                       value={newCoupon.discount_type}
                       onChange={(e) => setNewCoupon({ ...newCoupon, discount_type: e.target.value })}
-                      className="w-full bg-[#0B0F14] border border-[#27313D] text-[#F4F7FA] rounded-xl p-2.5 focus:border-[#25D3C0] outline-none"
+                      className="w-full bg-[#10141D] border border-[#263143] text-[#F7FAFC] rounded-xl p-2.5 focus:border-[#FFB800] outline-none"
                     >
                       <option value="percentage">Percentage (%)</option>
                       <option value="flat">Flat (₹)</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[#98A4B5] font-bold mb-1">Value</label>
+                    <label className="block text-[#94A3B8] font-bold mb-1">Value</label>
                     <input
                       type="number"
                       value={newCoupon.discount_value}
                       onChange={(e) => setNewCoupon({ ...newCoupon, discount_value: Number(e.target.value) })}
-                      className="w-full bg-[#0B0F14] border border-[#27313D] text-[#F4F7FA] rounded-xl p-2.5 focus:border-[#25D3C0] outline-none"
+                      className="w-full bg-[#10141D] border border-[#263143] text-[#F7FAFC] rounded-xl p-2.5 focus:border-[#FFB800] outline-none"
                       required
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-[#98A4B5] font-bold mb-1">Min Order Value (₹)</label>
+                  <label className="block text-[#94A3B8] font-bold mb-1">Min Order Value (₹)</label>
                   <input
                     type="number"
                     value={newCoupon.min_order_value}
                     onChange={(e) => setNewCoupon({ ...newCoupon, min_order_value: Number(e.target.value) })}
-                    className="w-full bg-[#0B0F14] border border-[#27313D] text-[#F4F7FA] rounded-xl p-2.5 focus:border-[#25D3C0] outline-none"
+                    className="w-full bg-[#10141D] border border-[#263143] text-[#F7FAFC] rounded-xl p-2.5 focus:border-[#FFB800] outline-none"
                   />
                 </div>
                 <div className="pt-2 flex justify-end gap-2">
                   <button
                     type="button"
                     onClick={() => setShowCouponModal(false)}
-                    className="px-4 py-2 rounded-xl border border-[#27313D] text-[#98A4B5] font-bold hover:bg-[#202936] transition cursor-pointer"
+                    className="px-4 py-2 rounded-xl border border-[#263143] text-[#94A3B8] font-bold hover:bg-[#1F2737] transition cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2 rounded-xl bg-[#25D3C0] hover:bg-[#32E2CE] text-[#0B0F14] font-extrabold font-bold transition shadow-xs cursor-pointer"
+                    className="px-5 py-2 rounded-xl bg-[#FFB800] hover:bg-[#FFA000] text-[#10141D] font-extrabold font-bold transition shadow-xs cursor-pointer"
                   >
                     Create
                   </button>
@@ -3905,90 +3905,90 @@ export default function AdminDashboardPage() {
               onClick={() => setEditingCoupon(null)}
               className="absolute inset-0 bg-black/40 backdrop-blur-xs"
             />
-            <div className="relative bg-[#141A22] border border-[#27313D] rounded-3xl max-w-sm w-full p-6 shadow-2xl z-10 space-y-4">
+            <div className="relative bg-[#171D2A] border border-[#263143] rounded-3xl max-w-sm w-full p-6 shadow-2xl z-10 space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-lg font-black text-[#F4F7FA]">Edit Coupon</h3>
+                <h3 className="text-lg font-black text-[#F7FAFC]">Edit Coupon</h3>
                 <button
                   onClick={() => setEditingCoupon(null)}
-                  className="p-1 rounded-lg text-[#98A4B5] hover:bg-[#202936]"
+                  className="p-1 rounded-lg text-[#94A3B8] hover:bg-[#1F2737]"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
               <form onSubmit={handleUpdateCouponSubmit} className="space-y-3 text-xs">
                 <div>
-                  <label className="block text-[#98A4B5] font-bold mb-1">Coupon Code *</label>
+                  <label className="block text-[#94A3B8] font-bold mb-1">Coupon Code *</label>
                   <input
                     type="text"
                     value={editingCoupon.code}
                     onChange={(e) => setEditingCoupon({ ...editingCoupon, code: e.target.value.toUpperCase() })}
-                    className="w-full bg-[#0B0F14] border border-[#27313D] text-[#F4F7FA] rounded-xl p-2.5 font-mono uppercase focus:border-[#25D3C0] outline-none"
+                    className="w-full bg-[#10141D] border border-[#263143] text-[#F7FAFC] rounded-xl p-2.5 font-mono uppercase focus:border-[#FFB800] outline-none"
                     required
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[#98A4B5] font-bold mb-1">Type</label>
+                    <label className="block text-[#94A3B8] font-bold mb-1">Type</label>
                     <select
                       value={editingCoupon.discount_type}
                       onChange={(e) => setEditingCoupon({ ...editingCoupon, discount_type: e.target.value })}
-                      className="w-full bg-[#0B0F14] border border-[#27313D] text-[#F4F7FA] rounded-xl p-2.5 focus:border-[#25D3C0] outline-none"
+                      className="w-full bg-[#10141D] border border-[#263143] text-[#F7FAFC] rounded-xl p-2.5 focus:border-[#FFB800] outline-none"
                     >
                       <option value="percentage">Percentage (%)</option>
                       <option value="flat">Flat (₹)</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[#98A4B5] font-bold mb-1">Value</label>
+                    <label className="block text-[#94A3B8] font-bold mb-1">Value</label>
                     <input
                       type="number"
                       value={editingCoupon.discount_value}
                       onChange={(e) => setEditingCoupon({ ...editingCoupon, discount_value: Number(e.target.value) })}
-                      className="w-full bg-[#0B0F14] border border-[#27313D] text-[#F4F7FA] rounded-xl p-2.5 focus:border-[#25D3C0] outline-none"
+                      className="w-full bg-[#10141D] border border-[#263143] text-[#F7FAFC] rounded-xl p-2.5 focus:border-[#FFB800] outline-none"
                       required
                     />
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[#98A4B5] font-bold mb-1">Min Order (₹)</label>
+                    <label className="block text-[#94A3B8] font-bold mb-1">Min Order (₹)</label>
                     <input
                       type="number"
                       value={editingCoupon.min_order_value || 0}
                       onChange={(e) => setEditingCoupon({ ...editingCoupon, min_order_value: Number(e.target.value) })}
-                      className="w-full bg-[#0B0F14] border border-[#27313D] text-[#F4F7FA] rounded-xl p-2.5 focus:border-[#25D3C0] outline-none"
+                      className="w-full bg-[#10141D] border border-[#263143] text-[#F7FAFC] rounded-xl p-2.5 focus:border-[#FFB800] outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[#98A4B5] font-bold mb-1">Max Uses</label>
+                    <label className="block text-[#94A3B8] font-bold mb-1">Max Uses</label>
                     <input
                       type="number"
                       value={editingCoupon.max_uses || 100}
                       onChange={(e) => setEditingCoupon({ ...editingCoupon, max_uses: Number(e.target.value) })}
-                      className="w-full bg-[#0B0F14] border border-[#27313D] text-[#F4F7FA] rounded-xl p-2.5 focus:border-[#25D3C0] outline-none"
+                      className="w-full bg-[#10141D] border border-[#263143] text-[#F7FAFC] rounded-xl p-2.5 focus:border-[#FFB800] outline-none"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-[#98A4B5] font-bold mb-1">Expiry Date</label>
+                  <label className="block text-[#94A3B8] font-bold mb-1">Expiry Date</label>
                   <input
                     type="date"
                     value={editingCoupon.expiry_date || ''}
                     onChange={(e) => setEditingCoupon({ ...editingCoupon, expiry_date: e.target.value })}
-                    className="w-full bg-[#0B0F14] border border-[#27313D] text-[#F4F7FA] rounded-xl p-2.5 focus:border-[#25D3C0] outline-none"
+                    className="w-full bg-[#10141D] border border-[#263143] text-[#F7FAFC] rounded-xl p-2.5 focus:border-[#FFB800] outline-none"
                   />
                 </div>
                 <div className="pt-2 flex justify-end gap-2">
                   <button
                     type="button"
                     onClick={() => setEditingCoupon(null)}
-                    className="px-4 py-2 rounded-xl border border-[#27313D] text-[#98A4B5] font-bold hover:bg-[#202936] transition cursor-pointer"
+                    className="px-4 py-2 rounded-xl border border-[#263143] text-[#94A3B8] font-bold hover:bg-[#1F2737] transition cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2 rounded-xl bg-[#25D3C0] hover:bg-[#32E2CE] text-[#0B0F14] font-extrabold font-bold transition shadow-xs cursor-pointer"
+                    className="px-5 py-2 rounded-xl bg-[#FFB800] hover:bg-[#FFA000] text-[#10141D] font-extrabold font-bold transition shadow-xs cursor-pointer"
                   >
                     Save Changes
                   </button>
@@ -4005,22 +4005,22 @@ export default function AdminDashboardPage() {
               onClick={() => setSelectedOrderForDetails(null)}
               className="absolute inset-0 bg-black/40 backdrop-blur-xs"
             />
-            <div className="relative bg-[#141A22] border border-[#27313D] rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl z-10 space-y-6 max-h-[90vh] overflow-y-auto">
-              <div className="flex items-center justify-between border-b border-[#27313D] pb-4">
+            <div className="relative bg-[#171D2A] border border-[#263143] rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl z-10 space-y-6 max-h-[90vh] overflow-y-auto">
+              <div className="flex items-center justify-between border-b border-[#263143] pb-4">
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="text-xl font-black text-[#F4F7FA]">
+                    <h3 className="text-xl font-black text-[#F7FAFC]">
                       {selectedOrderForDetails.order_number}
                     </h3>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#202936] text-[#F4F7FA]">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#1F2737] text-[#F7FAFC]">
                       {selectedOrderForDetails.status}
                     </span>
                   </div>
-                  <p className="text-xs text-[#98A4B5]">Order ID: {selectedOrderForDetails.id}</p>
+                  <p className="text-xs text-[#94A3B8]">Order ID: {selectedOrderForDetails.id}</p>
                 </div>
                 <button
                   onClick={() => setSelectedOrderForDetails(null)}
-                  className="p-1 rounded-lg text-[#98A4B5] hover:bg-[#202936]"
+                  className="p-1 rounded-lg text-[#94A3B8] hover:bg-[#1F2737]"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -4028,22 +4028,22 @@ export default function AdminDashboardPage() {
 
               {/* Customer & Payment Info */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                <div className="p-4 rounded-2xl bg-[#0B0F14] border border-[#27313D] space-y-1.5">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#98A4B5]">Customer Details</span>
-                  <div className="font-extrabold text-[#F4F7FA] text-sm">{selectedOrderForDetails.customer_name}</div>
-                  <div className="text-[#98A4B5]">{selectedOrderForDetails.customer_email}</div>
+                <div className="p-4 rounded-2xl bg-[#10141D] border border-[#263143] space-y-1.5">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">Customer Details</span>
+                  <div className="font-extrabold text-[#F7FAFC] text-sm">{selectedOrderForDetails.customer_name}</div>
+                  <div className="text-[#94A3B8]">{selectedOrderForDetails.customer_email}</div>
                   {selectedOrderForDetails.customer_phone && (
-                    <div className="text-[#98A4B5] font-mono">{selectedOrderForDetails.customer_phone}</div>
+                    <div className="text-[#94A3B8] font-mono">{selectedOrderForDetails.customer_phone}</div>
                   )}
                 </div>
 
-                <div className="p-4 rounded-2xl bg-[#0B0F14] border border-[#27313D] space-y-1.5">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#98A4B5]">Payment Breakdown</span>
-                  <div className="font-extrabold text-[#25D3C0] text-base">
+                <div className="p-4 rounded-2xl bg-[#10141D] border border-[#263143] space-y-1.5">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">Payment Breakdown</span>
+                  <div className="font-extrabold text-[#FFB800] text-base">
                     ₹{selectedOrderForDetails.total_amount?.toLocaleString('en-IN')}
                   </div>
-                  <div className="text-[#98A4B5]">Method: <strong className="text-[#F4F7FA] uppercase">{selectedOrderForDetails.payment_method}</strong></div>
-                  <div className="text-[#98A4B5]">Payment Status: <span className="font-bold text-[#F4F7FA]">{selectedOrderForDetails.payment_status || 'PENDING'}</span></div>
+                  <div className="text-[#94A3B8]">Method: <strong className="text-[#F7FAFC] uppercase">{selectedOrderForDetails.payment_method}</strong></div>
+                  <div className="text-[#94A3B8]">Payment Status: <span className="font-bold text-[#F7FAFC]">{selectedOrderForDetails.payment_status || 'PENDING'}</span></div>
                 </div>
               </div>
 
@@ -4054,7 +4054,7 @@ export default function AdminDashboardPage() {
                     <Key className="w-4 h-4 text-emerald-600" />
                     <span>Dispatched Digital Credentials:</span>
                   </div>
-                  <pre className="p-3 rounded-xl bg-[#141A22] text-[#F4F7FA] font-mono text-xs overflow-x-auto border border-emerald-200 whitespace-pre-wrap select-all">
+                  <pre className="p-3 rounded-xl bg-[#171D2A] text-[#F7FAFC] font-mono text-xs overflow-x-auto border border-emerald-200 whitespace-pre-wrap select-all">
                     {typeof selectedOrderForDetails.delivery_data === 'object'
                       ? JSON.stringify(selectedOrderForDetails.delivery_data, null, 2)
                       : selectedOrderForDetails.delivery_data}
@@ -4063,9 +4063,9 @@ export default function AdminDashboardPage() {
               )}
 
               {/* Status Action Bar */}
-              <div className="p-4 rounded-2xl bg-[#0B0F14] border border-[#27313D] flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div className="p-4 rounded-2xl bg-[#10141D] border border-[#263143] flex flex-wrap items-center justify-between gap-3 text-xs">
                 <div className="flex items-center gap-2">
-                  <span className="font-bold text-[#98A4B5]">Transition Status:</span>
+                  <span className="font-bold text-[#94A3B8]">Transition Status:</span>
                   <select
                     value={selectedOrderForDetails.status}
                     onChange={async (e) => {
@@ -4073,7 +4073,7 @@ export default function AdminDashboardPage() {
                       await handleQuickStatusChange(selectedOrderForDetails.id, newStatus);
                       setSelectedOrderForDetails(prev => ({ ...prev, status: newStatus }));
                     }}
-                    className="p-1.5 rounded-lg border border-[#27313D] bg-[#141A22] font-bold text-xs"
+                    className="p-1.5 rounded-lg border border-[#263143] bg-[#171D2A] font-bold text-xs"
                   >
                     <option value="PENDING_PAYMENT">PENDING PAYMENT</option>
                     <option value="PAYMENT_SUBMITTED">PAYMENT SUBMITTED</option>
@@ -4123,10 +4123,10 @@ export default function AdminDashboardPage() {
               onClick={() => setOrderCancelModal(null)}
               className="absolute inset-0 bg-black/40 backdrop-blur-xs"
             />
-            <div className="relative bg-[#141A22] border border-[#27313D] rounded-3xl max-w-md w-full p-6 shadow-2xl z-10 space-y-4">
+            <div className="relative bg-[#171D2A] border border-[#263143] rounded-3xl max-w-md w-full p-6 shadow-2xl z-10 space-y-4">
               <div className="flex items-center gap-3 text-rose-600">
                 <AlertTriangle className="w-6 h-6 shrink-0" />
-                <h3 className="text-lg font-black text-[#F4F7FA]">Cancel Order #{orderCancelModal.order.order_number}?</h3>
+                <h3 className="text-lg font-black text-[#F7FAFC]">Cancel Order #{orderCancelModal.order.order_number}?</h3>
               </div>
 
               <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800 space-y-1">
@@ -4136,12 +4136,12 @@ export default function AdminDashboardPage() {
 
               <form onSubmit={handleConfirmCancelOrder} className="space-y-3 text-xs">
                 <div>
-                  <label className="block text-[#98A4B5] font-bold mb-1">Cancellation Reason *</label>
+                  <label className="block text-[#94A3B8] font-bold mb-1">Cancellation Reason *</label>
                   <textarea
                     rows={3}
                     value={orderCancelModal.reason}
                     onChange={(e) => setOrderCancelModal({ ...orderCancelModal, reason: e.target.value })}
-                    className="w-full bg-[#0B0F14] border border-[#27313D] text-[#F4F7FA] rounded-xl p-2.5 focus:border-[#25D3C0] outline-none"
+                    className="w-full bg-[#10141D] border border-[#263143] text-[#F7FAFC] rounded-xl p-2.5 focus:border-[#FFB800] outline-none"
                     required
                   />
                 </div>
@@ -4150,7 +4150,7 @@ export default function AdminDashboardPage() {
                   <button
                     type="button"
                     onClick={() => setOrderCancelModal(null)}
-                    className="px-4 py-2 rounded-xl border border-[#27313D] text-[#98A4B5] font-bold cursor-pointer"
+                    className="px-4 py-2 rounded-xl border border-[#263143] text-[#94A3B8] font-bold cursor-pointer"
                   >
                     Keep Order
                   </button>
@@ -4173,20 +4173,20 @@ export default function AdminDashboardPage() {
               onClick={() => setSelectedCustomerDetail(null)}
               className="absolute inset-0 bg-black/40 backdrop-blur-xs"
             />
-            <div className="relative bg-[#141A22] border border-[#27313D] rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl z-10 space-y-6 max-h-[90vh] overflow-y-auto">
-              <div className="flex items-center justify-between border-b border-[#27313D] pb-4">
+            <div className="relative bg-[#171D2A] border border-[#263143] rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl z-10 space-y-6 max-h-[90vh] overflow-y-auto">
+              <div className="flex items-center justify-between border-b border-[#263143] pb-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-2xl bg-[#25D3C0]/15 text-[#25D3C0] border border-[#25D3C0]/30 font-black text-lg flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-2xl bg-[#FFB800]/15 text-[#FFB800] border border-[#FFB800]/30 font-black text-lg flex items-center justify-center">
                     {(selectedCustomerDetail.customer?.name || 'C').charAt(0).toUpperCase()}
                   </div>
                   <div>
-                    <h3 className="text-xl font-black text-[#F4F7FA]">{selectedCustomerDetail.customer?.name}</h3>
-                    <p className="text-xs text-[#98A4B5]">{selectedCustomerDetail.customer?.email}</p>
+                    <h3 className="text-xl font-black text-[#F7FAFC]">{selectedCustomerDetail.customer?.name}</h3>
+                    <p className="text-xs text-[#94A3B8]">{selectedCustomerDetail.customer?.email}</p>
                   </div>
                 </div>
                 <button
                   onClick={() => setSelectedCustomerDetail(null)}
-                  className="p-1 rounded-lg text-[#98A4B5] hover:bg-[#202936]"
+                  className="p-1 rounded-lg text-[#94A3B8] hover:bg-[#1F2737]"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -4194,23 +4194,23 @@ export default function AdminDashboardPage() {
 
               {/* Summary Stats */}
               <div className="grid grid-cols-3 gap-3 text-xs">
-                <div className="p-3.5 rounded-2xl bg-[#0B0F14] border border-[#27313D]">
-                  <span className="text-[#98A4B5] text-[10px] uppercase font-bold block">Status</span>
+                <div className="p-3.5 rounded-2xl bg-[#10141D] border border-[#263143]">
+                  <span className="text-[#94A3B8] text-[10px] uppercase font-bold block">Status</span>
                   <span className={`inline-block mt-1 font-black text-xs ${
                     selectedCustomerDetail.customer?.status === 'suspended' ? 'text-rose-600' : 'text-emerald-600'
                   }`}>
                     {(selectedCustomerDetail.customer?.status || 'ACTIVE').toUpperCase()}
                   </span>
                 </div>
-                <div className="p-3.5 rounded-2xl bg-[#0B0F14] border border-[#27313D]">
-                  <span className="text-[#98A4B5] text-[10px] uppercase font-bold block">Lifetime Orders</span>
-                  <span className="font-black text-base text-[#F4F7FA] mt-1 block">
+                <div className="p-3.5 rounded-2xl bg-[#10141D] border border-[#263143]">
+                  <span className="text-[#94A3B8] text-[10px] uppercase font-bold block">Lifetime Orders</span>
+                  <span className="font-black text-base text-[#F7FAFC] mt-1 block">
                     {selectedCustomerDetail.customer?.order_count || selectedCustomerDetail.orders?.length || 0}
                   </span>
                 </div>
-                <div className="p-3.5 rounded-2xl bg-[#0B0F14] border border-[#27313D]">
-                  <span className="text-[#98A4B5] text-[10px] uppercase font-bold block">Total Spend</span>
-                  <span className="font-black text-base text-[#25D3C0] mt-1 block">
+                <div className="p-3.5 rounded-2xl bg-[#10141D] border border-[#263143]">
+                  <span className="text-[#94A3B8] text-[10px] uppercase font-bold block">Total Spend</span>
+                  <span className="font-black text-base text-[#FFB800] mt-1 block">
                     ₹{(Number(selectedCustomerDetail.customer?.total_spent) || 0).toLocaleString('en-IN')}
                   </span>
                 </div>
@@ -4218,24 +4218,24 @@ export default function AdminDashboardPage() {
 
               {/* Order History */}
               <div className="space-y-3">
-                <h4 className="font-extrabold text-[#F4F7FA] text-sm">Customer Order History</h4>
+                <h4 className="font-extrabold text-[#F7FAFC] text-sm">Customer Order History</h4>
                 {(!selectedCustomerDetail.orders || selectedCustomerDetail.orders.length === 0) ? (
-                  <div className="p-6 text-center rounded-2xl bg-[#0B0F14] border border-[#27313D] text-xs text-[#98A4B5]">
+                  <div className="p-6 text-center rounded-2xl bg-[#10141D] border border-[#263143] text-xs text-[#94A3B8]">
                     No previous purchases found for this user.
                   </div>
                 ) : (
                   <div className="space-y-2 text-xs">
                     {selectedCustomerDetail.orders.map(o => (
-                      <div key={o.id} className="p-3.5 rounded-2xl bg-[#0B0F14] border border-[#27313D] flex items-center justify-between">
+                      <div key={o.id} className="p-3.5 rounded-2xl bg-[#10141D] border border-[#263143] flex items-center justify-between">
                         <div>
-                          <div className="font-bold text-[#F4F7FA]">{o.order_number}</div>
-                          <div className="text-[10px] text-[#98A4B5]">
+                          <div className="font-bold text-[#F7FAFC]">{o.order_number}</div>
+                          <div className="text-[10px] text-[#94A3B8]">
                             {o.created_at ? new Date(o.created_at).toLocaleDateString() : 'Recent'} &bull; {o.payment_method}
                           </div>
                         </div>
                         <div className="text-right">
-                          <div className="font-black text-[#F4F7FA]">₹{o.total_amount?.toLocaleString('en-IN')}</div>
-                          <span className="text-[9px] font-bold px-2 py-0.5 rounded bg-[#141A22] border border-[#27313D]">
+                          <div className="font-black text-[#F7FAFC]">₹{o.total_amount?.toLocaleString('en-IN')}</div>
+                          <span className="text-[9px] font-bold px-2 py-0.5 rounded bg-[#171D2A] border border-[#263143]">
                             {o.status}
                           </span>
                         </div>
@@ -4246,7 +4246,7 @@ export default function AdminDashboardPage() {
               </div>
 
               {/* Modal Actions */}
-              <div className="pt-2 flex justify-between items-center border-t border-[#27313D]">
+              <div className="pt-2 flex justify-between items-center border-t border-[#263143]">
                 <button
                   onClick={() => handleToggleCustomerStatus(selectedCustomerDetail.customer)}
                   className={`px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
@@ -4259,7 +4259,7 @@ export default function AdminDashboardPage() {
                 </button>
                 <button
                   onClick={() => setSelectedCustomerDetail(null)}
-                  className="px-4 py-2 rounded-xl bg-[#202936] hover:bg-gray-200 text-[#F4F7FA] text-xs font-bold cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-[#1F2737] hover:bg-gray-200 text-[#F7FAFC] text-xs font-bold cursor-pointer"
                 >
                   Close
                 </button>

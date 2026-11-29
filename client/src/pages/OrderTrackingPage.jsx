@@ -84,9 +84,9 @@ export default function OrderTrackingPage() {
 
   if (loading) {
     return (
-      <div className="bg-[#0B0F14] min-h-[70vh] flex items-center justify-center px-4 py-24 text-center">
+      <div className="bg-[#10141D] min-h-[70vh] flex items-center justify-center px-4 py-24 text-center">
         <div className="space-y-3">
-          <div className="w-10 h-10 border-2 border-[#25D3C0] border-t-transparent rounded-full animate-spin mx-auto" />
+          <div className="w-10 h-10 border-2 border-[#FFB800] border-t-transparent rounded-full animate-spin mx-auto" />
           <p className="text-[#718096] text-xs font-bold uppercase tracking-wider">Tracking Escrow Status...</p>
         </div>
       </div>
@@ -95,12 +95,12 @@ export default function OrderTrackingPage() {
 
   if (!order) {
     return (
-      <div className="bg-[#0B0F14] min-h-[70vh] flex items-center justify-center py-16 px-4">
-        <div className="max-w-md w-full text-center bg-[#141A22] p-8 border border-[#27313D] rounded-2xl shadow-xl space-y-4">
-          <div className="w-14 h-14 rounded-2xl bg-[#202936] text-[#98A4B5] border border-[#27313D] flex items-center justify-center mx-auto">
-            <Receipt className="w-7 h-7 text-[#25D3C0]" />
+      <div className="bg-[#10141D] min-h-[70vh] flex items-center justify-center py-16 px-4">
+        <div className="max-w-md w-full text-center bg-[#171D2A] p-8 border border-[#263143] rounded-2xl shadow-xl space-y-4">
+          <div className="w-14 h-14 rounded-2xl bg-[#1F2737] text-[#94A3B8] border border-[#263143] flex items-center justify-center mx-auto">
+            <Receipt className="w-7 h-7 text-[#FFB800]" />
           </div>
-          <h2 className="text-xl font-heading font-extrabold uppercase text-[#F4F7FA]">Order Not Found</h2>
+          <h2 className="text-xl font-heading font-extrabold uppercase text-[#F7FAFC]">Order Not Found</h2>
           <p className="text-xs text-[#718096]">
             Search by order reference number or browse our verified gaming catalog.
           </p>
@@ -112,7 +112,7 @@ export default function OrderTrackingPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Enter Order ID (e.g. VV-10248)..."
-                className="w-full bg-[#141A22] border border-[#27313D] focus:border-[#25D3C0] rounded-xl pl-10 pr-3 py-2.5 text-xs font-mono text-white placeholder-[#718096] outline-none transition"
+                className="w-full bg-[#171D2A] border border-[#263143] focus:border-[#FFB800] rounded-xl pl-10 pr-3 py-2.5 text-xs font-mono text-white placeholder-[#718096] outline-none transition"
               />
             </form>
             <button
@@ -142,19 +142,19 @@ export default function OrderTrackingPage() {
   ];
 
   return (
-    <div className="bg-[#0B0F14] min-h-screen py-8 lg:py-12 text-[#F4F7FA]">
+    <div className="bg-[#10141D] min-h-screen py-8 lg:py-12 text-[#F7FAFC]">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         
         {/* Top Search Bar */}
-        <div className="bg-[#141A22] border border-[#27313D] rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl">
+        <div className="bg-[#171D2A] border border-[#263143] rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-extrabold uppercase tracking-widest text-[#25D3C0]">
+              <span className="text-xs font-extrabold uppercase tracking-widest text-[#FFB800]">
                 Live Escrow Desk
               </span>
-              <span className="w-2 h-2 rounded-full bg-[#25D3C0] animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-[#FFB800] animate-pulse" />
             </div>
-            <h1 className="text-xl sm:text-2xl font-heading font-extrabold uppercase tracking-tight text-[#F4F7FA] mt-0.5">
+            <h1 className="text-xl sm:text-2xl font-heading font-extrabold uppercase tracking-tight text-[#F7FAFC] mt-0.5">
               Live Order Tracker
             </h1>
             <p className="text-xs text-[#718096] mt-0.5">
@@ -169,23 +169,23 @@ export default function OrderTrackingPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search Order (e.g. VV-10248)..."
-              className="w-full bg-[#141A22] border border-[#27313D] focus:border-[#25D3C0] focus:ring-1 focus:ring-[#25D3C0]/30 rounded-xl pl-10 pr-3 py-2.5 text-xs font-mono text-white placeholder-[#718096] outline-none transition"
+              className="w-full bg-[#171D2A] border border-[#263143] focus:border-[#FFB800] focus:ring-1 focus:ring-[#FFB800]/30 rounded-xl pl-10 pr-3 py-2.5 text-xs font-mono text-white placeholder-[#718096] outline-none transition"
             />
           </form>
         </div>
 
         {/* Order Details Banner */}
-        <div className="bg-[#141A22] border border-[#27313D] rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-[#27313D] gap-4">
+        <div className="bg-[#171D2A] border border-[#263143] rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-[#263143] gap-4">
             <div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#718096]">
                 Order Reference Number
               </span>
-              <h2 className="text-2xl font-heading font-extrabold text-[#F4F7FA] tracking-tight font-mono">
+              <h2 className="text-2xl font-heading font-extrabold text-[#F7FAFC] tracking-tight font-mono">
                 {order.order_number}
               </h2>
               <p className="text-xs text-[#718096] mt-0.5">
-                Buyer: <span className="font-bold text-[#F4F7FA]">{order.customer_name}</span> ({order.customer_phone})
+                Buyer: <span className="font-bold text-[#F7FAFC]">{order.customer_name}</span> ({order.customer_phone})
               </p>
             </div>
 
@@ -239,25 +239,25 @@ export default function OrderTrackingPage() {
                       key={idx}
                       className={`p-4 rounded-xl border transition-all ${
                         isCurrent
-                          ? 'border-[#25D3C0] bg-[#25D3C0]/10 shadow-[0_4px_20px_rgba(45,212,191,0.1)]'
+                          ? 'border-[#FFB800] bg-[#FFB800]/10 shadow-[0_4px_20px_rgba(45,212,191,0.1)]'
                           : isDone
                           ? 'border-emerald-500/30 bg-emerald-500/10'
-                          : 'border-[#27313D] bg-[#141A22] opacity-60'
+                          : 'border-[#263143] bg-[#171D2A] opacity-60'
                       }`}
                     >
                       <div className="flex items-center gap-2 mb-2">
                         <div
                           className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
                             isDone
-                              ? 'bg-[#25D3C0] text-[#0B0F14]'
+                              ? 'bg-[#FFB800] text-[#10141D]'
                               : isCurrent
-                              ? 'bg-[#25D3C0] text-[#0B0F14]'
-                              : 'border border-[#27313D] text-[#718096]'
+                              ? 'bg-[#FFB800] text-[#10141D]'
+                              : 'border border-[#263143] text-[#718096]'
                           }`}
                         >
                           {isDone ? '✓' : idx + 1}
                         </div>
-                        <span className="font-heading font-bold text-xs uppercase text-[#F4F7FA]">
+                        <span className="font-heading font-bold text-xs uppercase text-[#F7FAFC]">
                           {st.title}
                         </span>
                       </div>
@@ -272,22 +272,22 @@ export default function OrderTrackingPage() {
           )}
 
           {/* Order Summary & UTR info */}
-          <div className="p-4 bg-[#141A22] border border-[#27313D] rounded-xl text-xs space-y-2.5">
+          <div className="p-4 bg-[#171D2A] border border-[#263143] rounded-xl text-xs space-y-2.5">
             <div className="flex justify-between items-center">
               <span className="text-[#718096]">Total Order Amount:</span>
-              <span className="font-heading font-extrabold text-[#F4F7FA] text-sm">
+              <span className="font-heading font-extrabold text-[#F7FAFC] text-sm">
                 ₹{Number(order.total_amount).toLocaleString('en-IN')}
               </span>
             </div>
             {order.payment_method && (
               <div className="flex justify-between items-center">
                 <span className="text-[#718096]">Payment Method:</span>
-                <span className="font-semibold text-[#F4F7FA]">{order.payment_method}</span>
+                <span className="font-semibold text-[#F7FAFC]">{order.payment_method}</span>
               </div>
             )}
             <div className="flex justify-between items-center">
               <span className="text-[#718096]">Escrow Status:</span>
-              <span className="font-bold uppercase tracking-wider text-[11px] bg-[#202936] px-2.5 py-0.5 rounded border border-[#27313D] text-[#25D3C0]">
+              <span className="font-bold uppercase tracking-wider text-[11px] bg-[#1F2737] px-2.5 py-0.5 rounded border border-[#263143] text-[#FFB800]">
                 {order.status}
               </span>
             </div>

@@ -61,23 +61,23 @@ export default function SearchModal({ isOpen, onClose }) {
       {/* Click outside backdrop */}
       <div className="fixed inset-0" onClick={onClose} />
 
-      <div className="relative w-full max-w-2xl bg-[#141A22] border border-[#27313D] rounded-2xl shadow-2xl z-10 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div className="relative w-full max-w-2xl bg-[#171D2A] border border-[#263143] rounded-2xl shadow-2xl z-10 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         {/* Search Input Bar */}
-        <form onSubmit={handleSearchSubmit} className="flex items-center border-b border-[#27313D] px-4 sm:px-5 py-3.5 bg-[#0B0F14]">
-          <Search className="w-5 h-5 text-[#25D3C0] shrink-0 mr-3" strokeWidth={2} />
+        <form onSubmit={handleSearchSubmit} className="flex items-center border-b border-[#263143] px-4 sm:px-5 py-3.5 bg-[#10141D]">
+          <Search className="w-5 h-5 text-[#FFB800] shrink-0 mr-3" strokeWidth={2} />
           <input
             ref={inputRef}
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search accounts, skins, games (e.g. Valorant, BGMI)..."
-            className="w-full bg-transparent text-[#F4F7FA] text-sm sm:text-base font-medium outline-none placeholder:text-[#718096]"
+            className="w-full bg-transparent text-[#F7FAFC] text-sm sm:text-base font-medium outline-none placeholder:text-[#718096]"
           />
           {searchTerm && (
             <button
               type="button"
               onClick={() => setSearchTerm('')}
-              className="text-[#718096] hover:text-[#F4F7FA] p-1.5 rounded-lg hover:bg-[#202936] transition-colors mr-1 cursor-pointer"
+              className="text-[#718096] hover:text-[#F7FAFC] p-1.5 rounded-lg hover:bg-[#1F2737] transition-colors mr-1 cursor-pointer"
               aria-label="Clear search"
             >
               <X className="w-4 h-4" />
@@ -86,7 +86,7 @@ export default function SearchModal({ isOpen, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#718096] hover:text-[#F4F7FA] hover:bg-[#202936] transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-[#718096] hover:text-[#F7FAFC] hover:bg-[#1F2737] transition-colors cursor-pointer"
             title="Close"
             aria-label="Close"
           >
@@ -120,22 +120,22 @@ export default function SearchModal({ isOpen, onClose }) {
                       <div
                         key={product.id}
                         onClick={() => handleSelectProduct(product)}
-                        className="flex items-center justify-between p-3 rounded-xl bg-[#141A22] border border-[#27313D] hover:border-[#354252] hover:bg-[#202936] cursor-pointer transition-all duration-150 group"
+                        className="flex items-center justify-between p-3 rounded-xl bg-[#171D2A] border border-[#263143] hover:border-[#38465E] hover:bg-[#1F2737] cursor-pointer transition-all duration-150 group"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <img
                             src={cover}
                             alt={product.name || product.title}
-                            className="w-12 h-12 rounded-lg object-cover bg-[#0B0F14] shrink-0 border border-[#27313D]"
+                            className="w-12 h-12 rounded-lg object-cover bg-[#10141D] shrink-0 border border-[#263143]"
                             onError={(e) => {
                               e.currentTarget.src = '/shopify_assets/hero.webp';
                             }}
                           />
                           <div className="min-w-0">
-                            <span className="text-[10px] font-extrabold uppercase text-[#25D3C0] tracking-wider block">
+                            <span className="text-[10px] font-extrabold uppercase text-[#FFB800] tracking-wider block">
                               {product.category || product.category_name || 'VALORANT'}
                             </span>
-                            <h4 className="font-bold text-xs sm:text-sm text-[#F4F7FA] group-hover:text-[#25D3C0] truncate transition-colors">
+                            <h4 className="font-bold text-xs sm:text-sm text-[#F7FAFC] group-hover:text-[#FFB800] truncate transition-colors">
                               {product.name || product.title}
                             </h4>
                             <span className="text-[11px] text-[#718096] block truncate">
@@ -145,10 +145,10 @@ export default function SearchModal({ isOpen, onClose }) {
                         </div>
 
                         <div className="text-right shrink-0 ml-3">
-                          <span className="font-extrabold text-sm text-[#F4F7FA]">
+                          <span className="font-extrabold text-sm text-[#F7FAFC]">
                             ₹{price.toLocaleString('en-IN')}
                           </span>
-                          <span className="text-[10px] text-[#25D3C0] font-bold flex items-center gap-0.5 justify-end mt-0.5">
+                          <span className="text-[10px] text-[#FFB800] font-bold flex items-center gap-0.5 justify-end mt-0.5">
                             <ShieldCheck className="w-3 h-3" />
                             <span>Verified</span>
                           </span>
@@ -159,7 +159,7 @@ export default function SearchModal({ isOpen, onClose }) {
                 </div>
               ) : (
                 <div className="py-12 text-center text-[#718096]">
-                  <p className="text-sm font-semibold text-[#98A4B5]">No accounts found matching "{searchTerm}"</p>
+                  <p className="text-sm font-semibold text-[#94A3B8]">No accounts found matching "{searchTerm}"</p>
                   <p className="text-xs text-[#718096] mt-1">Try searching for Valorant, BGMI, Kuronami, or Vandal.</p>
                 </div>
               )}
@@ -175,7 +175,7 @@ export default function SearchModal({ isOpen, onClose }) {
                     key={term}
                     type="button"
                     onClick={() => setSearchTerm(term)}
-                    className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#202936] text-[#98A4B5] border border-[#27313D] hover:border-[#354252] hover:text-[#F4F7FA] transition cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1F2737] text-[#94A3B8] border border-[#263143] hover:border-[#38465E] hover:text-[#F7FAFC] transition cursor-pointer"
                   >
                     {term}
                   </button>

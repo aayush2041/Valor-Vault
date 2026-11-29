@@ -63,7 +63,7 @@ export default function CustomerDashboardPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* Top Banner with Profile Summary */}
-      <div className="p-6 rounded-3xl bg-gradient-to-r from-[#141A22] via-[#0B0F14] to-[#141A22] border border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="p-6 rounded-3xl bg-gradient-to-r from-[#171D2A] via-[#10141D] to-[#171D2A] border border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="flex items-center space-x-4">
           <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-cyan-500 to-blue-600 p-0.5 shadow-xl shadow-cyan-500/10">
             <img
@@ -118,7 +118,7 @@ export default function CustomerDashboardPage() {
               onClick={() => setActiveTab(tab.id)}
               className={`py-3 px-4 rounded-t-xl transition flex items-center gap-2 shrink-0 ${
                 activeTab === tab.id
-                  ? 'bg-[#141A22] text-[#ff4655] border-t-2 border-[#ff4655] font-bold'
+                  ? 'bg-[#171D2A] text-[#ff4655] border-t-2 border-[#ff4655] font-bold'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -135,7 +135,7 @@ export default function CustomerDashboardPage() {
       {activeTab === 'overview' && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="p-6 rounded-2xl bg-[#0B0F14] border border-white/10 space-y-3">
+            <div className="p-6 rounded-2xl bg-[#10141D] border border-white/10 space-y-3">
               <div className="flex items-center justify-between text-slate-400 text-xs">
                 <span>Active Transactions</span>
                 <Clock className="w-4 h-4 text-amber-400" />
@@ -146,7 +146,7 @@ export default function CustomerDashboardPage() {
               </p>
             </div>
 
-            <div className="p-6 rounded-2xl bg-[#0B0F14] border border-white/10 space-y-3">
+            <div className="p-6 rounded-2xl bg-[#10141D] border border-white/10 space-y-3">
               <div className="flex items-center justify-between text-slate-400 text-xs">
                 <span>Total Spent</span>
                 <Receipt className="w-4 h-4 text-cyan-400" />
@@ -157,7 +157,7 @@ export default function CustomerDashboardPage() {
               <p className="text-[11px] text-slate-400">Across {orders.length} digital marketplace orders.</p>
             </div>
 
-            <div className="p-6 rounded-2xl bg-[#0B0F14] border border-white/10 space-y-3">
+            <div className="p-6 rounded-2xl bg-[#10141D] border border-white/10 space-y-3">
               <div className="flex items-center justify-between text-slate-400 text-xs">
                 <span>Active Support Tickets</span>
                 <Headphones className="w-4 h-4 text-rose-400" />
@@ -170,7 +170,7 @@ export default function CustomerDashboardPage() {
           </div>
 
           {/* Recent Orders Overview */}
-          <div className="p-6 rounded-3xl bg-[#0B0F14] border border-white/10 space-y-4">
+          <div className="p-6 rounded-3xl bg-[#10141D] border border-white/10 space-y-4">
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <h3 className="font-gaming text-base font-bold text-white uppercase tracking-wider">
                 RECENT PURCHASES
@@ -221,7 +221,7 @@ export default function CustomerDashboardPage() {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="bg-[#141A22] border border-white/10 text-white rounded-lg px-2.5 py-1.5 focus:border-[#ff4655] focus:outline-none"
+                className="bg-[#171D2A] border border-white/10 text-white rounded-lg px-2.5 py-1.5 focus:border-[#ff4655] focus:outline-none"
               >
                 <option value="all">All Orders</option>
                 <option value="PAYMENT_SUBMITTED">Under Verification</option>
@@ -241,14 +241,14 @@ export default function CustomerDashboardPage() {
 
           <div className="space-y-3">
             {filteredOrders.length === 0 ? (
-              <div className="p-12 text-center rounded-2xl bg-[#0B0F14] border border-white/10 text-slate-400 text-xs">
+              <div className="p-12 text-center rounded-2xl bg-[#10141D] border border-white/10 text-slate-400 text-xs">
                 No orders match the selected filter.
               </div>
             ) : (
               filteredOrders.map((o) => (
                 <div
                   key={o.id}
-                  className="p-5 rounded-2xl bg-[#0B0F14] border border-white/10 space-y-3 hover:border-white/20 transition"
+                  className="p-5 rounded-2xl bg-[#10141D] border border-white/10 space-y-3 hover:border-white/20 transition"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-white/5 text-xs">
                     <div>
@@ -314,13 +314,13 @@ export default function CustomerDashboardPage() {
           </div>
 
           {deliveredOrders.length === 0 ? (
-            <div className="p-12 text-center rounded-2xl bg-[#0B0F14] border border-white/10 text-slate-400 text-xs">
+            <div className="p-12 text-center rounded-2xl bg-[#10141D] border border-white/10 text-slate-400 text-xs">
               No digital goods delivered yet. Place an order and complete payment verification to receive vault goods.
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {deliveredOrders.map((o) => (
-                <div key={o.id} className="p-6 rounded-2xl bg-[#0B0F14] border border-emerald-500/30 space-y-4">
+                <div key={o.id} className="p-6 rounded-2xl bg-[#10141D] border border-emerald-500/30 space-y-4">
                   <div className="flex items-center justify-between text-xs border-b border-white/10 pb-3">
                     <span className="font-mono text-emerald-400 font-bold">
                       {o.order_number}
@@ -371,13 +371,13 @@ export default function CustomerDashboardPage() {
           </div>
 
           {tickets.length === 0 ? (
-            <div className="p-12 text-center rounded-2xl bg-[#0B0F14] border border-white/10 text-slate-400 text-xs">
+            <div className="p-12 text-center rounded-2xl bg-[#10141D] border border-white/10 text-slate-400 text-xs">
               No support tickets opened. Click "Open New Ticket" if you need any help.
             </div>
           ) : (
             <div className="space-y-3">
               {tickets.map((t) => (
-                <div key={t.id} className="p-5 rounded-2xl bg-[#0B0F14] border border-white/10 space-y-3 text-xs">
+                <div key={t.id} className="p-5 rounded-2xl bg-[#10141D] border border-white/10 space-y-3 text-xs">
                   <div className="flex items-center justify-between border-b border-white/5 pb-2">
                     <span className="font-mono text-cyan-400 font-bold">{t.ticket_number}</span>
                     <span className={`text-[10px] font-mono px-2 py-0.5 rounded font-bold ${
@@ -410,7 +410,7 @@ export default function CustomerDashboardPage() {
       {/* 5. PROFILE & SECURITY */}
       {activeTab === 'profile' && (
         <div className="max-w-2xl space-y-6">
-          <div className="p-6 rounded-2xl bg-[#0B0F14] border border-white/10 space-y-4 text-xs">
+          <div className="p-6 rounded-2xl bg-[#10141D] border border-white/10 space-y-4 text-xs">
             <h3 className="font-gaming text-base font-bold text-white uppercase tracking-wider border-b border-white/10 pb-3">
               PROFILE DETAILS
             </h3>
@@ -421,7 +421,7 @@ export default function CustomerDashboardPage() {
                   type="text"
                   value={currentUser?.name}
                   disabled
-                  className="w-full bg-[#141A22] border border-white/10 text-white rounded-lg p-2.5 opacity-80"
+                  className="w-full bg-[#171D2A] border border-white/10 text-white rounded-lg p-2.5 opacity-80"
                 />
               </div>
               <div>
@@ -430,7 +430,7 @@ export default function CustomerDashboardPage() {
                   type="email"
                   value={currentUser?.email}
                   disabled
-                  className="w-full bg-[#141A22] border border-white/10 text-white rounded-lg p-2.5 opacity-80"
+                  className="w-full bg-[#171D2A] border border-white/10 text-white rounded-lg p-2.5 opacity-80"
                 />
               </div>
               <div>
@@ -439,13 +439,13 @@ export default function CustomerDashboardPage() {
                   type="tel"
                   value={currentUser?.phone}
                   disabled
-                  className="w-full bg-[#141A22] border border-white/10 text-white rounded-lg p-2.5 opacity-80"
+                  className="w-full bg-[#171D2A] border border-white/10 text-white rounded-lg p-2.5 opacity-80"
                 />
               </div>
             </div>
           </div>
 
-          <div className="p-6 rounded-2xl bg-[#0B0F14] border border-cyan-500/20 text-xs space-y-2">
+          <div className="p-6 rounded-2xl bg-[#10141D] border border-cyan-500/20 text-xs space-y-2">
             <h4 className="font-semibold text-white">Account Security Recommendation:</h4>
             <p className="text-slate-400 leading-relaxed">
               When purchasing gaming accounts, always log into the official Riot Client or Krafton settings and change passwords immediately upon receipt. Keep your Order ID safe for any warranty or inspection disputes.

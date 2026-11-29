@@ -56,15 +56,15 @@ export default function SupportTicketModal() {
         className="absolute inset-0 bg-black/75 backdrop-blur-sm"
       />
 
-      <div className="relative bg-[#141A22] border border-[#27313D] rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-2xl z-10 animate-in fade-in zoom-in-95 duration-150 text-[#F4F7FA]">
+      <div className="relative bg-[#171D2A] border border-[#263143] rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-2xl z-10 animate-in fade-in zoom-in-95 duration-150 text-[#F7FAFC]">
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-[#27313D]">
+        <div className="flex items-center justify-between pb-4 border-b border-[#263143]">
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-xl bg-[#25D3C0]/15 text-[#25D3C0] border border-[#25D3C0]/30 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-[#FFB800]/15 text-[#FFB800] border border-[#FFB800]/30 flex items-center justify-center">
               <Headphones className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-lg font-heading font-extrabold text-[#F4F7FA] uppercase tracking-tight">
+              <h3 className="text-lg font-heading font-extrabold text-[#F7FAFC] uppercase tracking-tight">
                 Create Support Ticket
               </h3>
               <p className="text-[11px] text-[#718096]">Official support desk active 09:00 - 23:30 IST</p>
@@ -72,7 +72,7 @@ export default function SupportTicketModal() {
           </div>
           <button
             onClick={() => setSupportModalData(null)}
-            className="text-[#718096] hover:text-[#F4F7FA] p-1.5 rounded-lg hover:bg-[#202936] transition cursor-pointer"
+            className="text-[#718096] hover:text-[#F7FAFC] p-1.5 rounded-lg hover:bg-[#1F2737] transition cursor-pointer"
             aria-label="Close dialog"
           >
             <X className="w-5 h-5" />
@@ -82,13 +82,13 @@ export default function SupportTicketModal() {
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4 pt-4 text-xs">
           <div>
-            <label className="block text-[#98A4B5] font-bold uppercase tracking-wider text-[11px] mb-1.5">
+            <label className="block text-[#94A3B8] font-bold uppercase tracking-wider text-[11px] mb-1.5">
               Issue Category <span className="text-rose-400">*</span>
             </label>
             <select
               value={issueType}
               onChange={(e) => setIssueType(e.target.value)}
-              className="w-full bg-[#141A22] border border-[#27313D] text-[#F4F7FA] rounded-xl px-3.5 py-2.5 text-xs font-semibold focus:border-[#25D3C0] focus:ring-1 focus:ring-[#25D3C0]/30 outline-none cursor-pointer"
+              className="w-full bg-[#171D2A] border border-[#263143] text-[#F7FAFC] rounded-xl px-3.5 py-2.5 text-xs font-semibold focus:border-[#FFB800] focus:ring-1 focus:ring-[#FFB800]/30 outline-none cursor-pointer"
             >
               <option value="payment_verification">Payment Verification Delay</option>
               <option value="payment_problem">Payment Problem / Bank Transfer Issue</option>
@@ -101,7 +101,7 @@ export default function SupportTicketModal() {
           </div>
 
           <div>
-            <label className="block text-[#98A4B5] font-bold uppercase tracking-wider text-[11px] mb-1.5">
+            <label className="block text-[#94A3B8] font-bold uppercase tracking-wider text-[11px] mb-1.5">
               Related Order ID <span className="text-[#718096] font-normal">(Optional)</span>
             </label>
             <input
@@ -109,12 +109,12 @@ export default function SupportTicketModal() {
               placeholder="e.g. VV-10248"
               value={orderId}
               onChange={(e) => setOrderId(e.target.value)}
-              className="w-full bg-[#141A22] border border-[#27313D] text-[#F4F7FA] placeholder-[#718096] rounded-xl px-3.5 py-2.5 text-xs font-mono font-medium focus:border-[#25D3C0] focus:ring-1 focus:ring-[#25D3C0]/30 outline-none transition"
+              className="w-full bg-[#171D2A] border border-[#263143] text-[#F7FAFC] placeholder-[#718096] rounded-xl px-3.5 py-2.5 text-xs font-mono font-medium focus:border-[#FFB800] focus:ring-1 focus:ring-[#FFB800]/30 outline-none transition"
             />
           </div>
 
           <div>
-            <label className="block text-[#98A4B5] font-bold uppercase tracking-wider text-[11px] mb-1.5">
+            <label className="block text-[#94A3B8] font-bold uppercase tracking-wider text-[11px] mb-1.5">
               Subject <span className="text-rose-400">*</span>
             </label>
             <input
@@ -123,12 +123,12 @@ export default function SupportTicketModal() {
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
               required
-              className="w-full bg-[#141A22] border border-[#27313D] text-[#F4F7FA] placeholder-[#718096] rounded-xl px-3.5 py-2.5 text-xs font-medium focus:border-[#25D3C0] focus:ring-1 focus:ring-[#25D3C0]/30 outline-none transition"
+              className="w-full bg-[#171D2A] border border-[#263143] text-[#F7FAFC] placeholder-[#718096] rounded-xl px-3.5 py-2.5 text-xs font-medium focus:border-[#FFB800] focus:ring-1 focus:ring-[#FFB800]/30 outline-none transition"
             />
           </div>
 
           <div>
-            <label className="block text-[#98A4B5] font-bold uppercase tracking-wider text-[11px] mb-1.5">
+            <label className="block text-[#94A3B8] font-bold uppercase tracking-wider text-[11px] mb-1.5">
               Detailed Message <span className="text-rose-400">*</span>
             </label>
             <textarea
@@ -137,12 +137,12 @@ export default function SupportTicketModal() {
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               required
-              className="w-full bg-[#141A22] border border-[#27313D] text-[#F4F7FA] placeholder-[#718096] rounded-xl p-3 text-xs font-medium focus:border-[#25D3C0] focus:ring-1 focus:ring-[#25D3C0]/30 outline-none resize-none transition"
+              className="w-full bg-[#171D2A] border border-[#263143] text-[#F7FAFC] placeholder-[#718096] rounded-xl p-3 text-xs font-medium focus:border-[#FFB800] focus:ring-1 focus:ring-[#FFB800]/30 outline-none resize-none transition"
             />
           </div>
 
           <div className="form-group">
-            <label className="block text-[#98A4B5] font-bold uppercase tracking-wider text-[11px] mb-1.5">
+            <label className="block text-[#94A3B8] font-bold uppercase tracking-wider text-[11px] mb-1.5">
               Attachment Link <span className="text-[#718096] font-normal">(Optional)</span>
             </label>
             <div className="input-wrapper has-leading-icon">

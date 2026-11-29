@@ -38,14 +38,14 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="bg-[#0B0F14] min-h-[85vh] flex items-center justify-center px-4 py-12 sm:py-16 text-[#F4F7FA]">
-      <div className="w-full max-w-md bg-[#141A22] border border-[#27313D] rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl">
+    <div className="bg-[#10141D] min-h-[85vh] flex items-center justify-center px-4 py-12 sm:py-16 text-[#F7FAFC]">
+      <div className="w-full max-w-md bg-[#171D2A] border border-[#263143] rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl">
         {/* Brand Emblem & Heading */}
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#202936] text-[#25D3C0] border border-[#27313D] mb-2 shadow-md">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#1F2737] text-[#FFB800] border border-[#263143] mb-2 shadow-md">
             <User className="w-6 h-6" />
           </div>
-          <h1 className="text-2xl font-black text-[#F4F7FA] tracking-tight">Create Account</h1>
+          <h1 className="text-2xl font-black text-[#F7FAFC] tracking-tight">Create Account</h1>
           <p className="text-xs text-[#718096] leading-relaxed max-w-xs mx-auto">
             Your email is used for order verification and authenticated digital vault delivery.
           </p>
@@ -54,7 +54,7 @@ export default function SignupPage() {
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-3.5 text-xs">
           <div className="form-group">
-            <label htmlFor="signup-name-input" className="block text-[#98A4B5] font-bold">
+            <label htmlFor="signup-name-input" className="block text-[#94A3B8] font-bold">
               Full Name
             </label>
             <div className="input-wrapper has-leading-icon">
@@ -75,7 +75,7 @@ export default function SignupPage() {
           </div>
 
           <div className="form-group">
-            <label htmlFor="signup-email-input" className="block text-[#98A4B5] font-bold">
+            <label htmlFor="signup-email-input" className="block text-[#94A3B8] font-bold">
               Email Address
             </label>
             <div className="input-wrapper has-leading-icon">
@@ -96,7 +96,7 @@ export default function SignupPage() {
           </div>
 
           <div className="form-group">
-            <label htmlFor="signup-phone-input" className="block text-[#98A4B5] font-bold">
+            <label htmlFor="signup-phone-input" className="block text-[#94A3B8] font-bold">
               Mobile Phone Number
             </label>
             <div className="input-wrapper has-leading-icon">
@@ -117,7 +117,7 @@ export default function SignupPage() {
           </div>
 
           <div className="form-group">
-            <label htmlFor="signup-password-input" className="block text-[#98A4B5] font-bold">
+            <label htmlFor="signup-password-input" className="block text-[#94A3B8] font-bold">
               Password
             </label>
             <div className="input-wrapper has-leading-icon has-trailing-action">
@@ -146,7 +146,7 @@ export default function SignupPage() {
           </div>
 
           <div className="form-group">
-            <label htmlFor="signup-confirm-password-input" className="block text-[#98A4B5] font-bold">
+            <label htmlFor="signup-confirm-password-input" className="block text-[#94A3B8] font-bold">
               Confirm Password
             </label>
             <div className="input-wrapper has-leading-icon has-trailing-action">
@@ -186,11 +186,11 @@ export default function SignupPage() {
           </div>
         </form>
 
-        <div className="pt-2 border-t border-[#27313D] text-center text-xs text-[#718096]">
+        <div className="pt-2 border-t border-[#263143] text-center text-xs text-[#718096]">
           <span>Already registered? </span>
           <button
             onClick={() => navigate('login')}
-            className="text-[#25D3C0] font-bold hover:underline cursor-pointer"
+            className="text-[#FFB800] font-bold hover:underline cursor-pointer"
           >
             Sign In
           </button>
