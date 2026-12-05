@@ -1670,8 +1670,17 @@ app.delete('/api/products/:id/inventory/:itemId', requireAdmin, (req, res) => {
 });
 
 // ==========================================
-// 4. CART VALIDATION ENDPOINT
+// 4. CART VALIDATION & WARRANTY HELPERS
 // ==========================================
+const WARRANTY_OPTIONS = {
+  '7_days': { key: '7_days', label: '7 Days Free Warranty', days: 7, fee: 0 },
+  '1_month': { key: '1_month', label: '1 Month Extended Warranty (+₹299)', days: 30, fee: 299 }
+};
+
+function resolveWarranty(rawWarranty) {
+  return rawWarranty === '1_month' ? WARRANTY_OPTIONS['1_month'] : WARRANTY_OPTIONS['7_days'];
+}
+
 app.post('/api/cart/validate', (req, res) => {
   try {
     const { items = [] } = req.body;
@@ -1687,6 +1696,7 @@ app.post('/api/cart/validate', (req, res) => {
     for (const item of items) {
       const productId = item.product_id || item.product?.id || item.id;
       const requestedQty = Math.max(1, parseInt(item.quantity) || 1);
+      const warrantyObj = resolveWarranty(item.warranty);
 
       const prod = db.prepare(`
         SELECT p.*, c.name as category_name, c.slug as category_slug
@@ -1740,8 +1750,9 @@ app.post('/api/cart/validate', (req, res) => {
         hasChanges = true;
       }
 
+      const expectedUnitPrice = prod.price + warrantyObj.fee;
       let clientPrice = Number(item.price || item.product?.price);
-      if (!isNaN(clientPrice) && clientPrice !== prod.price) {
+      if (!isNaN(clientPrice) && clientPrice !== expectedUnitPrice && clientPrice !== prod.price) {
         warnings.push({
           product_id: prod.id,
           product_name: prod.name,
@@ -1754,7 +1765,7 @@ app.post('/api/cart/validate', (req, res) => {
       let images = [];
       try { images = JSON.parse(prod.images || '[]'); } catch { images = []; }
 
-      const itemTotal = prod.price * finalQty;
+      const itemTotal = expectedUnitPrice * finalQty;
       authoritativeSubtotal += itemTotal;
 
       validatedItems.push({
@@ -1766,6 +1777,9 @@ app.post('/api/cart/validate', (req, res) => {
         product_id: prod.id,
         name: prod.name,
         price: prod.price,
+        warranty: warrantyObj.key,
+        warranty_fee: warrantyObj.fee,
+        warranty_label: warrantyObj.label,
         original_price: prod.original_price,
         stock: availableStock,
         delivery_type: prod.delivery_type,
@@ -2217,6 +2231,7 @@ app.post(['/api/orders', '/api/checkout'], (req, res) => {
     for (const item of items) {
       const prodId = item.product_id || item.id;
       const qty = Math.max(1, parseInt(item.quantity) || 1);
+      const warrantyObj = resolveWarranty(item.warranty);
 
       const prod = db.prepare('SELECT * FROM products WHERE id = ?').get(prodId);
       if (!prod) {
@@ -2234,17 +2249,28 @@ app.post(['/api/orders', '/api/checkout'], (req, res) => {
         });
       }
 
-      const itemTotal = prod.price * qty;
+      const unitPrice = prod.price + warrantyObj.fee;
+      const itemTotal = unitPrice * qty;
       subtotal += itemTotal;
+
+      let specsObj = {};
+      try { specsObj = JSON.parse(prod.specs || '{}'); } catch { specsObj = {}; }
+      specsObj.Warranty = `${warrantyObj.label} (No warranty after ${warrantyObj.days === 30 ? '1 month' : '7 days'})`;
+      specsObj._warranty_key = warrantyObj.key;
+      specsObj._warranty_fee = warrantyObj.fee;
 
       validatedItems.push({
         id: generateId('item'),
         product_id: prod.id,
         product_name: prod.name,
-        price: prod.price, // STRICTLY from DB
+        price: unitPrice, // STRICTLY from DB product price + server-authoritative warranty fee
+        base_price: prod.price,
+        warranty: warrantyObj.key,
+        warranty_fee: warrantyObj.fee,
+        warranty_label: warrantyObj.label,
         quantity: qty,
         delivery_type: prod.delivery_type,
-        specs_snapshot: prod.specs
+        specs_snapshot: JSON.stringify(specsObj)
       });
     }
 

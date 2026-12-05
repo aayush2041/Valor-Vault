@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { api } from '../api';
+import { normalizeWarranty, getWarrantyFee } from '../utils/warranty';
 
 const StoreContext = createContext(null);
 
@@ -180,17 +181,22 @@ export function StoreProvider({ children }) {
   };
 
   // Cart Operations
-  const addToCart = (product, quantity = 1, openDrawer = true) => {
+  const addToCart = (product, quantity = 1, openDrawer = true, warranty = '7_days') => {
+    const warrantyKey = normalizeWarranty(warranty);
     setCart(prev => {
       const existing = prev.find(item => item.product.id === product.id);
       if (existing) {
         return prev.map(item =>
           item.product.id === product.id
-            ? { ...item, quantity: Math.min(product.stock || 99, item.quantity + quantity) }
+            ? {
+                ...item,
+                quantity: Math.min(product.stock || 99, item.quantity + quantity),
+                warranty: warrantyKey
+              }
             : item
         );
       }
-      return [...prev, { product, quantity: Math.min(product.stock || 1, quantity) }];
+      return [...prev, { product, quantity: Math.min(product.stock || 1, quantity), warranty: warrantyKey }];
     });
     const title = product.name || product.title || 'Product';
     addToast(`Added "${title.slice(0, 26)}..." to cart`, 'success');
@@ -214,26 +220,43 @@ export function StoreProvider({ children }) {
     );
   };
 
+  const updateWarranty = (productId, warranty) => {
+    const warrantyKey = normalizeWarranty(warranty);
+    setCart(prev =>
+      prev.map(item =>
+        item.product.id === productId ? { ...item, warranty: warrantyKey } : item
+      )
+    );
+  };
+
   const clearCart = () => setCart([]);
 
-  const cartTotal = cart.reduce((sum, item) => sum + (Number(item.product.price) * item.quantity), 0);
+  const cartTotal = cart.reduce(
+    (sum, item) => sum + ((Number(item.product.price) + getWarrantyFee(item.warranty)) * item.quantity),
+    0
+  );
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   // Authoritative Server-side Cart Validation
   const validateCartWithServer = async () => {
     if (!cart || cart.length === 0) return { success: true, cart: [] };
     try {
-      const itemsPayload = cart.map(i => ({
-        product_id: i.product.id,
-        quantity: i.quantity,
-        price: i.product.price
-      }));
+      const itemsPayload = cart.map(i => {
+        const wKey = normalizeWarranty(i.warranty);
+        return {
+          product_id: i.product.id,
+          quantity: i.quantity,
+          warranty: wKey,
+          price: Number(i.product.price) + getWarrantyFee(wKey)
+        };
+      });
       const res = await api.validateCart(itemsPayload);
       if (res.success) {
         if (res.has_changes) {
           const updatedCart = (res.items || []).map(i => ({
             product: i.product,
-            quantity: i.quantity
+            quantity: i.quantity,
+            warranty: normalizeWarranty(i.warranty)
           }));
           setCart(updatedCart);
           if (res.warnings && res.warnings.length > 0) {
@@ -402,6 +425,7 @@ export function StoreProvider({ children }) {
       addToCart,
       removeFromCart,
       updateQuantity,
+      updateWarranty,
       clearCart,
       cartTotal,
       cartCount,

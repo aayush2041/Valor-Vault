@@ -168,7 +168,7 @@ Official Desk: ${settings?.support_email || 'iushyt12@gmail.com'}
               Authenticated Credentials Vault
             </h1>
             <p className="text-xs text-[#64666A]">
-              Order <span className="font-bold font-mono text-[#FAFAFA]">{order.order_number}</span> • Protected by ValorVault 48h Inspection Guarantee
+              Order <span className="font-bold font-mono text-[#FAFAFA]">{order.order_number}</span> • Protected by ValorVault Escrow Protection & Account Warranty
             </p>
           </div>
 
@@ -339,7 +339,7 @@ Official Desk: ${settings?.support_email || 'iushyt12@gmail.com'}
                   Delivery Confirmed & Verified
                 </p>
                 <p className="text-[11px] text-[#64666A]">
-                  Your 48-hour warranty period is active. Contact support in case of any access discrepancies.
+                  Your active warranty period is active (no warranty after expiry). Contact support in case of any access discrepancies.
                 </p>
               </div>
             ) : (

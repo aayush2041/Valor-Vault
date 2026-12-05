@@ -29,9 +29,12 @@ import {
   Star,
   Sparkles,
   BadgeCheck,
-  HelpCircle
+  HelpCircle,
+  Gift,
+  Headphones
 } from 'lucide-react';
 import { getYouTubeEmbedUrl, isDirectVideoUrl, parseProductImages, getYouTubeThumbnailUrl, getOptimizedImageUrl } from '../utils/mediaUtils';
+import { WARRANTY_OPTIONS, getWarrantyFee } from '../utils/warranty';
 import ProductDescriptionRenderer from '../components/ProductDescriptionRenderer';
 import ProductImageGallery from '../components/ProductImageGallery';
 
@@ -146,6 +149,8 @@ export default function ProductDetailPage() {
 
   // Shopping & Tabs State
   const [quantity, setQuantity] = useState(1);
+  const [selectedWarranty, setSelectedWarranty] = useState('7_days');
+  const [showWarrantyInfo, setShowWarrantyInfo] = useState(false);
   const [activeTab, setActiveTab] = useState('description'); // 'description' | 'specs' | 'reviews'
 
   // Reviews State
@@ -190,6 +195,8 @@ export default function ProductDetailPage() {
           setSelectedImage(0);
           setActiveMediaType('image');
           setQuantity(1);
+          setSelectedWarranty('7_days');
+          setShowWarrantyInfo(false);
 
           // Related products
           if (res.product.related && Array.isArray(res.product.related) && res.product.related.length > 0) {
@@ -428,17 +435,19 @@ export default function ProductDetailPage() {
     : '4.9';
 
   const categoryLabel = product.category_name || product.category || 'GAMING';
+  const warrantyFee = getWarrantyFee(selectedWarranty);
+  const unitPriceWithWarranty = priceNum + warrantyFee;
 
   // Purchase Handlers
   const handleAddToCart = () => {
     if (isOutOfStock) return;
-    addToCart(product, quantity, false);
+    addToCart(product, quantity, false, selectedWarranty);
     setIsCartOpen(true);
   };
 
   const handleBuyNow = () => {
     if (isOutOfStock) return;
-    addToCart(product, quantity, false);
+    addToCart(product, quantity, false, selectedWarranty);
     requireAuth(() => {
       navigate('checkout');
     });
@@ -671,9 +680,123 @@ export default function ProductDetailPage() {
                     onClick={handleBuyNow}
                     className="w-full btn-primary py-3.5 px-6 font-extrabold text-xs uppercase tracking-wider rounded-xl transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer shadow-sm hover:-translate-y-0.5 active:translate-y-0"
                   >
-                    <span>Buy Now</span>
+                    <span>
+                      {warrantyFee > 0 || quantity > 1
+                        ? `Buy Now • ₹${(unitPriceWithWarranty * quantity).toLocaleString('en-IN')}`
+                        : 'Buy Now'}
+                    </span>
                     <ArrowRight className="w-4 h-4 shrink-0" />
                   </button>
+
+                  {/* Row 3: Extend Your Warranty Card (7 Days Free / 1 Month ₹299 Only) */}
+                  <div className="bg-[#101013] border border-[#232326] rounded-xl overflow-hidden shadow-xs">
+                    <div className="p-4 border-b border-[#232326]">
+                      <div className="flex items-center gap-2">
+                        <ShieldCheck className="w-4 h-4 text-[#E3AF35] shrink-0" />
+                        <h3 className="text-sm font-bold text-[#FAFAFA]">
+                          Extend your warranty
+                        </h3>
+                      </div>
+                      <p className="text-xs text-[#9D9DA8] mt-1">
+                        Get your money back if you're banned or lose access.
+                      </p>
+                    </div>
+
+                    <div role="radiogroup" aria-label="Warranty options" className="p-2.5 space-y-1">
+                      {WARRANTY_OPTIONS.map((opt) => {
+                        const isSelected = selectedWarranty === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            role="radio"
+                            aria-checked={isSelected}
+                            onClick={() => setSelectedWarranty(opt.id)}
+                            className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs transition-colors cursor-pointer ${
+                              isSelected
+                                ? 'bg-[#17171B] border border-[#E3AF35]/60 text-[#FAFAFA]'
+                                : 'bg-transparent border border-transparent hover:bg-[#17171B]/60 text-[#9D9DA8]'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2.5">
+                              <span
+                                className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
+                                  isSelected ? 'border-[#E3AF35]' : 'border-[#64666A]'
+                                }`}
+                              >
+                                {isSelected && <span className="w-2 h-2 rounded-full bg-[#E3AF35]" />}
+                              </span>
+                              <span className={`font-bold ${isSelected ? 'text-[#FAFAFA]' : 'text-[#9D9DA8]'}`}>
+                                {opt.label}
+                              </span>
+                            </div>
+
+                            {opt.isFree ? (
+                              <span className="inline-flex items-center gap-1.5 font-bold text-[#FAFAFA]">
+                                <Gift className="w-3.5 h-3.5 text-[#E3AF35]" />
+                                <span>Free</span>
+                              </span>
+                            ) : (
+                              <span className="font-mono font-bold text-[#E3AF35] tabular-nums">
+                                + ₹{opt.price.toLocaleString('en-IN')}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="px-4 py-2.5 border-t border-[#232326] bg-[#09090B]/40 flex items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setShowWarrantyInfo(!showWarrantyInfo)}
+                        className="text-xs font-semibold text-[#E3AF35] hover:underline cursor-pointer"
+                      >
+                        {showWarrantyInfo ? 'Hide coverage details' : "What's covered?"}
+                      </button>
+                      <span className="text-[11px] text-[#64666A] font-medium">
+                        No warranty after expiry
+                      </span>
+                    </div>
+
+                    {showWarrantyInfo && (
+                      <div className="px-4 py-3 border-t border-[#232326] bg-[#09090B]/70 text-[11px] text-[#9D9DA8] space-y-1.5 leading-relaxed">
+                        <p>
+                          <strong className="text-[#FAFAFA]">7 days (Free):</strong> Included free on every purchase. Protects against prior-history bans or loss of account access for 7 days.
+                        </p>
+                        <p>
+                          <strong className="text-[#FAFAFA]">1 month (+ ₹299):</strong> Extends full protection to 1 full month (30 days) from delivery.
+                        </p>
+                        <p className="text-[#FF6467] font-semibold">
+                          Important: Only 7-day or 1-month coverage is offered. After the selected period ends, no warranty applies.
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Escrow & Support Assurances (Matching Reference Stack) */}
+                  <div className="pt-1 space-y-2.5 text-xs px-1">
+                    <div className="flex items-center gap-2.5">
+                      <ShieldCheck className="w-4 h-4 text-[#E3AF35] shrink-0" />
+                      <span className="font-bold text-[#FAFAFA]">Money-back guarantee</span>
+                      <span className="text-[#9D9DA8]">Protected by Escrow Protection</span>
+                    </div>
+                    <div className="flex items-center flex-wrap gap-2">
+                      <Zap className="w-4 h-4 text-[#E3AF35] shrink-0" />
+                      <span className="font-bold text-[#FAFAFA]">Fast checkout options</span>
+                      <span className="px-2 py-0.5 rounded bg-[#17171B] border border-[#232326] text-[10px] font-bold text-[#FAFAFA]">
+                        UPI QR
+                      </span>
+                      <span className="px-2 py-0.5 rounded bg-[#17171B] border border-[#232326] text-[10px] font-bold text-[#FAFAFA]">
+                        Bank Transfer
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2.5">
+                      <Headphones className="w-4 h-4 text-[#E3AF35] shrink-0" />
+                      <span className="font-bold text-[#FAFAFA]">24/7 live support</span>
+                      <span className="text-[#9D9DA8]">We're always here to help</span>
+                    </div>
+                  </div>
                 </>
               )}
             </div>
@@ -792,8 +915,8 @@ export default function ProductDetailPage() {
                   </h4>
                   <p className="text-xs text-[#9D9DA8] leading-relaxed">
                     Credentials and ownership access are transmitted directly into your secure Customer Vault upon payment confirmation. 
-                    Your order is backed by a 48-hour inspection warranty. If login access fails or credentials do not match this listing, 
-                    our 24/7 resolution desk handles instantaneous replacement or full escrow refund.
+                    Your order includes a free 7-day warranty (or 1-month extended warranty if selected). If login access fails or credentials do not match this listing, 
+                    our 24/7 resolution desk handles instantaneous replacement or full escrow refund. No warranty applies after the selected warranty period expires.
                   </p>
                 </div>
               </div>

@@ -363,8 +363,8 @@ export default function ProductImageGallery({
           <div className="flex items-start gap-2 bg-[#101013] p-2.5 rounded-xl border border-[#232326]">
             <Lock className="w-3.5 h-3.5 text-[#E3AF35] shrink-0 mt-0.5" />
             <div>
-              <p className="font-bold text-[#FAFAFA] text-[11px]">48h Inspection Period</p>
-              <p className="text-[10px] text-[#64666A] leading-tight">Funds held in escrow until verified by you.</p>
+              <p className="font-bold text-[#FAFAFA] text-[11px]">7-Day Free Warranty</p>
+              <p className="text-[10px] text-[#64666A] leading-tight">Extendable up to 1 month (+₹299). No warranty after.</p>
             </div>
           </div>
           <div className="flex items-start gap-2 bg-[#101013] p-2.5 rounded-xl border border-[#232326]">

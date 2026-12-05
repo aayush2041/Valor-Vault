@@ -1,5 +1,6 @@
 import React from 'react';
 import { getOptimizedImageUrl } from '../utils/mediaUtils';
+import { getWarrantyOption, getWarrantyFee } from '../utils/warranty';
 import { useStore } from '../context/StoreContext';
 import { ShoppingBag, X, Trash2, ArrowRight, ShieldCheck, Plus, Minus } from 'lucide-react';
 
@@ -103,7 +104,7 @@ export default function CartDrawer() {
               </div>
             ) : (
               <div className="space-y-3 sm:space-y-3.5 min-w-0">
-                {cart.map(({ product, quantity }) => {
+                {cart.map(({ product, quantity, warranty }) => {
                   let images = [];
                   try {
                     images = typeof product.images === 'string' ? JSON.parse(product.images) : product.images || [];
@@ -112,7 +113,8 @@ export default function CartDrawer() {
                   }
                   const rawImg = product.image || product.cover_image || images[0] || '/shopify_assets/hero.webp';
                   const img = getOptimizedImageUrl(rawImg, { width: 120, quality: 75, format: 'webp' });
-                  const itemPrice = Number(product.price) || 0;
+                  const warrantyOpt = getWarrantyOption(warranty);
+                  const itemPrice = (Number(product.price) || 0) + getWarrantyFee(warranty);
 
                   return (
                     <div
@@ -134,7 +136,10 @@ export default function CartDrawer() {
                         <h4 className="font-bold text-[#FAFAFA] truncate" title={product.name || product.title}>
                           {product.name || product.title}
                         </h4>
-                        <div className="font-heading font-extrabold text-[#FAFAFA] text-xs mt-1">
+                        <div className="text-[10px] text-[#9D9DA8] mt-0.5 truncate">
+                          {warrantyOpt.shortLabel}
+                        </div>
+                        <div className="font-heading font-extrabold text-[#FAFAFA] text-xs mt-0.5">
                           ₹{itemPrice.toLocaleString('en-IN')}
                         </div>
                       </div>

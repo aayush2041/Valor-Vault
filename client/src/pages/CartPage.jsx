@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useStore } from '../context/StoreContext';
 import { api } from '../api';
 import { getOptimizedImageUrl } from '../utils/mediaUtils';
+import { WARRANTY_OPTIONS, normalizeWarranty, getWarrantyFee } from '../utils/warranty';
 import { Trash2, Plus, Minus, ArrowRight, ShoppingBag, ShieldCheck, Tag } from 'lucide-react';
 
 export default function CartPage() {
@@ -9,6 +10,7 @@ export default function CartPage() {
     cart,
     cartTotal,
     updateQuantity,
+    updateWarranty,
     removeFromCart,
     clearCart,
     navigate,
@@ -104,7 +106,7 @@ export default function CartPage() {
           
           {/* LEFT: Items List (8 cols) */}
           <div className="lg:col-span-8 space-y-3 sm:space-y-4 w-full min-w-0">
-            {cart.map(({ product, quantity }) => {
+            {cart.map(({ product, quantity, warranty }) => {
               let images = [];
               try {
                 images = typeof product.images === 'string' ? JSON.parse(product.images) : product.images || [];
@@ -113,7 +115,9 @@ export default function CartPage() {
               }
               const rawImg = product.image || product.cover_image || images[0] || '/shopify_assets/hero.webp';
               const img = getOptimizedImageUrl(rawImg, { width: 160, quality: 75, format: 'webp' });
-              const pPrice = Number(product.price) || 0;
+              const wKey = normalizeWarranty(warranty);
+              const wFee = getWarrantyFee(wKey);
+              const pPrice = (Number(product.price) || 0) + wFee;
 
               return (
                 <div
@@ -138,8 +142,25 @@ export default function CartPage() {
                         {product.title || product.name}
                       </h3>
                       <p className="text-xs font-semibold text-[#64666A] font-sans">
-                        ₹{pPrice.toLocaleString('en-IN')} <span className="text-[11px] text-[#64666A]/80">each</span>
+                        ₹{Number(product.price).toLocaleString('en-IN')} <span className="text-[11px] text-[#64666A]/80">each</span>
+                        {wFee > 0 && <span className="text-[#E3AF35] ml-1.5">+ ₹{wFee} (1m warranty)</span>}
                       </p>
+                      <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                        {WARRANTY_OPTIONS.map((opt) => (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => updateWarranty?.(product.id, opt.id)}
+                            className={`px-2 py-0.5 rounded text-[10px] font-bold border transition cursor-pointer ${
+                              wKey === opt.id
+                                ? 'bg-[#E3AF35]/15 text-[#E3AF35] border-[#E3AF35]/50'
+                                : 'bg-[#17171B] text-[#9D9DA8] border-[#232326] hover:border-[#2E2E33]'
+                            }`}
+                          >
+                            {opt.label} ({opt.isFree ? 'Free' : `+₹${opt.price}`})
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   </div>
 

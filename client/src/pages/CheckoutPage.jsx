@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useStore } from '../context/StoreContext';
 import { api } from '../api';
 import { getOptimizedImageUrl } from '../utils/mediaUtils';
+import { normalizeWarranty, getWarrantyOption, getWarrantyFee } from '../utils/warranty';
 import {
   User,
   Mail,
@@ -130,7 +131,8 @@ export default function CheckoutPage() {
       setIsSubmitting(true);
       const itemsPayload = cart.map((i) => ({
         product_id: i.product.id,
-        quantity: i.quantity
+        quantity: i.quantity,
+        warranty: normalizeWarranty(i.warranty)
       }));
 
       const idemKey = `idem_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
@@ -342,7 +344,7 @@ export default function CheckoutPage() {
             </h3>
 
             <div className="space-y-3 max-h-64 overflow-y-auto pr-1">
-              {cart.map(({ product, quantity }) => {
+              {cart.map(({ product, quantity, warranty }) => {
                 let images = [];
                 try {
                   images = typeof product.images === 'string' ? JSON.parse(product.images) : product.images || [];
@@ -351,7 +353,8 @@ export default function CheckoutPage() {
                 }
                 const rawImg = product.image || product.cover_image || images[0] || '/shopify_assets/hero.webp';
                 const img = getOptimizedImageUrl(rawImg, { width: 100, quality: 75, format: 'webp' });
-                const pPrice = Number(product.price) || 0;
+                const warrantyOpt = getWarrantyOption(warranty);
+                const pPrice = (Number(product.price) || 0) + getWarrantyFee(warranty);
 
                 return (
                   <div key={product.id} className="flex items-center justify-between text-xs py-2 border-b border-[#232326]">
@@ -359,7 +362,7 @@ export default function CheckoutPage() {
                       <img src={img} alt="" className="w-12 h-12 object-cover rounded-lg border border-[#232326] bg-[#09090B]" />
                       <div className="min-w-0">
                         <p className="font-bold text-[#FAFAFA] truncate max-w-[170px]">{product.title || product.name}</p>
-                        <p className="text-[11px] text-[#64666A]">Qty: {quantity}</p>
+                        <p className="text-[11px] text-[#64666A]">Qty: {quantity} • {warrantyOpt.shortLabel}</p>
                       </div>
                     </div>
                     <span className="font-heading font-extrabold text-[#FAFAFA]">
@@ -443,7 +446,7 @@ export default function CheckoutPage() {
               </div>
               <div className="flex items-center space-x-2">
                 <Zap className="w-3.5 h-3.5 text-[#E3AF35]" />
-                <span>48-Hour Inspection & Full Replacement Warranty</span>
+                <span>7-Day Free Warranty (or 1-Month Extended); no warranty after expiry</span>
               </div>
             </div>
           </div>

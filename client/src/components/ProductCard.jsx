@@ -151,10 +151,10 @@ export default function ProductCard({
             {product.name || product.title}
           </h3>
 
-          {/* TradeShield protection guarantee tag */}
+          {/* Escrow protection guarantee tag */}
           <div className="flex items-center gap-1 text-[11px] text-[#10B981] mt-1.5 font-medium">
             <ShieldCheck className="w-3.5 h-3.5 text-[#10B981]" />
-            <span className="truncate">TradeShield™ Escrow Protected</span>
+            <span className="truncate">Escrow Protection</span>
           </div>
         </div>
 

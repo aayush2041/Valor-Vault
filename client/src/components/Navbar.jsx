@@ -74,7 +74,7 @@ export default function Navbar() {
           <div className="flex items-center gap-2 truncate min-w-0">
             <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] shrink-0" />
             <span className="truncate text-[11px]">
-              <span className="text-[#FAFAFA] font-semibold">TradeShield™ Protected:</span> 48h Inspection Window • Direct Escrow Settlement • Instant Delivery
+              <span className="text-[#FAFAFA] font-semibold">Escrow Protection:</span> 7-Day Free Warranty • Direct Escrow Settlement • Instant Delivery
             </span>
           </div>
 
@@ -419,7 +419,7 @@ export default function Navbar() {
                   }}
                   className="text-sm font-semibold text-[#9D9DA8] hover:text-[#FAFAFA] cursor-pointer py-2.5 border-b border-[#232326] transition-colors"
                 >
-                  How TradeShield Works
+                  How Escrow Protection Works
                 </div>
                 <div
                   onClick={() => {

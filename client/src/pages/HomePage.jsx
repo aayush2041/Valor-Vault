@@ -77,7 +77,7 @@ export default function HomePage() {
   const trustBadges = [
     {
       icon: ShieldCheck,
-      title: 'TradeShield™ Protection',
+      title: 'Escrow Protection',
       desc: 'Funds are safeguarded in escrow until you inspect credentials and verify access.'
     },
     {
@@ -106,8 +106,8 @@ export default function HomePage() {
 
   const faqs = [
     {
-      q: 'How does the TradeShield™ escrow protection safeguard my purchase?',
-      a: 'When you place an order, your payment is held securely in escrow. Digital credentials are systematically transferred to your encrypted digital vault. You receive a 48-hour inspection guarantee to test credentials and change security details before transaction closure.'
+      q: 'How does Escrow Protection safeguard my purchase?',
+      a: 'When you place an order, your payment is held securely in escrow. Digital credentials are systematically transferred to your encrypted digital vault. Every purchase includes a free 7-day warranty (or optional 1-month extended warranty for ₹299) before transaction closure.'
     },
     {
       q: 'How fast do I receive my account credentials or digital codes?',
@@ -123,7 +123,7 @@ export default function HomePage() {
     },
     {
       q: 'What happens if I encounter an issue with the delivered account?',
-      a: 'If credentials fail verification or deviate from listing specs within the 48-hour warranty window, our support desk issues an immediate replacement or full escrow refund.'
+      a: 'If you are banned or lose access within your active warranty window (7 days free, or 1 month for ₹299), our support desk issues a replacement or full refund. After the selected warranty period expires, no warranty applies.'
     }
   ];
 
@@ -182,7 +182,7 @@ export default function HomePage() {
     <div className="w-full bg-[#09090B] text-[#9D9DA8] min-h-screen">
       
       {/* ==================================================
-          1. ELDORADO-STYLE HERO WITH TRADESHIELD VALUE PROP
+          1. HERO WITH ESCROW PROTECTION VALUE PROP
           ================================================== */}
       <section className="relative w-full min-h-[480px] sm:min-h-[540px] lg:h-[600px] bg-[#09090B] overflow-hidden flex items-center border-b border-[#232326]">
         {/* Right Artwork Container with Multi-Directional Dark Vignette */}
@@ -246,10 +246,10 @@ export default function HomePage() {
         <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 w-full flex items-center">
           <div className="w-full lg:w-[56%] flex flex-col items-start justify-center py-10 sm:py-16 lg:py-0">
             
-            {/* Eldorado Trust Shield Badge */}
+            {/* Escrow Protection Badge */}
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-[#101013] text-[#E3AF35] border border-[#232326] mb-5 shadow-xs">
               <ShieldCheck className="w-4 h-4 text-[#E3AF35]" />
-              <span>TradeShield™ 100% Protection Guarantee</span>
+              <span>100% Escrow Protection Guarantee</span>
             </div>
 
             {/* Hero Heading in High-Impact Eldorado Style */}
@@ -259,7 +259,7 @@ export default function HomePage() {
 
             {/* Description */}
             <p className="text-sm sm:text-base text-[#9D9DA8] leading-relaxed max-w-xl mt-3 sm:mt-4 font-sans">
-              The premier marketplace for verified Valorant profiles, BGMI accounts, and digital assets. Trade securely with 48h escrow protection, instant delivery, and zero buyer surcharge on direct UPI.
+              The premier marketplace for verified Valorant profiles, BGMI accounts, and digital assets. Trade securely with Escrow Protection, 7-day free warranty, instant delivery, and zero buyer surcharge on direct UPI.
             </p>
 
             {/* Eldorado Quick Game Selector Pills */}
@@ -294,11 +294,11 @@ export default function HomePage() {
               </button>
             </div>
 
-            {/* Eldorado Trust Shield Bar */}
+            {/* Escrow Trust Bar */}
             <div className="flex flex-wrap items-center gap-5 sm:gap-6 mt-8 pt-6 border-t border-[#232326] text-xs text-[#9D9DA8]">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-[#10B981]" strokeWidth={2} />
-                <span className="text-[#FAFAFA] font-medium">48h Inspection Window</span>
+                <span className="text-[#FAFAFA] font-medium">7-Day Free Warranty</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-[#10B981]" strokeWidth={2} />
@@ -339,7 +339,7 @@ export default function HomePage() {
 
 
       {/* ==================================================
-          3. TRADESHIELD CORE PILLARS
+          3. ESCROW PROTECTION CORE PILLARS
           ================================================== */}
       <section className="w-full py-12 bg-[#09090B] border-b border-[#232326]">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6">
@@ -498,7 +498,7 @@ export default function HomePage() {
 
 
       {/* ==================================================
-          6. TRADESHIELD INSPECTION PROTOCOL SPOTLIGHT
+          6. ESCROW PROTECTION PROTOCOL SPOTLIGHT
           ================================================== */}
       <section className="w-full py-12 lg:py-16 bg-[#09090B] border-b border-[#232326]">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6">
@@ -508,7 +508,7 @@ export default function HomePage() {
               <div className="lg:col-span-6 space-y-4">
                 <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#E3AF35] uppercase tracking-wide">
                   <ShieldCheck className="w-4 h-4 text-[#E3AF35]" />
-                  <span>TradeShield™ Protection Protocol</span>
+                  <span>Escrow Protection Protocol</span>
                 </div>
                 <h3 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#FAFAFA] leading-tight">
                   How Every Transaction is Secured from Payment to Vault Release.
@@ -527,7 +527,7 @@ export default function HomePage() {
                   <div className="flex items-start gap-3">
                     <ShieldCheck className="w-4 h-4 text-[#10B981] shrink-0 mt-0.5" strokeWidth={2} />
                     <p className="text-xs text-[#9D9DA8]">
-                      <strong className="text-[#FAFAFA] font-semibold">48-Hour Inspection Warranty:</strong> Complete replacement or immediate escrow refund if account specs deviate from listing description.
+                      <strong className="text-[#FAFAFA] font-semibold">Flexible Account Warranty:</strong> Free 7-day warranty included with every order, or extend to 1 full month for ₹299. No warranty applies after expiration.
                     </p>
                   </div>
                   <div className="flex items-start gap-3">
@@ -552,9 +552,9 @@ export default function HomePage() {
               {/* Security Metrics Panel */}
               <div className="lg:col-span-6 grid grid-cols-2 gap-3.5">
                 <div className="bg-[#09090B] border border-[#232326] rounded-xl p-5">
-                  <span className="text-[11px] text-[#64666A] font-semibold uppercase">Inspection Window</span>
-                  <p className="font-heading font-extrabold text-2xl text-[#FAFAFA] mt-1 font-mono tabular-nums">48 hrs</p>
-                  <p className="text-[11px] text-[#9D9DA8] mt-1">Full protection window to bind 2FA and test gameplay</p>
+                  <span className="text-[11px] text-[#64666A] font-semibold uppercase">Free Warranty</span>
+                  <p className="font-heading font-extrabold text-2xl text-[#FAFAFA] mt-1 font-mono tabular-nums">7 Days</p>
+                  <p className="text-[11px] text-[#9D9DA8] mt-1">Or extend coverage to 1 month for ₹299</p>
                 </div>
 
                 <div className="bg-[#09090B] border border-[#232326] rounded-xl p-5">
@@ -743,10 +743,10 @@ export default function HomePage() {
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-left">
           <div>
             <h3 className="font-heading font-bold text-xl text-[#FAFAFA]">
-              Ready to trade with 100% TradeShield™ protection?
+              Ready to trade with 100% Escrow Protection?
             </h3>
             <p className="text-xs sm:text-sm text-[#9D9DA8] mt-1 max-w-xl">
-              Every purchase includes our 48-hour inspection guarantee, verified first email delivery, and 24/7 dedicated human support.
+              Every purchase includes our 7-day free warranty (or 1-month extended option), verified first email delivery, and 24/7 dedicated human support.
             </p>
           </div>
           <div className="flex items-center gap-3 shrink-0">
