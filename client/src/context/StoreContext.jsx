@@ -181,7 +181,7 @@ export function StoreProvider({ children }) {
   };
 
   // Cart Operations
-  const addToCart = (product, quantity = 1, openDrawer = true, warranty = '7_days') => {
+  const addToCart = (product, quantity = 1, openDrawer = true, warranty = '10_days') => {
     const warrantyKey = normalizeWarranty(warranty);
     setCart(prev => {
       const existing = prev.find(item => item.product.id === product.id);

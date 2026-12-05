@@ -1673,12 +1673,12 @@ app.delete('/api/products/:id/inventory/:itemId', requireAdmin, (req, res) => {
 // 4. CART VALIDATION & WARRANTY HELPERS
 // ==========================================
 const WARRANTY_OPTIONS = {
-  '7_days': { key: '7_days', label: '7 Days Free Warranty', days: 7, fee: 0 },
-  '1_month': { key: '1_month', label: '1 Month Extended Warranty (+₹299)', days: 30, fee: 299 }
+  '10_days': { key: '10_days', label: '10 Days Free Warranty', days: 10, fee: 0 },
+  '1_month': { key: '1_month', label: '1 Month Extended Warranty (+₹99)', days: 30, fee: 99 }
 };
 
 function resolveWarranty(rawWarranty) {
-  return rawWarranty === '1_month' ? WARRANTY_OPTIONS['1_month'] : WARRANTY_OPTIONS['7_days'];
+  return rawWarranty === '1_month' ? WARRANTY_OPTIONS['1_month'] : WARRANTY_OPTIONS['10_days'];
 }
 
 app.post('/api/cart/validate', (req, res) => {
@@ -2255,7 +2255,7 @@ app.post(['/api/orders', '/api/checkout'], (req, res) => {
 
       let specsObj = {};
       try { specsObj = JSON.parse(prod.specs || '{}'); } catch { specsObj = {}; }
-      specsObj.Warranty = `${warrantyObj.label} (No warranty after ${warrantyObj.days === 30 ? '1 month' : '7 days'})`;
+      specsObj.Warranty = `${warrantyObj.label} (No warranty after ${warrantyObj.days === 30 ? '1 month' : '10 days'})`;
       specsObj._warranty_key = warrantyObj.key;
       specsObj._warranty_fee = warrantyObj.fee;
 

@@ -57,7 +57,7 @@ export default function LegalPage() {
         },
         {
           heading: '2. Warranty Period & Conditions',
-          body: 'Accounts include a free 7-day warranty from delivery, with an optional 1-month extended warranty upgrade (+₹299) selectable at purchase. After the selected warranty period (7 days or 1 month) ends, no warranty applies. To qualify for warranty protection, the buyer must not use third-party cheat software, unauthorized injectors, or share credentials with unauthorized external parties.'
+          body: 'Accounts include a free 10-day warranty from delivery, with an optional 1-month extended warranty upgrade (+₹99) selectable at purchase. After the selected warranty period (10 days or 1 month) ends, no warranty applies. To qualify for warranty protection, the buyer must not use third-party cheat software, unauthorized injectors, or share credentials with unauthorized external parties.'
         },
         {
           heading: '3. Refund Disbursement',

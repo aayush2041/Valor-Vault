@@ -1,18 +1,18 @@
 export const WARRANTY_OPTIONS = [
   {
-    id: '7_days',
-    label: '7 days',
-    shortLabel: '7 Days Warranty (Free)',
+    id: '10_days',
+    label: '10 days',
+    shortLabel: '10 Days Warranty (Free)',
     price: 0,
     isFree: true,
-    days: 7,
-    description: 'Included free for 7 days from delivery. No warranty after 7 days.'
+    days: 10,
+    description: 'Included free for 10 days from delivery. No warranty after 10 days.'
   },
   {
     id: '1_month',
     label: '1 month',
-    shortLabel: '1 Month Extended Warranty (+₹299)',
-    price: 299,
+    shortLabel: '1 Month Extended Warranty (+₹99)',
+    price: 99,
     isFree: false,
     days: 30,
     description: 'Extended coverage for 1 month from delivery. No warranty after 1 month.'
@@ -20,7 +20,7 @@ export const WARRANTY_OPTIONS = [
 ];
 
 export function normalizeWarranty(warranty) {
-  return warranty === '1_month' ? '1_month' : '7_days';
+  return warranty === '1_month' ? '1_month' : '10_days';
 }
 
 export function getWarrantyOption(warranty) {

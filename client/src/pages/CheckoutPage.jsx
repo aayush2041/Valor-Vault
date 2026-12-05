@@ -446,7 +446,7 @@ export default function CheckoutPage() {
               </div>
               <div className="flex items-center space-x-2">
                 <Zap className="w-3.5 h-3.5 text-[#E3AF35]" />
-                <span>7-Day Free Warranty (or 1-Month Extended); no warranty after expiry</span>
+                <span>10-Day Free Warranty (or 1-Month Extended); no warranty after expiry</span>
               </div>
             </div>
           </div>

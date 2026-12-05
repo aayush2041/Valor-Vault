@@ -149,7 +149,7 @@ export default function ProductDetailPage() {
 
   // Shopping & Tabs State
   const [quantity, setQuantity] = useState(1);
-  const [selectedWarranty, setSelectedWarranty] = useState('7_days');
+  const [selectedWarranty, setSelectedWarranty] = useState('10_days');
   const [showWarrantyInfo, setShowWarrantyInfo] = useState(false);
   const [activeTab, setActiveTab] = useState('description'); // 'description' | 'specs' | 'reviews'
 
@@ -195,7 +195,7 @@ export default function ProductDetailPage() {
           setSelectedImage(0);
           setActiveMediaType('image');
           setQuantity(1);
-          setSelectedWarranty('7_days');
+          setSelectedWarranty('10_days');
           setShowWarrantyInfo(false);
 
           // Related products
@@ -688,7 +688,7 @@ export default function ProductDetailPage() {
                     <ArrowRight className="w-4 h-4 shrink-0" />
                   </button>
 
-                  {/* Row 3: Extend Your Warranty Card (7 Days Free / 1 Month ₹299 Only) */}
+                  {/* Row 3: Extend Your Warranty Card (10 Days Free / 1 Month ₹99 Only) */}
                   <div className="bg-[#101013] border border-[#232326] rounded-xl overflow-hidden shadow-xs">
                     <div className="p-4 border-b border-[#232326]">
                       <div className="flex items-center gap-2">
@@ -762,13 +762,13 @@ export default function ProductDetailPage() {
                     {showWarrantyInfo && (
                       <div className="px-4 py-3 border-t border-[#232326] bg-[#09090B]/70 text-[11px] text-[#9D9DA8] space-y-1.5 leading-relaxed">
                         <p>
-                          <strong className="text-[#FAFAFA]">7 days (Free):</strong> Included free on every purchase. Protects against prior-history bans or loss of account access for 7 days.
+                          <strong className="text-[#FAFAFA]">10 days (Free):</strong> Included free on every purchase. Protects against prior-history bans or loss of account access for 10 days.
                         </p>
                         <p>
-                          <strong className="text-[#FAFAFA]">1 month (+ ₹299):</strong> Extends full protection to 1 full month (30 days) from delivery.
+                          <strong className="text-[#FAFAFA]">1 month (+ ₹99):</strong> Extends full protection to 1 full month (30 days) from delivery.
                         </p>
                         <p className="text-[#FF6467] font-semibold">
-                          Important: Only 7-day or 1-month coverage is offered. After the selected period ends, no warranty applies.
+                          Important: Only 10-day or 1-month coverage is offered. After the selected period ends, no warranty applies.
                         </p>
                       </div>
                     )}
@@ -915,7 +915,7 @@ export default function ProductDetailPage() {
                   </h4>
                   <p className="text-xs text-[#9D9DA8] leading-relaxed">
                     Credentials and ownership access are transmitted directly into your secure Customer Vault upon payment confirmation. 
-                    Your order includes a free 7-day warranty (or 1-month extended warranty if selected). If login access fails or credentials do not match this listing, 
+                    Your order includes a free 10-day warranty (or 1-month extended warranty if selected). If login access fails or credentials do not match this listing, 
                     our 24/7 resolution desk handles instantaneous replacement or full escrow refund. No warranty applies after the selected warranty period expires.
                   </p>
                 </div>

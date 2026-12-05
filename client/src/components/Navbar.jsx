@@ -74,7 +74,7 @@ export default function Navbar() {
           <div className="flex items-center gap-2 truncate min-w-0">
             <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] shrink-0" />
             <span className="truncate text-[11px]">
-              <span className="text-[#FAFAFA] font-semibold">Escrow Protection:</span> 7-Day Free Warranty • Direct Escrow Settlement • Instant Delivery
+              <span className="text-[#FAFAFA] font-semibold">Escrow Protection:</span> 10-Day Free Warranty • Direct Escrow Settlement • Instant Delivery
             </span>
           </div>
 

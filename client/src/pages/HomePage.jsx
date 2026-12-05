@@ -107,7 +107,7 @@ export default function HomePage() {
   const faqs = [
     {
       q: 'How does Escrow Protection safeguard my purchase?',
-      a: 'When you place an order, your payment is held securely in escrow. Digital credentials are systematically transferred to your encrypted digital vault. Every purchase includes a free 7-day warranty (or optional 1-month extended warranty for ₹299) before transaction closure.'
+      a: 'When you place an order, your payment is held securely in escrow. Digital credentials are systematically transferred to your encrypted digital vault. Every purchase includes a free 10-day warranty (or optional 1-month extended warranty for ₹99) before transaction closure.'
     },
     {
       q: 'How fast do I receive my account credentials or digital codes?',
@@ -123,7 +123,7 @@ export default function HomePage() {
     },
     {
       q: 'What happens if I encounter an issue with the delivered account?',
-      a: 'If you are banned or lose access within your active warranty window (7 days free, or 1 month for ₹299), our support desk issues a replacement or full refund. After the selected warranty period expires, no warranty applies.'
+      a: 'If you are banned or lose access within your active warranty window (10 days free, or 1 month for ₹99), our support desk issues a replacement or full refund. After the selected warranty period expires, no warranty applies.'
     }
   ];
 
@@ -259,7 +259,7 @@ export default function HomePage() {
 
             {/* Description */}
             <p className="text-sm sm:text-base text-[#9D9DA8] leading-relaxed max-w-xl mt-3 sm:mt-4 font-sans">
-              The premier marketplace for verified Valorant profiles, BGMI accounts, and digital assets. Trade securely with Escrow Protection, 7-day free warranty, instant delivery, and zero buyer surcharge on direct UPI.
+              The premier marketplace for verified Valorant profiles, BGMI accounts, and digital assets. Trade securely with Escrow Protection, 10-day free warranty, instant delivery, and zero buyer surcharge on direct UPI.
             </p>
 
             {/* Eldorado Quick Game Selector Pills */}
@@ -298,7 +298,7 @@ export default function HomePage() {
             <div className="flex flex-wrap items-center gap-5 sm:gap-6 mt-8 pt-6 border-t border-[#232326] text-xs text-[#9D9DA8]">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-[#10B981]" strokeWidth={2} />
-                <span className="text-[#FAFAFA] font-medium">7-Day Free Warranty</span>
+                <span className="text-[#FAFAFA] font-medium">10-Day Free Warranty</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-[#10B981]" strokeWidth={2} />
@@ -527,7 +527,7 @@ export default function HomePage() {
                   <div className="flex items-start gap-3">
                     <ShieldCheck className="w-4 h-4 text-[#10B981] shrink-0 mt-0.5" strokeWidth={2} />
                     <p className="text-xs text-[#9D9DA8]">
-                      <strong className="text-[#FAFAFA] font-semibold">Flexible Account Warranty:</strong> Free 7-day warranty included with every order, or extend to 1 full month for ₹299. No warranty applies after expiration.
+                      <strong className="text-[#FAFAFA] font-semibold">Flexible Account Warranty:</strong> Free 10-day warranty included with every order, or extend to 1 full month for ₹99. No warranty applies after expiration.
                     </p>
                   </div>
                   <div className="flex items-start gap-3">
@@ -553,8 +553,8 @@ export default function HomePage() {
               <div className="lg:col-span-6 grid grid-cols-2 gap-3.5">
                 <div className="bg-[#09090B] border border-[#232326] rounded-xl p-5">
                   <span className="text-[11px] text-[#64666A] font-semibold uppercase">Free Warranty</span>
-                  <p className="font-heading font-extrabold text-2xl text-[#FAFAFA] mt-1 font-mono tabular-nums">7 Days</p>
-                  <p className="text-[11px] text-[#9D9DA8] mt-1">Or extend coverage to 1 month for ₹299</p>
+                  <p className="font-heading font-extrabold text-2xl text-[#FAFAFA] mt-1 font-mono tabular-nums">10 Days</p>
+                  <p className="text-[11px] text-[#9D9DA8] mt-1">Or extend coverage to 1 month for ₹99</p>
                 </div>
 
                 <div className="bg-[#09090B] border border-[#232326] rounded-xl p-5">
@@ -746,7 +746,7 @@ export default function HomePage() {
               Ready to trade with 100% Escrow Protection?
             </h3>
             <p className="text-xs sm:text-sm text-[#9D9DA8] mt-1 max-w-xl">
-              Every purchase includes our 7-day free warranty (or 1-month extended option), verified first email delivery, and 24/7 dedicated human support.
+              Every purchase includes our 10-day free warranty (or 1-month extended option), verified first email delivery, and 24/7 dedicated human support.
             </p>
           </div>
           <div className="flex items-center gap-3 shrink-0">
