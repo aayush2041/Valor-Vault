@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useStore } from '../context/StoreContext';
 import { ShoppingBag, Check, ShieldCheck, Heart, Star, Zap } from 'lucide-react';
-import { getOptimizedImageUrl } from '../utils/mediaUtils';
+import { getImageVariants } from '../utils/mediaUtils';
 
 export default function ProductCard({
   product,
@@ -11,6 +11,7 @@ export default function ProductCard({
   const { navigate, addToCart, setIsCartOpen, toggleWishlist, isWishlisted: contextIsWishlisted } = useStore();
   const [added, setAdded] = useState(false);
   const [imgLoaded, setImgLoaded] = useState(false);
+  const imgRef = useRef(null);
 
   if (!product) return null;
 
@@ -25,7 +26,13 @@ export default function ProductCard({
     images = [];
   }
   const rawCoverImage = product.cover_image || product.image || images[0] || '/shopify_assets/hero.webp';
-  const optimizedCoverImage = getOptimizedImageUrl(rawCoverImage, { width: 640, quality: 80, format: 'webp' });
+  const imageVariants = getImageVariants(rawCoverImage);
+
+  useEffect(() => {
+    if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
+      setImgLoaded(true);
+    }
+  }, [imageVariants.thumb]);
 
   const priceNum = Number(product.price) || 0;
   const originalPriceNum = Number(product.original_price || product.compareAtPrice) || 0;
@@ -73,10 +80,13 @@ export default function ProductCard({
         )}
 
         <img
-          src={optimizedCoverImage}
+          ref={imgRef}
+          src={imageVariants.thumb}
+          srcSet={imageVariants.srcSet}
+          sizes="(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 320px"
           alt={product.name || product.title}
-          width={640}
-          height={400}
+          width={520}
+          height={325}
           className={`w-full h-full object-cover transition-opacity duration-200 ${
             imgLoaded ? 'opacity-100' : 'opacity-0'
           } ${isOutOfStock ? 'opacity-50 grayscale' : ''}`}
@@ -84,7 +94,14 @@ export default function ProductCard({
           decoding="async"
           onLoad={() => setImgLoaded(true)}
           onError={(e) => {
+            if (e.currentTarget.src !== imageVariants.original && !e.currentTarget.dataset.fallbackTried) {
+              e.currentTarget.dataset.fallbackTried = '1';
+              e.currentTarget.srcset = '';
+              e.currentTarget.src = imageVariants.original;
+              return;
+            }
             setImgLoaded(true);
+            e.currentTarget.srcset = '';
             e.currentTarget.src = '/shopify_assets/hero.webp';
           }}
         />

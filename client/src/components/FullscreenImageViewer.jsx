@@ -9,7 +9,7 @@ import {
   ExternalLink,
   Loader2
 } from 'lucide-react';
-import { getOptimizedImageUrl } from '../utils/mediaUtils';
+import { getImageVariants, preloadImage } from '../utils/mediaUtils';
 
 /**
  * Mathematically calculate maximum pan offsets for a scaled image inside a container.
@@ -67,7 +67,8 @@ export default function FullscreenImageViewer({
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [isInteracting, setIsInteracting] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
-  const [imgLoaded, setImgLoaded] = useState(false);
+  const [thumbLoaded, setThumbLoaded] = useState(false);
+  const [galleryLoaded, setGalleryLoaded] = useState(false);
   const [naturalSize, setNaturalSize] = useState({ w: 1920, h: 1080 });
 
   // Refs for current values to prevent stale closures in event listeners
@@ -80,6 +81,7 @@ export default function FullscreenImageViewer({
   naturalSizeRef.current = naturalSize;
 
   const containerRef = useRef(null);
+  const thumbImgRef = useRef(null);
   const imageRef = useRef(null);
   const dragStartRef = useRef({ x: 0, y: 0 });
   const positionStartRef = useRef({ x: 0, y: 0 });
@@ -104,7 +106,6 @@ export default function FullscreenImageViewer({
     if (isOpen) {
       const validIndex = Math.min(Math.max(0, initialIndex), imagesCount - 1);
       setCurrentIndex(validIndex);
-      setImgLoaded(false);
 
       if (initialZoom > 1.0 && initialFocalPoint) {
         setScale(initialZoom);
@@ -115,6 +116,26 @@ export default function FullscreenImageViewer({
       }
     }
   }, [isOpen, initialIndex, initialZoom, initialFocalPoint, imagesCount]);
+
+  // Synchronize progressive loading state cleanly (respects instant browser cache hits)
+  useEffect(() => {
+    if (!isOpen) return;
+    const thumbReady = !!(thumbImgRef.current?.complete && thumbImgRef.current.naturalWidth > 0);
+    const galleryReady = !!(imageRef.current?.complete && imageRef.current.naturalWidth > 0);
+    setThumbLoaded(thumbReady);
+    setGalleryLoaded(galleryReady);
+    if (galleryReady && imageRef.current) {
+      setNaturalSize({
+        w: imageRef.current.naturalWidth || 1440,
+        h: imageRef.current.naturalHeight || 900
+      });
+    } else if (thumbReady && thumbImgRef.current) {
+      setNaturalSize({
+        w: thumbImgRef.current.naturalWidth || 520,
+        h: thumbImgRef.current.naturalHeight || 325
+      });
+    }
+  }, [isOpen, currentIndex, imagesCount]);
 
   // Lock body scroll while viewer is open
   useEffect(() => {
@@ -127,15 +148,15 @@ export default function FullscreenImageViewer({
     }
   }, [isOpen]);
 
-  // Preload adjacent images
+  // Preload adjacent gallery & thumb images with the EXACT same URLs displayed in the viewer
   useEffect(() => {
     if (!isOpen || imagesCount <= 1) return;
     const nextIdx = (currentIndex + 1) % imagesCount;
     const prevIdx = (currentIndex - 1 + imagesCount) % imagesCount;
     [nextIdx, prevIdx].forEach((idx) => {
-      const url = getOptimizedImageUrl(imagesList[idx], { width: 1920, quality: 90, format: 'webp' });
-      const img = new Image();
-      img.src = url;
+      const v = getImageVariants(imagesList[idx]);
+      preloadImage(v.thumb);
+      preloadImage(v.gallery);
     });
   }, [isOpen, currentIndex, imagesCount, imagesList]);
 
@@ -157,7 +178,8 @@ export default function FullscreenImageViewer({
     setCurrentIndex(newIndex);
     setScale(1.0);
     setPosition({ x: 0, y: 0 });
-    setImgLoaded(false);
+    setThumbLoaded(false);
+    setGalleryLoaded(false);
     if (onIndexChange) {
       onIndexChange(newIndex);
     }
@@ -499,7 +521,8 @@ export default function FullscreenImageViewer({
   if (!isOpen) return null;
 
   const currentImageUrl = imagesList[currentIndex] || '/shopify_assets/hero.webp';
-  const highResUrl = getOptimizedImageUrl(currentImageUrl, { width: 2560, quality: 95, format: 'webp' });
+  const currentVariants = getImageVariants(currentImageUrl);
+  const hasAnyPreview = thumbLoaded || galleryLoaded;
   const zoomPercent = Math.round(scale * 100);
 
   return (
@@ -616,17 +639,25 @@ export default function FullscreenImageViewer({
             : 'cursor-zoom-in'
         }`}
       >
-        {/* Loading Spinner Shimmer */}
-        {!imgLoaded && (
+        {/* Blocking Shimmer ONLY if neither Stage-1 thumbnail nor Stage-2 HD is available yet */}
+        {!hasAnyPreview && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 z-10 pointer-events-none">
             <Loader2 className="w-8 h-8 text-[#E3AF35] animate-spin" />
-            <span className="text-xs font-medium text-[#64666A]">Loading high-res screenshot...</span>
+            <span className="text-xs font-medium text-[#9D9DA8]">Opening preview...</span>
           </div>
         )}
 
-        {/* Ambient Backdrop Glow */}
+        {/* Non-blocking HD upgrade badge while Stage-1 instant preview is visible */}
+        {thumbLoaded && !galleryLoaded && (
+          <div className="absolute bottom-3 right-3 sm:bottom-4 sm:right-5 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/75 border border-[#232326] text-[10px] font-medium text-[#9D9DA8] backdrop-blur-md pointer-events-none">
+            <Loader2 className="w-3 h-3 text-[#E3AF35] animate-spin" />
+            <span>Upgrading HD</span>
+          </div>
+        )}
+
+        {/* Ambient Backdrop Glow (reuses cached thumbnail URL) */}
         <img
-          src={getOptimizedImageUrl(currentImageUrl, { width: 160, quality: 40, format: 'webp' })}
+          src={currentVariants.thumb}
           alt=""
           aria-hidden="true"
           className="absolute inset-0 w-full h-full object-cover blur-3xl opacity-15 scale-125 pointer-events-none"
@@ -662,7 +693,7 @@ export default function FullscreenImageViewer({
           </button>
         )}
 
-        {/* Scaled & Panned High-Resolution Image Canvas */}
+        {/* Scaled & Panned Progressive Two-Stage Image Canvas */}
         <div
           style={{
             transform: `translate3d(${position.x}px, ${position.y}px, 0px) scale(${scale})`,
@@ -671,23 +702,59 @@ export default function FullscreenImageViewer({
               : 'transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1)',
             transformOrigin: 'center center'
           }}
-          className="relative max-w-full max-h-full flex items-center justify-center pointer-events-none"
+          className="relative max-w-full max-h-full grid place-items-center pointer-events-none"
         >
+          {/* Stage 1: Instant Cached Preview (Zero delay on viewer open) */}
           <img
-            ref={imageRef}
-            src={highResUrl}
-            alt={productTitle}
+            ref={thumbImgRef}
+            src={currentVariants.thumb}
+            alt=""
+            aria-hidden="true"
             draggable={false}
-            className={`max-w-[92vw] max-h-[75vh] sm:max-h-[82vh] object-contain rounded-lg shadow-2xl transition-opacity duration-200 ${
-              imgLoaded ? 'opacity-100' : 'opacity-0'
+            className={`col-start-1 row-start-1 max-w-[92vw] max-h-[75vh] sm:max-h-[82vh] object-contain rounded-lg shadow-2xl transition-opacity duration-150 ${
+              thumbLoaded && !galleryLoaded ? 'opacity-100' : 'opacity-0'
             }`}
             onLoad={(e) => {
-              setImgLoaded(true);
-              const img = e.currentTarget;
-              setNaturalSize({ w: img.naturalWidth || 1920, h: img.naturalHeight || 1080 });
+              setThumbLoaded(true);
+              if (!galleryLoaded) {
+                const img = e.currentTarget;
+                setNaturalSize({ w: img.naturalWidth || 520, h: img.naturalHeight || 325 });
+              }
             }}
             onError={(e) => {
-              setImgLoaded(true);
+              if (e.currentTarget.src !== currentVariants.original && !e.currentTarget.dataset.fallbackTried) {
+                e.currentTarget.dataset.fallbackTried = '1';
+                e.currentTarget.src = currentVariants.original;
+                return;
+              }
+              setThumbLoaded(true);
+            }}
+          />
+
+          {/* Stage 2: Crisp 1440w Gallery WebP (Seamlessly upgrades in background) */}
+          <img
+            ref={imageRef}
+            src={currentVariants.gallery}
+            alt={productTitle}
+            draggable={false}
+            fetchPriority="high"
+            loading="eager"
+            decoding="async"
+            className={`col-start-1 row-start-1 max-w-[92vw] max-h-[75vh] sm:max-h-[82vh] object-contain rounded-lg shadow-2xl transition-opacity duration-200 ${
+              galleryLoaded ? 'opacity-100' : 'opacity-0'
+            }`}
+            onLoad={(e) => {
+              setGalleryLoaded(true);
+              const img = e.currentTarget;
+              setNaturalSize({ w: img.naturalWidth || 1440, h: img.naturalHeight || 900 });
+            }}
+            onError={(e) => {
+              if (e.currentTarget.src !== currentVariants.original && !e.currentTarget.dataset.fallbackTried) {
+                e.currentTarget.dataset.fallbackTried = '1';
+                e.currentTarget.src = currentVariants.original;
+                return;
+              }
+              setGalleryLoaded(true);
               e.currentTarget.src = '/shopify_assets/hero.webp';
             }}
           />
@@ -720,10 +787,19 @@ export default function FullscreenImageViewer({
                 }`}
               >
                 <img
-                  src={getOptimizedImageUrl(img, { width: 160, quality: 70, format: 'webp' })}
+                  src={getImageVariants(img).thumb}
                   alt={`Thumbnail ${idx + 1}`}
+                  width={72}
+                  height={52}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover"
                   onError={(e) => {
+                    if (e.currentTarget.src !== img && !e.currentTarget.dataset.fallbackTried) {
+                      e.currentTarget.dataset.fallbackTried = '1';
+                      e.currentTarget.src = img;
+                      return;
+                    }
                     e.currentTarget.src = '/shopify_assets/hero.webp';
                   }}
                 />

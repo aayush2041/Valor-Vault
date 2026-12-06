@@ -6,7 +6,12 @@ import fs from 'fs';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import db, { initDatabase } from './db.js';
-import { handleOptimizedImage, warmProductImageCache } from './imageOptimizer.js';
+import {
+  handleOptimizedImage,
+  handleVariantImage,
+  ensureUploadVariants,
+  warmProductImageCache
+} from './imageOptimizer.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -235,13 +240,17 @@ if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
 }
 app.use('/uploads', express.static(uploadsDir, {
-  maxAge: '30d',
+  maxAge: '1y',
+  immutable: true,
   etag: true,
   lastModified: true,
   setHeaders: (res) => {
-    res.setHeader('Cache-Control', 'public, max-age=2592000, immutable');
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
   }
 }));
+
+// On-demand fallback for static WebP variants if not yet generated on disk
+app.get(/^\/uploads\/variants\/(thumb|gallery)\/([^/]+)\.webp$/, handleVariantImage);
 
 // High-Performance On-The-Fly WebP / Optimized Image Delivery Endpoint
 app.get('/api/images/optimized', handleOptimizedImage);
@@ -310,17 +319,28 @@ const upload = multer({
 });
 
 // Media / Image Upload Endpoint (Admin Only)
-app.post('/api/upload', requireAdmin, upload.any(), (req, res) => {
+app.post('/api/upload', requireAdmin, upload.any(), async (req, res) => {
   try {
     if (!req.files || req.files.length === 0) {
       return res.status(400).json({ success: false, error: 'No image files provided for upload' });
     }
 
+    // Automatically pre-generate lightweight thumb (520w) and gallery (1440w) WebP variants on upload
+    const variants = await Promise.all(
+      req.files.map((f) =>
+        ensureUploadVariants(f.path).catch((err) => {
+          console.warn(`[Upload] Variant generation failed for ${f.filename}:`, err.message);
+          return null;
+        })
+      )
+    );
+
     const urls = req.files.map(f => `/uploads/${f.filename}`);
     res.json({
       success: true,
       url: urls[0],
-      urls
+      urls,
+      variants: variants.filter(Boolean)
     });
   } catch (err) {
     console.error('File upload error:', err);

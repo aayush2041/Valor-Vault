@@ -9,13 +9,140 @@ const __dirname = path.dirname(__filename);
 
 const uploadsDir = path.join(__dirname, 'uploads');
 const cacheDir = path.join(uploadsDir, 'cache');
+const variantsDir = path.join(uploadsDir, 'variants');
+const thumbVariantDir = path.join(variantsDir, 'thumb');
+const galleryVariantDir = path.join(variantsDir, 'gallery');
 
-if (!fs.existsSync(cacheDir)) {
-  fs.mkdirSync(cacheDir, { recursive: true });
+for (const dir of [cacheDir, thumbVariantDir, galleryVariantDir]) {
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
 }
+
+export const VARIANT_PRESETS = {
+  thumb: { width: 520, quality: 76, maxBytes: 80 * 1024, dir: thumbVariantDir },
+  gallery: { width: 1440, quality: 82, maxBytes: 350 * 1024, dir: galleryVariantDir }
+};
 
 // In-flight deduplication map so multiple simultaneous requests for the same image/size wait for one optimization
 const inFlightPromises = new Map();
+
+/**
+ * Resolves the clean base filename (without extension) for a local /uploads/ path
+ */
+function getUploadBaseName(filename) {
+  const clean = path.basename(filename.split('?')[0]);
+  return path.basename(clean, path.extname(clean));
+}
+
+/**
+ * Finds the original source upload file matching a base name
+ */
+function findSourceUploadByBase(baseName) {
+  const candidates = ['.webp', '.png', '.jpg', '.jpeg', '.gif'];
+  for (const ext of candidates) {
+    const candidatePath = path.join(uploadsDir, `${baseName}${ext}`);
+    if (candidatePath.startsWith(uploadsDir) && fs.existsSync(candidatePath)) {
+      return candidatePath;
+    }
+  }
+  return null;
+}
+
+/**
+ * Generates or ensures static WebP thumb (520w) and gallery (1440w) variants for a local upload file
+ */
+export async function ensureUploadVariants(sourceFilePath) {
+  if (!sourceFilePath || !fs.existsSync(sourceFilePath)) return null;
+  const baseName = getUploadBaseName(sourceFilePath);
+  const inputBuffer = await fs.promises.readFile(sourceFilePath);
+  const meta = await sharp(inputBuffer, { failOnError: false }).metadata();
+  const isSourceWebp = path.extname(sourceFilePath).toLowerCase() === '.webp';
+
+  const results = {};
+
+  for (const [tier, cfg] of Object.entries(VARIANT_PRESETS)) {
+    const targetPath = path.join(cfg.dir, `${baseName}.webp`);
+    if (fs.existsSync(targetPath)) {
+      results[tier] = `/uploads/variants/${tier}/${baseName}.webp`;
+      continue;
+    }
+
+    let outputBuffer;
+    // If original gallery asset is already an appropriately sized compact WebP, copy cleanly to avoid re-encode bloat
+    if (
+      tier === 'gallery' &&
+      isSourceWebp &&
+      meta.width &&
+      meta.width <= 1600 &&
+      inputBuffer.length <= cfg.maxBytes
+    ) {
+      outputBuffer = inputBuffer;
+    } else {
+      let quality = cfg.quality;
+      const buildPipeline = (q) =>
+        sharp(inputBuffer, { failOnError: false })
+          .rotate()
+          .resize({ width: cfg.width, withoutEnlargement: true, fit: 'inside' })
+          .webp({ quality: q, effort: 5 });
+
+      outputBuffer = await buildPipeline(quality).toBuffer();
+
+      // Adaptive step-down only if needed to meet maxBytes while preserving sharp readability
+      if (outputBuffer.length > cfg.maxBytes && quality > 74) {
+        const stepped = await buildPipeline(75).toBuffer();
+        if (stepped.length < outputBuffer.length) {
+          outputBuffer = stepped;
+        }
+      }
+
+      // If gallery variant somehow became larger than already-WebP <=1920px original under 425KB, keep smaller buffer
+      if (
+        tier === 'gallery' &&
+        isSourceWebp &&
+        meta.width &&
+        meta.width <= 1920 &&
+        inputBuffer.length < outputBuffer.length &&
+        inputBuffer.length <= 425 * 1024
+      ) {
+        outputBuffer = inputBuffer;
+      }
+    }
+
+    const tempPath = `${targetPath}.${Date.now()}.${Math.random().toString(36).substring(2, 6)}.tmp`;
+    try {
+      await fs.promises.writeFile(tempPath, outputBuffer);
+      await fs.promises.rename(tempPath, targetPath);
+    } catch (err) {
+      if (fs.existsSync(tempPath)) {
+        try { await fs.promises.unlink(tempPath); } catch {}
+      }
+      throw err;
+    }
+
+    results[tier] = `/uploads/variants/${tier}/${baseName}.webp`;
+  }
+
+  return results;
+}
+
+/**
+ * Resolves static pre-generated variant path for a local /uploads/ URL if available
+ */
+function resolveStaticVariantPath(url, width, format) {
+  if (format !== 'webp' || !url.startsWith('/uploads/') || url.startsWith('/uploads/variants/')) {
+    return null;
+  }
+  const baseName = getUploadBaseName(url);
+  if (width <= 560) {
+    const thumbPath = path.join(thumbVariantDir, `${baseName}.webp`);
+    if (fs.existsSync(thumbPath)) return thumbPath;
+  } else if (width <= 1920) {
+    const galleryPath = path.join(galleryVariantDir, `${baseName}.webp`);
+    if (fs.existsSync(galleryPath)) return galleryPath;
+  }
+  return null;
+}
 
 /**
  * Validates and normalizes parameters
@@ -23,15 +150,15 @@ const inFlightPromises = new Map();
 function normalizeParams(query) {
   const url = (query.url || '').trim();
   let width = parseInt(query.w || query.width, 10);
-  if (isNaN(width) || width <= 0) width = 640;
-  if (width > 2560) width = 2560;
+  if (isNaN(width) || width <= 0) width = 520;
+  if (width > 1920) width = 1920;
 
   let quality = parseInt(query.q || query.quality, 10);
   if (isNaN(quality) || quality <= 0) quality = 80;
-  if (quality > 100) quality = 100;
+  if (quality > 92) quality = 92;
 
   let format = (query.format || 'webp').toLowerCase();
-  if (!['webp', 'jpeg', 'jpg', 'png'].includes(format)) {
+  if (!['webp', 'avif', 'jpeg', 'jpg', 'png'].includes(format)) {
     format = 'webp';
   }
   if (format === 'jpg') format = 'jpeg';
@@ -57,15 +184,15 @@ async function resolveInputBuffer(imageUrl) {
 
   // 1. Local Uploads
   if (imageUrl.startsWith('/uploads/')) {
-    const filename = path.basename(imageUrl.split('?')[0]);
-    const filePath = path.join(uploadsDir, filename);
+    const rel = imageUrl.replace(/^\/uploads\//, '').split('?')[0];
+    const filePath = path.resolve(uploadsDir, rel);
 
     // Guard against path traversal
     if (!filePath.startsWith(uploadsDir)) {
       throw new Error('Access denied: invalid upload path');
     }
     if (!fs.existsSync(filePath)) {
-      throw new Error(`Local file not found: ${filename}`);
+      throw new Error(`Local file not found: ${rel}`);
     }
     return await fs.promises.readFile(filePath);
   }
@@ -117,6 +244,8 @@ async function processBufferAndSave(inputBuffer, width, quality, format, cachePa
 
   if (format === 'webp') {
     pipeline = pipeline.webp({ quality, effort: 4 });
+  } else if (format === 'avif') {
+    pipeline = pipeline.avif({ quality: Math.max(55, quality - 12), effort: 4 });
   } else if (format === 'jpeg') {
     pipeline = pipeline.jpeg({ quality, mozjpeg: true });
   } else if (format === 'png') {
@@ -149,6 +278,59 @@ async function processAndCacheImage(url, width, quality, format, cachePath) {
 }
 
 /**
+ * Express Fallback Handler: GET /uploads/variants/:tier/:file.webp
+ * Serves pre-generated static variants or generates them on-demand if missing.
+ */
+export async function handleVariantImage(req, res) {
+  const tier = req.params[0];
+  const baseName = req.params[1];
+  const cfg = VARIANT_PRESETS[tier];
+  if (!cfg || !baseName || baseName.includes('..') || baseName.includes('/')) {
+    return res.status(404).send('Variant not found');
+  }
+
+  const targetPath = path.join(cfg.dir, `${baseName}.webp`);
+  if (fs.existsSync(targetPath)) {
+    res.setHeader('Content-Type', 'image/webp');
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    res.setHeader('X-Image-Cache', 'VARIANT-HIT');
+    return fs.createReadStream(targetPath).pipe(res);
+  }
+
+  const sourcePath = findSourceUploadByBase(baseName);
+  if (!sourcePath) {
+    return res.status(404).send('Source upload not found');
+  }
+
+  const key = `variant:${tier}:${baseName}`;
+  let task = inFlightPromises.get(key);
+  if (!task) {
+    task = (async () => {
+      try {
+        await ensureUploadVariants(sourcePath);
+      } finally {
+        inFlightPromises.delete(key);
+      }
+    })();
+    inFlightPromises.set(key, task);
+  }
+
+  try {
+    await task;
+    if (fs.existsSync(targetPath)) {
+      res.setHeader('Content-Type', 'image/webp');
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      res.setHeader('X-Image-Cache', 'VARIANT-GENERATED');
+      return fs.createReadStream(targetPath).pipe(res);
+    }
+    return res.sendFile(sourcePath);
+  } catch (err) {
+    console.error(`[ImageOptimizer] Variant fallback failed for ${baseName}:`, err.message);
+    return res.sendFile(sourcePath);
+  }
+}
+
+/**
  * Express Route Handler: GET /api/images/optimized
  */
 export async function handleOptimizedImage(req, res) {
@@ -156,6 +338,15 @@ export async function handleOptimizedImage(req, res) {
 
   if (!url) {
     return res.status(400).send('Missing url parameter');
+  }
+
+  // 0. Instant Fast-Path: Serve pre-generated static WebP variant if matched
+  const staticVariantPath = resolveStaticVariantPath(url, width, format);
+  if (staticVariantPath) {
+    res.setHeader('Content-Type', 'image/webp');
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    res.setHeader('X-Image-Cache', 'VARIANT-HIT');
+    return fs.createReadStream(staticVariantPath).pipe(res);
   }
 
   const hash = computeCacheHash(url, width, quality, format);
@@ -178,7 +369,6 @@ export async function handleOptimizedImage(req, res) {
   }
 
   // 2. Slow path: Optimization required
-  // Deduplicate concurrent requests for the exact same hash
   let task = inFlightPromises.get(hash);
   if (!task) {
     task = (async () => {
@@ -206,7 +396,7 @@ export async function handleOptimizedImage(req, res) {
       const filename = path.basename(url.split('?')[0]);
       const originalPath = path.join(uploadsDir, filename);
       if (fs.existsSync(originalPath)) {
-        res.setHeader('Cache-Control', 'public, max-age=86400');
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
         return res.sendFile(originalPath);
       }
     } else if (url.startsWith('http://') || url.startsWith('https://')) {
@@ -217,7 +407,7 @@ export async function handleOptimizedImage(req, res) {
 }
 
 /**
- * Pre-warms the image cache for all active products in the database
+ * Ensures pre-generated static variants exist for all active products without wasting boot CPU
  */
 export async function warmProductImageCache(db) {
   try {
@@ -236,39 +426,26 @@ export async function warmProductImageCache(db) {
       }
     }
 
-    console.log(`[ImageOptimizer] Pre-warming cache for ${urls.size} unique product images...`);
-
-    const sizes = [
-      { width: 640, quality: 80 },  // Product cards (catalog & home)
-      { width: 1280, quality: 85 }, // Main hero product detail viewport
-      { width: 160, quality: 75 }   // Gallery thumbnail strip
-    ];
-
-    let warmedCount = 0;
+    let generated = 0;
     for (const url of urls) {
-      if (!url.startsWith('/uploads/') && !url.startsWith('http')) continue;
+      if (url.startsWith('/uploads/') && !url.startsWith('/uploads/variants/')) {
+        const baseName = getUploadBaseName(url);
+        const thumbMissing = !fs.existsSync(path.join(thumbVariantDir, `${baseName}.webp`));
+        const galleryMissing = !fs.existsSync(path.join(galleryVariantDir, `${baseName}.webp`));
+        if (!thumbMissing && !galleryMissing) continue;
 
-      const neededSizes = sizes.filter(({ width, quality }) => {
-        const hash = computeCacheHash(url, width, quality, 'webp');
-        const cachePath = path.join(cacheDir, `${hash}.webp`);
-        return !fs.existsSync(cachePath);
-      });
-
-      if (neededSizes.length === 0) continue;
-
-      try {
-        const inputBuffer = await resolveInputBuffer(url);
-        for (const { width, quality } of neededSizes) {
-          const hash = computeCacheHash(url, width, quality, 'webp');
-          const cachePath = path.join(cacheDir, `${hash}.webp`);
-          await processBufferAndSave(inputBuffer, width, quality, 'webp', cachePath);
-          warmedCount++;
+        const sourcePath = findSourceUploadByBase(baseName);
+        if (sourcePath) {
+          try {
+            await ensureUploadVariants(sourcePath);
+            generated++;
+          } catch (err) {
+            console.warn(`[ImageOptimizer] Could not build variants for ${url}:`, err.message);
+          }
         }
-      } catch (err) {
-        console.warn(`[ImageOptimizer] Could not pre-warm ${url}:`, err.message);
       }
     }
-    console.log(`[ImageOptimizer] Cache pre-warming complete! Generated ${warmedCount} optimized images.`);
+    console.log(`[ImageOptimizer] Variant check complete for ${urls.size} product images (${generated} newly generated).`);
   } catch (err) {
     console.error('[ImageOptimizer] Pre-warming error:', err);
   }

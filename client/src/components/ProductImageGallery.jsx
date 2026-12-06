@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -12,7 +12,7 @@ import {
   CheckCircle2,
   Loader2
 } from 'lucide-react';
-import { getOptimizedImageUrl } from '../utils/mediaUtils';
+import { getImageVariants, preloadImage } from '../utils/mediaUtils';
 import FullscreenImageViewer from './FullscreenImageViewer';
 
 export default function ProductImageGallery({
@@ -30,7 +30,11 @@ export default function ProductImageGallery({
   const [fullscreenOpen, setFullscreenOpen] = useState(false);
   const [initialZoom, setInitialZoom] = useState(1.0);
   const [initialFocalPoint, setInitialFocalPoint] = useState(null);
-  const [imgLoaded, setImgLoaded] = useState(false);
+  const [thumbLoaded, setThumbLoaded] = useState(false);
+  const [galleryLoaded, setGalleryLoaded] = useState(false);
+
+  const previewImgRef = useRef(null);
+  const galleryImgRef = useRef(null);
 
   const imagesList = Array.isArray(images) && images.length > 0
     ? images
@@ -47,6 +51,9 @@ export default function ProductImageGallery({
   const thumbnailContainerRef = useRef(null);
   const thumbnailRefs = useRef([]);
 
+  const currentImageSrc = imagesList[selectedImage] || '/shopify_assets/hero.webp';
+  const currentVariants = getImageVariants(currentImageSrc);
+
   // Auto-scroll active thumbnail into view
   useEffect(() => {
     if (thumbnailRefs.current[selectedImage]) {
@@ -58,37 +65,40 @@ export default function ProductImageGallery({
     }
   }, [selectedImage]);
 
-  // Preload adjacent image
+  // Preload ONLY adjacent next image thumbnail + gallery variant (avoids downloading entire high-res gallery on initial load)
   useEffect(() => {
     if (imagesCount <= 1) return;
     const nextIdx = (selectedImage + 1) % imagesCount;
-    const url = getOptimizedImageUrl(imagesList[nextIdx], { width: 1280, quality: 85, format: 'webp' });
-    const img = new Image();
-    img.src = url;
+    const nextVariants = getImageVariants(imagesList[nextIdx]);
+    preloadImage(nextVariants.thumb);
+    preloadImage(nextVariants.gallery);
   }, [selectedImage, imagesCount, imagesList]);
 
-  // Reset loading state when selected image changes
+  // Synchronize progressive loading flags when selected image changes (including instant cache hits)
   useEffect(() => {
-    setImgLoaded(false);
-  }, [selectedImage]);
+    const thumbDone = !!(previewImgRef.current?.complete && previewImgRef.current.naturalWidth > 0);
+    const galleryDone = !!(galleryImgRef.current?.complete && galleryImgRef.current.naturalWidth > 0);
+    setThumbLoaded(thumbDone);
+    setGalleryLoaded(galleryDone);
+  }, [currentVariants.thumb, currentVariants.gallery]);
 
-  const handlePrev = (e) => {
+  const handlePrev = useCallback((e) => {
     if (e) e.stopPropagation();
     setSelectedImage((prev) => (prev - 1 + imagesCount) % imagesCount);
     setActiveMediaType('image');
-  };
+  }, [imagesCount, setSelectedImage, setActiveMediaType]);
 
-  const handleNext = (e) => {
+  const handleNext = useCallback((e) => {
     if (e) e.stopPropagation();
     setSelectedImage((prev) => (prev + 1) % imagesCount);
     setActiveMediaType('image');
-  };
+  }, [imagesCount, setSelectedImage, setActiveMediaType]);
 
-  const openFullscreen = (zoom = 1.0, focalPoint = null) => {
+  const openFullscreen = useCallback((zoom = 1.0, focalPoint = null) => {
     setInitialZoom(zoom);
     setInitialFocalPoint(focalPoint);
     setFullscreenOpen(true);
-  };
+  }, []);
 
   // Mobile Touch Swipe & Tap Handlers for inline viewport
   const handleTouchStart = (e) => {
@@ -130,8 +140,7 @@ export default function ProductImageGallery({
     openFullscreen(2.5, { x: posX, y: posY });
   };
 
-  const currentImageSrc = imagesList[selectedImage] || '/shopify_assets/hero.webp';
-  const optimizedMainImage = getOptimizedImageUrl(currentImageSrc, { width: 1280, quality: 85, format: 'webp' });
+  const hasAnyPreview = thumbLoaded || galleryLoaded;
 
   return (
     <div className="space-y-3.5">
@@ -190,38 +199,78 @@ export default function ProductImageGallery({
           }}
           className="relative w-full h-[300px] sm:h-[360px] lg:h-[390px] xl:h-[410px] max-h-[420px] bg-[#101013] border border-[#232326] hover:border-[#2E2E33] rounded-2xl overflow-hidden flex items-center justify-center shadow-md group cursor-zoom-in select-none touch-pan-y transition-colors"
         >
-          {/* Skeleton Shimmer Loading State */}
-          {!imgLoaded && (
+          {/* Skeleton Shimmer Loading State (only when neither Stage-1 nor Stage-2 has rendered yet) */}
+          {!hasAnyPreview && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#101013] z-5 pointer-events-none">
               <Loader2 className="w-7 h-7 text-[#E3AF35] animate-spin" />
-              <span className="text-[11px] text-[#64666A]">Loading screenshot...</span>
+              <span className="text-[11px] text-[#64666A]">Loading preview...</span>
             </div>
           )}
 
-          {/* Ambient Backdrop Blur */}
+          {/* Ambient Backdrop Blur (reuses Stage-1 thumbnail URL for zero extra network request) */}
           <img
-            src={getOptimizedImageUrl(currentImageSrc, { width: 160, quality: 45, format: 'webp' })}
+            src={currentVariants.thumb}
             alt=""
             aria-hidden="true"
             className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-15 scale-105 pointer-events-none"
           />
 
-          {/* Main Sharp Contained Image (Ensures NO account stats/skins are cropped) */}
-          <img
-            src={optimizedMainImage}
-            alt={product.title || product.name}
-            fetchPriority="high"
-            loading="eager"
-            decoding="async"
-            className={`relative z-1 max-w-full max-h-full object-contain p-2 sm:p-3 transition-all duration-300 group-hover:scale-[1.015] ${
-              imgLoaded ? 'opacity-100' : 'opacity-0'
-            }`}
-            onLoad={() => setImgLoaded(true)}
-            onError={(e) => {
-              setImgLoaded(true);
-              e.currentTarget.src = '/shopify_assets/hero.webp';
-            }}
-          />
+          {/* Stage 1 + Stage 2 Progressive Image Pair inside matching grid box */}
+          <div className="relative z-1 grid place-items-center w-full h-full p-2 sm:p-3">
+            {/* Stage 1: Lightweight WebP Thumbnail (Instant display from card/strip cache) */}
+            <img
+              ref={previewImgRef}
+              src={currentVariants.thumb}
+              alt=""
+              aria-hidden="true"
+              width={520}
+              height={325}
+              fetchPriority="high"
+              loading="eager"
+              decoding="async"
+              className={`col-start-1 row-start-1 max-w-full max-h-full w-auto h-auto object-contain transition-opacity duration-150 ${
+                thumbLoaded && !galleryLoaded ? 'opacity-100' : 'opacity-0'
+              }`}
+              onLoad={() => setThumbLoaded(true)}
+              onError={(e) => {
+                if (e.currentTarget.src !== currentVariants.original && !e.currentTarget.dataset.fallbackTried) {
+                  e.currentTarget.dataset.fallbackTried = '1';
+                  e.currentTarget.src = currentVariants.original;
+                  return;
+                }
+                setThumbLoaded(true);
+              }}
+            />
+
+            {/* Stage 2: High-Res Gallery WebP (Replaces Stage 1 seamlessly once ready) */}
+            <img
+              ref={galleryImgRef}
+              src={currentVariants.gallery}
+              srcSet={currentVariants.srcSet}
+              sizes="(max-width: 1024px) 94vw, 680px"
+              alt={product.title || product.name}
+              width={1440}
+              height={900}
+              fetchPriority={selectedImage === 0 ? 'high' : 'auto'}
+              loading="eager"
+              decoding="async"
+              className={`col-start-1 row-start-1 max-w-full max-h-full w-auto h-auto object-contain transition-all duration-200 group-hover:scale-[1.015] ${
+                galleryLoaded ? 'opacity-100' : 'opacity-0'
+              }`}
+              onLoad={() => setGalleryLoaded(true)}
+              onError={(e) => {
+                if (e.currentTarget.src !== currentVariants.original && !e.currentTarget.dataset.fallbackTried) {
+                  e.currentTarget.dataset.fallbackTried = '1';
+                  e.currentTarget.srcset = '';
+                  e.currentTarget.src = currentVariants.original;
+                  return;
+                }
+                setGalleryLoaded(true);
+                e.currentTarget.srcset = '';
+                e.currentTarget.src = '/shopify_assets/hero.webp';
+              }}
+            />
+          </div>
 
           {/* Top-Right: Click to Zoom Glass Badge */}
           <div className="absolute top-3 right-3 z-10 bg-black/75 hover:bg-black/90 text-white px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold flex items-center gap-1.5 backdrop-blur-md transition shadow-md border border-white/15 group-hover:border-[#E3AF35]/50">
@@ -283,34 +332,44 @@ export default function ProductImageGallery({
           ref={thumbnailContainerRef}
           className="flex items-center gap-2.5 sm:gap-3 overflow-x-auto pb-1 pt-1 no-scrollbar scroll-smooth"
         >
-          {imagesList.map((img, idx) => (
-            <button
-              key={idx}
-              ref={(el) => (thumbnailRefs.current[idx] = el)}
-              type="button"
-              onClick={() => {
-                setSelectedImage(idx);
-                setActiveMediaType('image');
-              }}
-              aria-label={`View screenshot ${idx + 1}`}
-              className={`relative w-20 h-16 sm:w-24 sm:h-18 lg:w-24 lg:h-18 rounded-xl border shrink-0 overflow-hidden cursor-pointer transition-all ${
-                activeMediaType === 'image' && selectedImage === idx
-                  ? 'border-2 border-[#E3AF35] ring-2 ring-[#E3AF35]/30 shadow-md scale-102'
-                  : 'border-[#232326] opacity-75 hover:opacity-100 hover:border-[#2E2E33]'
-              }`}
-            >
-              <img
-                src={getOptimizedImageUrl(img, { width: 160, quality: 75, format: 'webp' })}
-                alt={`Thumbnail ${idx + 1}`}
-                loading="lazy"
-                decoding="async"
-                className="w-full h-full object-cover"
-                onError={(e) => {
-                  e.currentTarget.src = '/shopify_assets/hero.webp';
+          {imagesList.map((img, idx) => {
+            const thumbUrl = getImageVariants(img).thumb;
+            return (
+              <button
+                key={idx}
+                ref={(el) => (thumbnailRefs.current[idx] = el)}
+                type="button"
+                onClick={() => {
+                  setSelectedImage(idx);
+                  setActiveMediaType('image');
                 }}
-              />
-            </button>
-          ))}
+                aria-label={`View screenshot ${idx + 1}`}
+                className={`relative w-20 h-16 sm:w-24 sm:h-18 lg:w-24 lg:h-18 rounded-xl border shrink-0 overflow-hidden cursor-pointer transition-all ${
+                  activeMediaType === 'image' && selectedImage === idx
+                    ? 'border-2 border-[#E3AF35] ring-2 ring-[#E3AF35]/30 shadow-md scale-102'
+                    : 'border-[#232326] opacity-75 hover:opacity-100 hover:border-[#2E2E33]'
+                }`}
+              >
+                <img
+                  src={thumbUrl}
+                  alt={`Thumbnail ${idx + 1}`}
+                  width={96}
+                  height={72}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    if (e.currentTarget.src !== img && !e.currentTarget.dataset.fallbackTried) {
+                      e.currentTarget.dataset.fallbackTried = '1';
+                      e.currentTarget.src = img;
+                      return;
+                    }
+                    e.currentTarget.src = '/shopify_assets/hero.webp';
+                  }}
+                />
+              </button>
+            );
+          })}
 
           {/* Video Thumbnail Tile */}
           {hasVideo && (
